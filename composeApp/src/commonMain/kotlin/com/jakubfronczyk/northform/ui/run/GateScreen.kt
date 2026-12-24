@@ -104,8 +104,8 @@ private fun ReadinessCard(model: GateModel, gate: GateContext) {
             }
             GateModel.HrRow.Waiting -> CardRow(icon = { Spinner() }, title = "Heart rate · waiting…", sub = "No reading in the last 5 s") {}
             is GateModel.HrRow.NoSensor -> CardRow(
-                icon = { NfIcon(NfIcons.sensor, Theme.warn) },
-                title = "Heart rate", sub = "Sensor not connected", subColor = Theme.warn, minHeight = Dimens.rowTall,
+                icon = { NfIcon(NfIcons.sensor, Theme.text2) },
+                title = "Heart rate", sub = "No sensor · GPS only", subColor = Theme.text2, minHeight = Dimens.rowTall,
             ) {
                 val onClick = when (hr.action) {
                     GateModel.SensorAction.Connect -> gate.connectSensor
