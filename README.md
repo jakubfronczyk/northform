@@ -14,7 +14,7 @@ engine and reproduce the pace series of the original Swift build tick for tick: 
 | the one sensor drop each fixture contains: 1 drop, 1 reconnect, its duration, 0 crashes | `ReliabilityPinTest` |
 | state rebuilt from the database equals the live state at save checkpoints | `RealRecordingsTest.rebuild_matches_live_on_real_runs` |
 | 701 tests: 402 on the JVM, 299 in the iOS simulator | `just test-all`, then the count command under [Run it](#run-it-without-a-phone) |
-| 15,137 lines of Kotlin (tests excluded), 430 of Swift | `git ls-files '*.kt' \| grep -vE '/src/[a-zA-Z]*Test/' \| xargs cat \| wc -l`, same for `'*.swift'` |
+| 15,136 lines of Kotlin (tests excluded), 430 of Swift | `git ls-files '*.kt' \| grep -vE '/src/[a-zA-Z]*Test/' \| xargs cat \| wc -l`, same for `'*.swift'` |
 
 The Swift build this app was ported from is not public. Its output on both recordings was hashed
 before the port, and the hash is pinned in the test, so any change in the Kotlin engine's pace
