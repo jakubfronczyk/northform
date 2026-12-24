@@ -196,3 +196,47 @@ _Avoid_: simulation, mock run
 **Frozen contract**:
 An interface or format other parts depend on that changes only by a recorded decision: the ports,
 the fixture format, the recording reducer's inputs, effects and phases.
+
+### Tooling and process
+
+Words used while building, not in the product. Define a new one here the first time it is used.
+
+**Reducer**:
+A pure function `(state, input) → (new state, effects)` with no clock, I/O or threads. It decides
+everything about a recording; the platform only carries out the effects (things to do, like save or
+vibrate).
+
+**Port**:
+An interface the core defines (sensor, location, store, clock). Each platform plugs in the real
+implementation; tests plug in fakes or replay.
+
+**Gradle**:
+The build tool: compiles the Kotlin modules and runs the tests. `just` recipes call it.
+
+**Gradle daemon**:
+A background Java process Gradle keeps alive so the next build starts fast. It holds memory until
+stopped with `./gradlew --stop`.
+
+**Simulator**:
+The fake iPhone on the Mac that runs the iOS tests. Shut down with `xcrun simctl shutdown all`.
+
+**Red-first test**:
+A test written before the fix and seen failing, which proves it catches the bug it is for.
+
+**Pin**:
+A test that fixes an exact result (such as the hash of the real-recording pace ticks), so any
+change in behaviour shows up as a failure.
+
+**Seam check**:
+`tools/check-seam.sh`: fails when the Swift seam grows logic or touches APIs reserved for Kotlin.
+
+**Unified log**:
+The iOS system log (`os_log`). In debug builds every line is also written to `Logs/app.log` on the
+phone, and `just logs` pulls it with the runs and crash reports.
+
+**Squash merge**:
+Merging a PR as one commit on `main`, however many commits the branch had.
+
+**Debug build**:
+The build run from Xcode during development. It writes the log file and each run's recording; a
+release build writes neither.
