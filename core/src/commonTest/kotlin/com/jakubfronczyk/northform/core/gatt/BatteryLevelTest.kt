@@ -20,9 +20,7 @@ class BatteryLevelTest {
     }
 
     @Test
-    fun firmware_revision_string_and_version() {
+    fun firmware_revision_string() {
         assertEquals("2.1.0", DeviceInformation.parseString("2.1.0".encodeToByteArray()))
-        assertEquals(listOf(2, 1, 0), DeviceInformation.parseVersion("2.1.0"))
-        assertNull(DeviceInformation.parseVersion("beta"))
     }
 }

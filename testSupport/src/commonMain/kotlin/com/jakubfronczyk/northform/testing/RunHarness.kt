@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * `Tests/EngineTests/RunHarness.swift` — plays the session's part with no coroutines and no clock:
+ * Plays the session's part with no coroutines and no clock:
  * merges inputs with 1 s ticks in LIVE order (the script's order, ticks after same-time inputs: what
  * `ReplayTimeline` delivers; `rebuild`'s [InputOrder] is the thing under test, never the oracle), runs store effects in order
  * through the production [StoreEffectInterpreter] over the production [InMemoryRecordingStore], and
@@ -124,7 +124,7 @@ class RunHarness(config: RunConfig, var confirmAfter: Int = 0) {
         )
 
         /**
-         * `RunHarness.swift:58` — script inputs plus a tick every second from `start` (shifted by
+         * Script inputs plus a tick every second from `start` (shifted by
          * `tickOffset`) until `tail` after the last input. Sort key (t, rank): ticks after same-time
          * inputs, script order otherwise (`sortedWith` is stable). Deliberately NOT [InputOrder]: the
          * harness stands in for the live stream, and "rebuild = live" must be able to fail when the

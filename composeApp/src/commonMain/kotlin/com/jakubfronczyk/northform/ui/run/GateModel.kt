@@ -13,6 +13,23 @@ import com.jakubfronczyk.northform.ui.SetupPermissions
 data class GateSensor(val connected: Boolean, val batteryPercent: Int?, val paired: Boolean, /** The paired sensor's advertised name (visual-polish/03). */ val name: String? = null)
 
 /**
+ * What the start gate needs from the app beyond the run itself: what the sensor and location are as the phone reports
+ * them (null = unknown, which says nothing: previews, replay) and the buttons it may offer (null hides the button).
+ */
+data class GateContext(
+    /** E1: the sensor's connection and battery. */
+    val sensor: GateSensor? = null,
+    /** "Connect", next to a paired sensor that is not connected. */
+    val connectSensor: (() -> Unit)? = null,
+    /** "Pair a sensor", when nothing is paired: opens the Sensor screen. */
+    val pairSensor: (() -> Unit)? = null,
+    /** run-flow-ui/07: location as iOS reports it, for the reason under GPS. */
+    val location: SetupPermissions.Location? = null,
+    /** "Open Settings", beside a denied location's reason. */
+    val openLocationSettings: (() -> Unit)? = null,
+)
+
+/**
  * The Gate artboard's copy and states as one pure function of the snapshot at `RunPhase.Gate`
  * (R24 readiness per engine/01: `hrLost == false` is HR ✓, `gpsLost == false` is GPS ✓, `hrNow` the
  * live bpm), the optional [GateSensor] (E1, E13) and the optional location authorization (run-flow-ui/07, mapped by

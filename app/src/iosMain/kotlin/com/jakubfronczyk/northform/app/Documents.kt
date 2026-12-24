@@ -27,6 +27,13 @@ object Documents {
         return dir.URLByAppendingPathComponent(fileName)!!.path!!
     }
 
+    /** `Logs/app.log`, the debug-build mirror of the unified log. */
+    fun logPath(): String {
+        val dir = root.URLByAppendingPathComponent("Logs", isDirectory = true)!!
+        NSFileManager.defaultManager.createDirectoryAtURL(dir, withIntermediateDirectories = true, attributes = null, error = null)
+        return dir.URLByAppendingPathComponent("app.log")!!.path!!
+    }
+
     /** A file at the top of Documents, where the Files app shows it (the backup, D26). */
     fun topLevelPath(fileName: String): String = root.URLByAppendingPathComponent(fileName)!!.path!!
 
@@ -36,7 +43,7 @@ object Documents {
 }
 
 /**
- * The paired sensor, remembered so the app reconnects at launch (`AppDeps.swift:20,40-42`; SU3, D52:
+ * The paired sensor, remembered so the app reconnects at launch (SU3, D52:
  * one sensor). Seeds the link at boot; written only by `LinkSensorDetails`' one collector on the link's
  * pairing (adapters/01), never by a screen. The name is kept so the Sensor screen can say "Polar Verity Sense · A1B2C3D4" before it is seen again.
  */

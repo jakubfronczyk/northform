@@ -17,8 +17,6 @@ object Gatt {
 
     val deviceInformationService = GattUuid("180A")
     val firmwareRevision = GattUuid("2A26")
-    val manufacturerName = GattUuid("2A29")
-    val modelNumber = GattUuid("2A24")
 
     /** What `SensorLink` asks the transport to discover on every connect. */
     val servicesUsed = listOf(heartRateService, batteryService, deviceInformationService)

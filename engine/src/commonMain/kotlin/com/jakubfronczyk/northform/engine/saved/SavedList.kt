@@ -1,4 +1,4 @@
-package com.jakubfronczyk.northform.ui
+package com.jakubfronczyk.northform.engine.saved
 
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.ports.SavedRecording

@@ -47,7 +47,7 @@ import com.jakubfronczyk.northform.ui.theme.Type
 import kotlinx.coroutines.delay
 
 /**
- * The cool-down (`Cooldown.dc.html`, run-flow-artboards; `RunView.swift:70` was the bare text). Reads the run's clock
+ * The cool-down (`Cooldown.dc.html`, run-flow-artboards). Reads the run's clock
  * as each second turns ([untilNextSecond]) and folds what it sees into a [CooldownTrace] that lives as long as this screen; the layout is
  * [CooldownContent]. [skip] sends the existing `SkipCooldown`.
  */

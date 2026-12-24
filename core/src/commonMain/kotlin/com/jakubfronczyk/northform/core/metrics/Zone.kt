@@ -47,7 +47,7 @@ fun HRZones.zone(number: Int): Zone = Zone(
     upperFraction = lowerBounds.getOrNull(number),
 )
 
-/** `Zones.swift:8` — the zone of a heart-rate-reserve fraction: the number of lower bounds at or below it. */
+/** The zone of a heart-rate-reserve fraction: the number of lower bounds at or below it. */
 fun HRZones.zoneOf(fraction: Double): Zone = zone(lowerBounds.count { fraction >= it })
 
 /** The zone of a heart rate under this profile (Karvonen, `Profile.reserveFraction`). */

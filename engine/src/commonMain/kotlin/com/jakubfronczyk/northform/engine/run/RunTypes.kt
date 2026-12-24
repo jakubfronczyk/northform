@@ -14,10 +14,10 @@ import com.jakubfronczyk.northform.core.ports.FlushBatch
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-// Ported from northform-ios `Engine/RunTypes.swift`. Every Swift enum with associated values is a
+// Ported from the original Swift build. Every Swift enum with associated values is a
 // `sealed interface` with `data class`/`data object` members (D4); payload-free ones stay enums.
 
-/** `RunTypes.swift:6` — fixed for the whole run, decided once by the session. */
+/** Fixed for the whole run, decided once by the session. */
 data class RunConfig(
     val recordingId: RecordingId,
     val type: RecordingType,
@@ -26,7 +26,6 @@ data class RunConfig(
     val tzOffset: Int,
 )
 
-/** `RunTypes.swift:21`. */
 sealed interface RunPhase {
     data object Gate : RunPhase
     data class Countdown(val endsAt: Instant) : RunPhase
@@ -36,7 +35,7 @@ sealed interface RunPhase {
     data object Done : RunPhase
 }
 
-/** `RunTypes.swift:31` — everything that can happen to a run. Each input carries its own time. */
+/** Everything that can happen to a run. Each input carries its own time. */
 sealed interface RunInput {
     data class Hr(val sample: HrSample) : RunInput
     data class Fix(val fix: LocationFix) : RunInput
@@ -64,7 +63,7 @@ val RunInput.time: Instant?
     }
 
 /**
- * `RunTypes.swift:46` — what the session must do, in order. [Store] effects go to the store writer,
+ * What the session must do, in order. [Store] effects go to the store writer,
  * strictly ordered; the others happen at once. The split is in the type so no `when` needs an
  * "impossible" branch.
  */
@@ -86,21 +85,21 @@ sealed interface RunEffect {
 }
 
 /**
- * `RunTypes.swift:62` — one point of the drawn route. `startsSegment` = lift the pen first (start,
+ * One point of the drawn route. `startsSegment` = lift the pen first (start,
  * after a pause, after a GPS gap that wasn't bridged).
  */
 data class RoutePoint(val latitude: Double, val longitude: Double, val startsSegment: Boolean) {
     constructor(fix: LocationFix, startsSegment: Boolean) : this(fix.latitude, fix.longitude, startsSegment)
 }
 
-/** `RunTypes.swift:79` — the whole drawn route, as segments. Immutable: `plus` returns the next route. */
+/** The whole drawn route, as segments. Immutable: `plus` returns the next route. */
 data class Route(val segments: List<List<RoutePoint>> = emptyList()) {
     operator fun plus(point: RoutePoint): Route =
         if (point.startsSegment || segments.isEmpty()) Route(segments + listOf(listOf(point)))
         else Route(segments.dropLast(1) + listOf(segments.last() + point))
 }
 
-/** `RunTypes.swift:94` — what the run screen and the Live Activity show. A view of `RunState`. */
+/** What the run screen and the Live Activity show. A view of `RunState`. */
 data class RunSnapshot(
     val phase: RunPhase,
     val startedAt: Instant? = null,

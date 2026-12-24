@@ -56,7 +56,7 @@ class HeartRateMeasurementTest {
 
     @Test
     fun polar_zero_means_no_reading_and_is_left_to_the_caller() {
-        // The link machine drops bpm == 0 (PolarSensor.swift:175 did the same); the parser reports it faithfully.
+        // The link machine drops bpm == 0 (the Swift build did the same); the parser reports it faithfully.
         assertEquals(0, HeartRateMeasurement.parse(bytes(0x00, 0))?.bpm)
     }
 }

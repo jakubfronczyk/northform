@@ -18,7 +18,7 @@ import com.jakubfronczyk.northform.core.reliability.ReliabilityRecord
 import kotlin.time.Instant
 
 /**
- * `Replay/MemoryRecords.swift` — recordings kept in memory with the same rules as the real store.
+ * Recordings kept in memory with the same rules as the real store.
  * Synchronous and plain (no coroutines), so the reducer harness and the tests can drive it directly;
  * `:replay`'s `InMemoryRecordingStore` wraps it behind the suspend port. Lives in `:engine` so the
  * engine's own tests can use it without depending on `:replay`.

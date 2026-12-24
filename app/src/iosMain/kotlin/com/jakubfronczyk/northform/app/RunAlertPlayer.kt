@@ -11,7 +11,7 @@ import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
 
 /**
- * Run alerts by app state (`App/Sources/RunAlertPlayer.swift`, D14/D105): on screen the system
+ * Run alerts by app state (D14/D105): on screen the system
  * vibration; in the background (locked) local notifications, repeated so they are felt in a pocket
  * (split ×2, HR lost ×3, D123). The decision is the reducer's; this only fires.
  */
@@ -20,7 +20,7 @@ class RunAlertPlayer(private val notifications: NotificationAlertPlayer, private
     override suspend fun play(alert: Alert) {
         val onScreen = withContext(Dispatchers.Main) { UIApplication.sharedApplication.applicationState != UIApplicationState.UIApplicationStateBackground }
         if (onScreen) vibrate(alert) else notify(alert)
-        log("alert played $alert") // `RecordingSession.swift:287`
+        log("alert played $alert")
     }
 
     private suspend fun vibrate(alert: Alert) = when (alert) {
@@ -35,7 +35,7 @@ class RunAlertPlayer(private val notifications: NotificationAlertPlayer, private
         Alert.HrLost -> notifications.notifyLocked(HR_LOST_ID, "Heart rate lost", "", times = 3)
     }
 
-    /** Removes this run's notifications once it closes (`RunAlertPlayer.swift:27`). */
+    /** Removes this run's notifications once it closes. */
     fun clear() = notifications.clear(IDENTIFIERS)
 
     companion object {

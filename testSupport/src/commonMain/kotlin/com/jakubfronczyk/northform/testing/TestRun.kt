@@ -8,7 +8,7 @@ import kotlin.math.PI
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-// `Tests/EngineTests/TestRun.swift` — one time base, one fix builder, one way to start a run and to
+// Test helpers: one time base, one fix builder, one way to start a run and to
 // move it, so every ported test sees the inputs it saw in Swift.
 
 /** The time base of the hand-written runs. */

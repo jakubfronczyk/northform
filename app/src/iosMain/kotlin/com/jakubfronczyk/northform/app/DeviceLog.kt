@@ -3,6 +3,8 @@ package com.jakubfronczyk.northform.app
 import com.jakubfronczyk.northform.app.oslog.nf_log_create
 import com.jakubfronczyk.northform.app.oslog.nf_log_notice
 import com.jakubfronczyk.northform.app.oslog.nf_log_t
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import platform.CoreLocation.CLAuthorizationStatus
@@ -26,24 +28,29 @@ import platform.UIKit.UIApplicationWillResignActiveNotification
 import platform.darwin.NSObject
 
 /**
- * Structured logging on the unified log (`App/Sources/DeviceTestLog.swift`): subsystem
+ * Structured logging on the unified log: subsystem
  * `com.jakubfronczyk.northform`, categories `app` · `run` · `location` · `polar`, so
  * `log collect --device` and Console.app filter the Kotlin app exactly like the Swift one
  * (`testing/step7-device-tests.md` §6). `os_log` is a C macro whose format string must be compiled
  * into the binary, so the call goes through the two C functions in `nativeInterop/cinterop/oslog.def`.
  */
 @OptIn(ExperimentalForeignApi::class)
-class OsLog(category: String) {
+class OsLog(private val category: String) {
     private val log: nf_log_t = nf_log_create(SUBSYSTEM, category) ?: error("os_log_create returned null")
 
-    fun notice(message: String) = nf_log_notice(log, message)
+    /** To the unified log, and in debug builds also appended to `Documents/Logs/app.log` (see [LogFile]), so one pull has it all. */
+    @OptIn(ExperimentalNativeApi::class)
+    fun notice(message: String) {
+        nf_log_notice(log, message)
+        if (Platform.isDebugBinary) LogFile.append(category, message)
+    }
 
     companion object {
         const val SUBSYSTEM = "com.jakubfronczyk.northform"
     }
 }
 
-/** The four loggers the Swift build has (`DeviceTestLog.swift:12-13`, `PolarSensor.swift:8`, `LiveLocation.swift`). */
+/** The four loggers the Swift build has. */
 object DeviceLog {
     val app = OsLog("app")
     val run = OsLog("run")
@@ -58,7 +65,7 @@ object DeviceLog {
 }
 
 /**
- * `DeviceTestLog.swift:35` — launch, scene phases, memory warnings, Low Power Mode and location
+ * Launch, scene phases, memory warnings, Low Power Mode and location
  * permission changes, all from Kotlin: the notifications and `CLLocationManagerDelegate` are Obj-C.
  */
 @OptIn(ExperimentalForeignApi::class)

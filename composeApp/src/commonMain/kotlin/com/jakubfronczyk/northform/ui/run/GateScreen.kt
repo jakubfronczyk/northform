@@ -40,7 +40,7 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The start gate (Gate artboard; R24, E1, E13; `RunView.swift:38` was the bare version): the map
+ * The start gate (Gate artboard; R24, E1, E13): the map
  * with a back button and the type chip on top, a card with the heart-rate, GPS and battery rows,
  * the E1 warning, then Start (held until HR ✓ + GPS ✓) with "Start anyway" under it. Both send the
  * same `Start` (option A of engine/01). Every string comes from [GateModel].
@@ -52,16 +52,9 @@ fun GateScreen(
     map: @Composable (route: Route) -> Unit,
     start: () -> Unit,
     close: () -> Unit,
-    sensor: GateSensor? = null,
-    connectSensor: (() -> Unit)? = null,
-    /** Opens the Sensor screen, for "Pair a sensor" when nothing is paired; null hides that button. */
-    pairSensor: (() -> Unit)? = null,
-    /** run-flow-ui/07: location as iOS reports it; null = unknown, which says nothing. */
-    location: SetupPermissions.Location? = null,
-    /** Open Settings beside a denied location's reason; null hides it. */
-    openLocationSettings: (() -> Unit)? = null,
+    gate: GateContext = GateContext(),
 ) {
-    val model = GateModel.from(snapshot, sensor, location)
+    val model = GateModel.from(snapshot, gate.sensor, gate.location)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().height(290.dp)) {
             map(route)
@@ -87,7 +80,7 @@ fun GateScreen(
                 Text(model.title, style = Type.gateTitle, color = Theme.text)
                 Text(model.subtitle, style = Type.rowLabel, color = Theme.text2)
             }
-            ReadinessCard(model, connectSensor, pairSensor, openLocationSettings)
+            ReadinessCard(model, gate)
             model.warning?.let { WarningLine(it) }
             Spacer(Modifier.weight(1f))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -103,7 +96,7 @@ fun GateScreen(
 
 /** The three rows: heart rate · GPS (with the location reason under it) · sensor battery, dashed lines between them. */
 @Composable
-private fun ReadinessCard(model: GateModel, connectSensor: (() -> Unit)?, pairSensor: (() -> Unit)?, openLocationSettings: (() -> Unit)?) {
+private fun ReadinessCard(model: GateModel, gate: GateContext) {
     Column(Modifier.fillMaxWidth().background(Theme.card, Shapes.card).padding(horizontal = 16.dp, vertical = 4.dp)) {
         when (val hr = model.hr) {
             is GateModel.HrRow.Ready -> CardRow(icon = { CheckBadge() }, title = "Heart rate", sub = hr.source) {
@@ -115,8 +108,8 @@ private fun ReadinessCard(model: GateModel, connectSensor: (() -> Unit)?, pairSe
                 title = "Heart rate", sub = "Sensor not connected", subColor = Theme.warn, minHeight = Dimens.rowTall,
             ) {
                 val onClick = when (hr.action) {
-                    GateModel.SensorAction.Connect -> connectSensor
-                    GateModel.SensorAction.Pair -> pairSensor
+                    GateModel.SensorAction.Connect -> gate.connectSensor
+                    GateModel.SensorAction.Pair -> gate.pairSensor
                 }
                 if (onClick != null) {
                     Box(
@@ -151,8 +144,9 @@ private fun ReadinessCard(model: GateModel, connectSensor: (() -> Unit)?, pairSe
         }
         // run-flow-ui/07: the reason is the row's sub (13 regular, text2, as on SetupPermissions); Open Settings
         // (outlined, as on Setup) on its own line below, only when the runner can change it.
-        if (model.location?.openSettings == true && openLocationSettings != null) {
-            Box(Modifier.padding(bottom = 14.dp)) { InlineButton("Open Settings", openLocationSettings, filled = false) }
+        val openSettings = gate.openLocationSettings
+        if (model.location?.openSettings == true && openSettings != null) {
+            Box(Modifier.padding(bottom = 14.dp)) { InlineButton("Open Settings", openSettings, filled = false) }
         }
         model.battery?.let { battery ->
             DashedLine()

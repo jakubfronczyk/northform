@@ -13,11 +13,7 @@ object BatteryLevel {
     }
 }
 
-/** Device Information strings (0x2A26 firmware, 0x2A29 manufacturer, 0x2A24 model) are UTF-8, no framing. */
+/** Device Information strings (0x2A26 firmware) are UTF-8, no framing. */
 object DeviceInformation {
     fun parseString(bytes: ByteArray): String = bytes.decodeToString().trimEnd('\u0000')
-
-    /** "2.1.0" → [2, 1, 0]; used by the E16/SU3 firmware check (≥ 2.1.0). Null if not dotted digits. */
-    fun parseVersion(text: String): List<Int>? =
-        text.trim().split('.').map { it.toIntOrNull() ?: return null }
 }

@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Instant
 
 /**
- * `RecordingStore` in memory (`Replay/MemoryRecords.swift:95`), for the simulator and the walking
+ * `RecordingStore` in memory, for the simulator and the walking
  * skeleton until the database exists (D7/D12 are Phase 1). Lost on quit. The Swift `actor` becomes
  * a `Mutex` around the plain records — no reentrancy here, each method is one locked step.
  */

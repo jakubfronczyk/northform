@@ -40,7 +40,7 @@ class RunInputs(
 )
 
 /**
- * Where a run's samples come from (`AppDeps.swift:14-16`, `AppModel.swift:64-83`): the real sensor and
+ * Where a run's samples come from: the real sensor and
  * GPS on the phone, a bundled fixture in the simulator. Chosen once at boot; illegal mixes can't be built.
  * Each source knows how to open itself, so nothing else branches on which one it is.
  */
@@ -52,10 +52,10 @@ sealed interface RunSource {
         val sensor: HeartRateSensor,
         /** Holds the keep-alive itself while its fixes are collected (`LiveLocation`, D14). */
         val location: LocationProvider,
-        /** Asks for the permissions a live run needs before the run screen opens (`AppModel.swift:64-74`). */
+        /** Asks for the permissions a live run needs before the run screen opens. */
         val requestPermissions: suspend () -> Unit,
     ) : RunSource {
-        // Asked here, before the run screen opens, so the prompt never covers a running clock (`AppModel.swift:66-74`);
+        // Asked here, before the run screen opens, so the prompt never covers a running clock;
         // the session collects `location` only after that, and collecting is what holds the keep-alive, which needs the answer.
         override suspend fun open(wallClock: WallClock, scope: CoroutineScope): RunInputs {
             requestPermissions()
@@ -78,7 +78,7 @@ sealed interface RunSource {
 }
 
 /**
- * How the app is wired (`App/Sources/AppDeps.swift`): the run source, the one store, the wall clock,
+ * How the app is wired: the run source, the one store, the wall clock,
  * alerts, the sample profile, and the debug recording tap. Built once in `boot()`.
  * Walking-skeleton Milestone A: the store is in memory.
  */
@@ -91,9 +91,9 @@ class AppDeps(
     val saved: SavedRecordings = SavedRecordings.None,
     val wallClock: WallClock,
     val alerts: AlertPlayer,
-    /** Removes this run's lock-screen notifications once it closes (`AppModel.swift:131`). */
+    /** Removes this run's lock-screen notifications once it closes. */
     val clearAlerts: () -> Unit = {},
-    /** Debug builds: the tap that writes the run as a replay fixture (`AppModel.swift:142`); null in release. */
+    /** Debug builds: the tap that writes the run as a replay fixture; null in release. */
     val makeTap: (meta: ReplayMeta, fileName: String) -> RecordingTap? = { _, _ -> null },
     val log: (String) -> Unit = {},
     /** Holds the process alive for the background flush (persistence/02): `UIApplication` on the phone, none in tests. */
@@ -113,7 +113,7 @@ class AppDeps(
         /** The iPhone simulator has neither Bluetooth nor GPS; the Swift build used `#if targetEnvironment(simulator)`. */
         val isSimulator: Boolean = NSProcessInfo.processInfo.environment.containsKey("SIMULATOR_DEVICE_NAME")
 
-        /** Sample profile from the style guide until Setup exists (`AppDeps.swift:45`). */
+        /** Sample profile from the style guide until Setup exists. */
         val sampleProfile = Profile(
             birthDate = Instant.parse("1996-03-14T00:00:00Z"), sex = Sex.Male,
             weightKg = 78.0, heightCm = 182.0, hrMax = 187, hrRest = 60,

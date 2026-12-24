@@ -8,12 +8,12 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** `Core/Metrics/Geo.swift`. Same formula, same operation order, so totals match to the metre. */
+/** Same formula, same operation order, so totals match to the metre. */
 object Geo {
     /** Mean Earth radius in metres (IUGG). */
     const val earthRadius = 6_371_008.8
 
-    /** Great-circle distance in metres (haversine), `Geo.swift:8`. */
+    /** Great-circle distance in metres (haversine). */
     fun distance(a: LocationFix, b: LocationFix): Double {
         val phi1 = a.latitude * PI / 180
         val phi2 = b.latitude * PI / 180

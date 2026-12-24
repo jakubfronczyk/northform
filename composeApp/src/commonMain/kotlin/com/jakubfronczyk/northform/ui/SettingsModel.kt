@@ -1,18 +1,10 @@
 package com.jakubfronczyk.northform.ui
 
+import com.jakubfronczyk.northform.engine.backup.ExportState
 import com.jakubfronczyk.northform.core.Profile
 import com.jakubfronczyk.northform.core.Sex
 import com.jakubfronczyk.northform.ui.sensor.PairedSensorInfo
 import kotlin.time.Instant
-
-/** Where Export backup is (profile-settings/02): the app model holds it, Settings draws it. */
-sealed interface ExportState {
-    data object Idle : ExportState
-    data object Busy : ExportState
-    /** Written to Files as [fileName]. */
-    data class Saved(val fileName: String) : ExportState
-    data class Failed(val reason: String) : ExportState
-}
 
 /**
  * Everything the Settings artboard (`Settings.dc.html`) shows, as plain values (profile-settings spec): one pure

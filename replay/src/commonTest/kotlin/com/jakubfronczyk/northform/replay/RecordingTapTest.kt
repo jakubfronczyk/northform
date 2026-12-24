@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
-/** `Tests/ReplayTests/RecordingTapTests.swift` in spirit: sorted output, the 30 s rewrite cadence, inputs before start dropped. */
+/** The recording tap: sorted output, the 30 s rewrite cadence, inputs before start dropped. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordingTapTest {
     private val start = Fixture.defaultStart

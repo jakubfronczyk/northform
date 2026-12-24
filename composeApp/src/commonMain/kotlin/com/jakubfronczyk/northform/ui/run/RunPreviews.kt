@@ -12,19 +12,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
-// One preview per run state, from plain values (`RunView.swift:152-179`, `LiveRunView.swift:220-242`).
+// One preview per run state, from plain values.
 
 /** Previews draw the Compose route (`RouteCanvas`); the platform map is injected only by `:app`. */
 @Composable
 private fun previewRun(snapshot: RunSnapshot) {
-    RunFlow(FakeRunSession(snapshot, FakeRunSession.previewRoute), onClose = {}, map = { r -> RouteCanvas(r) }, gateSensor = null, connectSensor = null)
+    RunFlow(FakeRunSession(snapshot, FakeRunSession.previewRoute), onClose = {}, map = { r -> RouteCanvas(r) })
 }
 
 // Gate (R24/E1): one preview per artboard state. The initial snapshot has nothing seen yet.
 private val gate = RunSnapshot(RunPhase.Gate, hrLost = true, gpsLost = true)
 @Composable
 private fun previewGate(snapshot: RunSnapshot, sensor: GateSensor? = null, location: SetupPermissions.Location? = null) {
-    RunFlow(FakeRunSession(snapshot), onClose = {}, map = { r -> RouteCanvas(r) }, gateSensor = sensor, connectSensor = {}, gateLocation = location, openLocationSettings = {})
+    RunFlow(FakeRunSession(snapshot), onClose = {}, map = { r -> RouteCanvas(r) }, gate = GateContext(sensor, connectSensor = {}, location = location, openLocationSettings = {}))
 }
 // run-flow-ui/07: location off for the app (with Open Settings) and restricted by the phone (without): GPS can never lock.
 @Preview @Composable fun GateLocationDeniedPreview() = previewGate(gate.copy(hrLost = false, hrNow = 74), GateSensor(true, 82, paired = true, name = "Verity Sense"), SetupPermissions.Location.Denied)

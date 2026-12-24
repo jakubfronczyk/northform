@@ -17,7 +17,7 @@ import kotlin.time.Instant
 /**
  * The sensor link state machine (D8): the brain behind the `BleCentral` hands. Pure — a function
  * from (state, input) to (state, commands); no coroutines, no clock reads, no platform. Ported from
- * `PolarSensor.swift` (northform-ios) with the radio decisions that used to live inside Polar's SDK
+ * the Swift build's Polar sensor with the radio decisions that used to live inside Polar's SDK
  * added: scan/connect, discovery, reconnect policy, backoff, restoration.
  *
  * Invariants:
@@ -27,10 +27,14 @@ import kotlin.time.Instant
  *    PowerOn re-arms).
  *  - A final disconnect while still wanted ⇒ re-issue connect immediately (an iOS pending connect
  *    waits for the peripheral); a failed connect ⇒ backoff 2·4·8·16·30 s.
+ *  - Connected but not ready after [discoveryTimeout] (discovery failed or came back without the heart-rate
+ *    characteristic) ⇒ cancel the connection; the final disconnect that follows reconnects it like any drop.
  */
 object SensorLink {
 
     val connectTimeout: Duration = 15.seconds
+    /** A connected sensor that has not finished discovery by now is cancelled and reconnected like any other drop. */
+    val discoveryTimeout: Duration = 10.seconds
     val backoffSteps: List<Duration> = listOf(2, 4, 8, 16, 30).map { it.seconds }
     val batteryPoll: Duration = 300.seconds
     /** SU3/E16: older firmware records nothing without the phone; live runs still work. */
@@ -48,6 +52,8 @@ object SensorLink {
         val knownNames: Map<SensorId, String> = emptyMap(),
         val connected: SensorId? = null,
         val ready: Boolean = false,
+        /** When the connected sensor started discovery; null once it is ready or the link dropped. Drives [discoveryTimeout]. */
+        val discoveringSince: Instant? = null,
         val powered: Boolean = true,
         /** Raw platform state code, diagnostics only (CoreBluetooth: 5 = poweredOn). null until the first callback. */
         val centralState: Int? = null,
@@ -206,7 +212,7 @@ object SensorLink {
             val p = e.peripherals.firstOrNull()
             if (p == null || s.wanted != null) Result(s, emptyList())
             else {
-                val next = s.named(p.id, p.name).copy(wanted = p.id, connected = p.id.takeIf { p.connected }, connectRequestedAt = at)
+                val next = s.named(p.id, p.name).copy(wanted = p.id, connected = p.id.takeIf { p.connected }, discoveringSince = at.takeIf { p.connected }, connectRequestedAt = at)
                 val cmds = if (p.connected) listOf(report(SensorState.Connecting, at), Command.Discover(p.id, Gatt.servicesUsed))
                            else listOf(report(SensorState.Connecting, at), Command.Connect(p.id))
                 Result(next.reported(cmds), cmds)
@@ -220,7 +226,7 @@ object SensorLink {
         is BleEvent.Connected -> {
             if (e.id != s.wanted) Result(s, emptyList())
             else Result(
-                s.copy(connected = e.id, attempt = 0, connectRequestedAt = null, ready = false, scanning = false),
+                s.copy(connected = e.id, attempt = 0, connectRequestedAt = null, ready = false, discoveringSince = at, scanning = false),
                 listOf(Command.StopScan, Command.Discover(e.id, Gatt.servicesUsed)),
             )
         }
@@ -246,10 +252,12 @@ object SensorLink {
             }
         }
         is BleEvent.Ready -> {
-            if (e.id != s.connected) Result(s, emptyList())
+            // A Ready without the heart-rate characteristic (a failed or partial discovery) is not ready: the
+            // discovery timeout cancels and retries it, instead of reporting Connected with no heart rate behind it.
+            if (e.id != s.connected || e.characteristics.none { it.uuid == Gatt.heartRateMeasurement }) Result(s, emptyList())
             else {
                 val battNotify = e.characteristics.any { it.uuid == Gatt.batteryLevel && it.notify }
-                val next = s.copy(ready = true, batteryNotifies = battNotify, lastBatteryReadAt = at)
+                val next = s.copy(ready = true, discoveringSince = null, batteryNotifies = battNotify, lastBatteryReadAt = at)
                 val cmds = buildList {
                     add(Command.Read(e.id, Gatt.batteryLevel))
                     add(Command.Read(e.id, Gatt.firmwareRevision))
@@ -302,6 +310,13 @@ object SensorLink {
                 }
             }
         }
+        val discovering = s.discoveringSince
+        if (s.connected != null && !s.ready && discovering != null && at - discovering >= discoveryTimeout) {
+            // Discovery never finished (a failed or partial one). Cancelling comes back as a final disconnect of a
+            // wanted sensor, which the drop path above already turns into a reconnect; re-armed in case it does not.
+            cmds += Command.CancelConnect(s.connected)
+            next = next.copy(discoveringSince = at)
+        }
         if (s.connected != null && s.ready && !s.batteryNotifies) {
             val last = s.lastBatteryReadAt
             if (last == null || at - last >= batteryPoll) {
@@ -327,7 +342,7 @@ object SensorLink {
         }
     }
 
-    private fun State.dropped() = copy(connected = null, ready = false, hrNotifying = false, batteryNotifies = false)
+    private fun State.dropped() = copy(connected = null, ready = false, discoveringSince = null, hrNotifying = false, batteryNotifies = false)
 
     private fun State.named(id: SensorId, name: String?) = if (name == null) this else copy(knownNames = knownNames + (id to name))
 

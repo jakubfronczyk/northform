@@ -14,7 +14,7 @@ internal const val NO_VALUE = "—"
 /**
  * Everything the LiveDark artboard shows, as plain values: one pure function of the snapshot and the
  * moment it is drawn, so the screen only lays out and the rules are table-tested without Compose.
- * Port of `LiveRunView.swift:16-85` plus the design's paused pill, zone bar and Avg/Max row (H1).
+ * The live run's numbers, plus the design's paused pill, zone bar and Avg/Max row (H1).
  */
 data class LiveRunModel(
     /** "Paused · 0:42" — how long the run has been paused; null while running. */
@@ -38,7 +38,7 @@ data class LiveRunModel(
     /** Paused dims every value but the time. */
     val valuesDimmed: Boolean get() = paused
 
-    /** The HR cell: never a stale number (`LiveRunView.swift:70`). */
+    /** The HR cell: never a stale number. */
     sealed interface Hr {
         data object Lost : Hr
         data class Reading(val bpm: String, val zone: Zone?) : Hr

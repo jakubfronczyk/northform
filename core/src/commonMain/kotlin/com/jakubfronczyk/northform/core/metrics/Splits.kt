@@ -34,7 +34,7 @@ object Splits {
         if (metres >= paceMinDistance) time.inSecondsDouble / metres * distance else null
 
     /**
-     * D121, the shared interpolation (`RunReducer.swift:249`): a counted segment of [metres] from
+     * D121, the shared interpolation: a counted segment of [metres] from
      * [from] to [to] carried the run from [before] metres; the km [mark] inside it was reached at the
      * moment linear in time along the segment.
      */

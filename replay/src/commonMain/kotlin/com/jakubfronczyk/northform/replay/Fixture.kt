@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Reads and writes replay fixtures (`Replay/Fixture.swift`), format v1 — frozen in the Swift build,
+ * Reads and writes replay fixtures, format v1 — frozen in the Swift build,
  * read-compatible here.
  *
  * One JSON object per line, `t` = seconds from start, `k` = kind: `meta` (first line only) · `hr` ·
@@ -54,7 +54,6 @@ object Fixture {
         data class BadLine(val line: Int, val reason: String) : LoadError("line $line: $reason")
     }
 
-    /** `Fixture.swift:27`. */
     fun parse(jsonl: String): ReplayScript {
         var meta: ReplayMeta? = null
         val inputs = ArrayList<ReplayInput>()
@@ -89,7 +88,7 @@ object Fixture {
         return ReplayScript(meta ?: throw LoadError.Empty, inputs)
     }
 
-    /** `Fixture.swift:67` — JSONL with sorted keys (stable diffs) and an ISO 8601 `start`; offsets rounded to the millisecond. */
+    /** JSONL with sorted keys (stable diffs) and an ISO 8601 `start`; offsets rounded to the millisecond. */
     fun encode(script: ReplayScript): String {
         val start = script.meta.start
         val lines = listOf(metaLine(script.meta)) + script.inputs.map { inputLine(it, start) }

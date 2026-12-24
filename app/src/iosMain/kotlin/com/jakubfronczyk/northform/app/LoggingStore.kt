@@ -9,7 +9,7 @@ import com.jakubfronczyk.northform.core.ports.RecordingStore
 import kotlin.time.Instant
 
 /**
- * The store with the writer's trace lines (`RecordingSession.swift:242-282`: "created recording",
+ * The store with the writer's trace lines ("created recording",
  * "persisted …", "stopped recording", "computing"). The session itself stays untouched; the decorator
  * logs what reached the store and re-throws what failed, so the session's retry path is unchanged.
  */

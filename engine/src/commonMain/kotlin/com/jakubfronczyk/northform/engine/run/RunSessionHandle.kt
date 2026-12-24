@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Instant
 
 /**
- * `Engine/RunSessionHandle.swift` (D110 of the Swift build): what the run screens need from a
+ * (D110 of the Swift build): what the run screens need from a
  * recording session — follow what it shows, send the user's taps. Screens depend on this, not on
  * [RecordingSession], so previews and tests can use a fake.
  *
  * Swift `AsyncStream` per subscriber → Kotlin `StateFlow`: a new collector gets the current value
  * first, then every change (the Broadcaster's `.state` semantics).
  */
-/** `RecordingSession.swift:86` — what closing the run did (D116). */
+/** What closing the run did (D116). */
 enum class EndResult {
     /** Nothing was recorded (gate or countdown): the run is dropped and the session returns. */
     Discarded,

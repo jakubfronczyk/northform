@@ -1,26 +1,26 @@
 package com.jakubfronczyk.northform.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.Modifier
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.engine.run.Route
 import com.jakubfronczyk.northform.engine.run.RunSessionHandle
-import com.jakubfronczyk.northform.ui.run.GateSensor
+import com.jakubfronczyk.northform.ui.run.GateContext
 import com.jakubfronczyk.northform.ui.run.RunFlow
 import com.jakubfronczyk.northform.ui.theme.Theme
 
 /**
- * Navigation (D77 restated, `App/Sources/NorthformApp.swift`): Today is the root; the run flow is a
+ * Navigation (D77 restated): Today is the root; the run flow is a
  * full-screen cover without swipe dismiss (a `when` on `activeRun`); the Sensor screen is a sheet with
  * Close. The composition root supplies the session, the map and the sensor screen; nothing here decides
  * anything about a run.
@@ -55,14 +55,8 @@ fun AppRoot(
     onCloseRun: () -> Unit,
     map: @Composable (route: Route) -> Unit,
     sensorScreen: @Composable (close: () -> Unit) -> Unit,
-    /** E1: the gate's sensor row, from the real link; null = unknown (replay has no link to ask). Required so the root can't forget it. */
-    gateSensor: GateSensor?,
-    /** The gate's "Connect" for a sensor that is not connected. */
-    connectSensor: () -> Unit,
-    /** run-flow-ui/07: location as iOS reports it, for the gate's reason under GPS; null = unknown (replay). Required like [gateSensor]. */
-    gateLocation: SetupPermissions.Location?,
-    /** The gate's Open Settings beside a denied location. */
-    openLocationSettings: () -> Unit,
+    /** What the start gate shows and offers (sensor, location, Connect, Open Settings). Required so the root can't forget it; the root adds "Pair a sensor" itself. */
+    gate: GateContext,
     /** The R28 crash prompt while a recording waits for the user's choice: a sheet over Today that cannot be dismissed (Swift D77 restated). */
     crashPrompt: (@Composable () -> Unit)? = null,
     /** R27: the Summary of the run that just finished; shown over Today while non-null. */
@@ -88,8 +82,7 @@ fun AppRoot(
             // The Sensor sheet first: the gate's "Pair a sensor" opens it over a run still at the gate, and Close returns there.
             showSensor -> sensorScreen { showSensor = false }
             activeRun != null -> RunFlow(
-                activeRun, onClose = onCloseRun, map = map, gateSensor = gateSensor, connectSensor = connectSensor,
-                pairSensor = { showSensor = true }, gateLocation = gateLocation, openLocationSettings = openLocationSettings,
+                activeRun, onClose = onCloseRun, map = map, gate = gate.copy(pairSensor = { showSensor = true }),
             )
             summary != null -> summary()
             showProfileEditor -> profileEditor { showProfileEditor = false }

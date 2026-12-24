@@ -14,7 +14,7 @@ import kotlin.time.Instant
  * only lays it out; the rules are table-tested in `CountdownModelTest`.
  */
 data class CountdownModel(
-    /** Seconds left, rounded up and clamped to 1..[dots]: never 0 (`RunView.swift:56`), never above the countdown. */
+    /** Seconds left, rounded up and clamped to 1..[dots]: never 0, never above the countdown. */
     val seconds: Int,
     /** The ring's lit share, [seconds] / [dots]: full at 5, draining a fifth per second (the artboard's `dash`). */
     val ring: Float,

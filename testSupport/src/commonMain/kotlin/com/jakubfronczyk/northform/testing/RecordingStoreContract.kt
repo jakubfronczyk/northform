@@ -30,7 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * `Tests/CoreTests/RecordingStoreContract.swift` — what every `RecordingStore` adapter must do, written
+ * What every `RecordingStore` adapter must do, written
  * once against the port (the interface is the test surface). Each adapter's test class lists these
  * cases as its `@Test`s with a fresh store per case: the in-memory store and the SQLDelight store pass
  * the same file, so swapping one for the other in the composition root changes nothing above the port.
