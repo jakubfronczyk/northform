@@ -1,5 +1,6 @@
 package com.jakubfronczyk.northform.app
 
+import androidx.compose.runtime.getValue
 import com.jakubfronczyk.northform.ui.rememberSetupPairing
 import androidx.compose.runtime.Composable
 import com.jakubfronczyk.northform.core.Profile
@@ -16,7 +17,6 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import com.jakubfronczyk.northform.persistence.BackupCodec
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import com.jakubfronczyk.northform.adapters.alerts.NotificationAlertPlayer
@@ -42,6 +42,7 @@ import com.jakubfronczyk.northform.ui.TodayModel
 import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
 import com.jakubfronczyk.northform.ui.run.SummaryScreen
 import com.jakubfronczyk.northform.ui.crash.CrashPromptScreen
+import com.jakubfronczyk.northform.ui.run.GateContext
 import com.jakubfronczyk.northform.ui.run.GateSensor
 import com.jakubfronczyk.northform.ui.sensor.SensorScreen
 import com.jakubfronczyk.northform.ui.sensor.SensorScreenModel
@@ -137,7 +138,7 @@ object NorthformApp {
         sensor.start(scope)
         scope.launch { sensor.states().collect { DeviceLog.polar.notice("state ${it.state}") } }
 
-        // 4  the app's wiring: live ports on the phone, replay in the simulator (`AppDeps.swift:27-37`)
+        // 4  the app's wiring: live ports on the phone, replay in the simulator
         live = !AppDeps.isSimulator
         val runAlerts = RunAlertPlayer(alerts, DeviceLog::runTrace)
         val sqlStore = SqlRecordingStore(nativeDriver())
@@ -164,7 +165,7 @@ object NorthformApp {
         NSNotificationCenter.defaultCenter.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) {
             model.appWentToBackground()
         }
-        // The remembered sensor reconnects at launch (`AppDeps.swift:34-36`).
+        // The remembered sensor reconnects at launch.
         if (live) connectPairedSensor()
 
         isBooted = true
@@ -172,7 +173,7 @@ object NorthformApp {
     }
 
     /**
-     * Asked before the run screen opens, location first (SU4 order, `AppModel.swift:66-74`): the keep-alive
+     * Asked before the run screen opens, location first (SU4 order): the keep-alive
      * `LiveLocation` holds once the run collects GPS only becomes active with location authorization. Locked-screen alerts are notifications
      * (D105): iOS asks once, the answer never blocks a run.
      */
@@ -288,11 +289,13 @@ object NorthformApp {
             map = { route -> RouteMap(route, showsUserLocation = live) },
             // One model per opening (SU10): its collectors and 30 s search live exactly as long as the screen.
             sensorScreen = { close -> SensorScreen(remember { pairingModel() }, onClose = close) },
-            gateSensor = gateSensor,
-            connectSensor = ::connectPairedSensor,
-            // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
-            gateLocation = if (live) locationAuth.asPermission() else null,
-            openLocationSettings = ::openLocationSettings,
+            gate = GateContext(
+                sensor = gateSensor,
+                connectSensor = ::connectPairedSensor,
+                // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
+                location = if (live) locationAuth.asPermission() else null,
+                openLocationSettings = ::openLocationSettings,
+            ),
             crashPrompt = unfinished?.let { run -> { CrashPromptScreen(run.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
             summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
         )

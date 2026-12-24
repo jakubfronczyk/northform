@@ -38,7 +38,7 @@ data class CooldownTrace(val points: List<Int?> = emptyList()) {
 }
 
 /**
- * The Cool-down artboard (`Cooldown.dc.html`, run-flow-artboards; `RunView.swift:70` was the bare text) as one pure
+ * The Cool-down artboard (`Cooldown.dc.html`, run-flow-artboards) as one pure
  * function of the snapshot at `RunPhase.Cooldown` (its `until`, `hrNow`, `hrLost`, the totals frozen at stop), the run's
  * clock and the screen's [CooldownTrace]. The screen only lays it out; table-tested in `CooldownModelTest`.
  */

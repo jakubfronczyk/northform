@@ -27,7 +27,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** `Tests/EngineTests/RunReducerTests.swift`, test by test. */
+/** The reducer's behaviour, test by test. */
 class RunReducerTest {
 
     private fun user(a: UserAction, s: Double) = RunInput.User(a, at(s))

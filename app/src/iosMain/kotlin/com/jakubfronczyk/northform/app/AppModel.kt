@@ -28,7 +28,7 @@ import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
- * The composition root's view of runs (`App/Sources/AppModel.swift`): which run the screens show, and the
+ * The composition root's view of runs: which run the screens show, and the
  * two app-level facts about it — one at a time, and a closed run is kept until its last write is done
  * (D112). Everything a run *does* lives in [ActiveRun]; this class only wires and holds. Pure Kotlin over
  * the ports: the same class drives a replay run in the simulator, a live run on the phone, and the tests.
@@ -80,7 +80,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     private val finishing = MutableStateFlow<Map<RecordingId, ActiveRun>>(emptyMap())
 
     /**
-     * `AppModel.swift:49` — one run at a time; never while the R28 prompt is waiting for its answer (it owns the screen).
+     * One run at a time; never while the R28 prompt is waiting for its answer (it owns the screen).
      * [type] is the tile tapped on Today (today-screen/04), fixed when the recording is created.
      */
     fun startRun(type: RecordingType = RecordingType.Run) {
@@ -93,7 +93,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /**
      * The one guard for both ways a run opens: `opening` is claimed (compare-and-set) before the launch, so a second tap
-     * is caught (`AppModel.swift:50-53`). [open] may decline with `null`. Returns whether it launched.
+     * is caught. [open] may decline with `null`. Returns whether it launched.
      */
     private fun openRun(open: suspend () -> ActiveRun?): Boolean {
         if (_activeRun.value != null || !opening.compareAndSet(false, true)) return false
@@ -176,7 +176,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     }
 
     /**
-     * `AppModel.swift:106` — every run that is still writing saves what it has (D94). Called on the main thread from the
+     * Every run that is still writing saves what it has (D94). Called on the main thread from the
      * `DidEnterBackground` observer: each run's background task is begun here, before returning, so iOS holds the
      * process before any of the flush (or the tap's write) is even scheduled.
      */
@@ -188,7 +188,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         }
     }
 
-    /** `AppModel.swift:127` — hides the run screen at once; the run itself ends on its own terms (D116). */
+    /** Hides the run screen at once; the run itself ends on its own terms (D116). */
     fun closeRun() {
         val run = _activeRun.value ?: return
         _activeRun.value = null

@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * `Tests/EngineTests/RecordingSessionTests.swift`, case by case. The Swift `VirtualClock` (one time
+ * The session's behaviour, case by case. The Swift `VirtualClock` (one time
  * for sleepers and the wall clock) is `runTest`'s `TestCoroutineScheduler`: `delay` runs on it, and
  * the [WallClock] reads `currentTime` off it, so the two can never disagree. No real time passes.
  */
@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.seconds
 class RecordingSessionLiveTest {
 
 
-    /** `RecordingSessionTests.swift:47` — a live session on one virtual clock with the replay of `script`. */
+    /** A live session on one virtual clock with the replay of `script`. */
     private inner class LiveRun(val scope: TestScope, script: ReplayScript, val store: RecordingStore = InMemoryRecordingStore()) {
         val wallClock = scope.virtualWallClock(script.meta.start)
         val timeline = ReplayTimeline(script, wallClock)

@@ -17,7 +17,7 @@ import kotlin.time.Instant
 /**
  * The sensor link state machine (D8): the brain behind the `BleCentral` hands. Pure — a function
  * from (state, input) to (state, commands); no coroutines, no clock reads, no platform. Ported from
- * `PolarSensor.swift` (northform-ios) with the radio decisions that used to live inside Polar's SDK
+ * the Swift build's Polar sensor with the radio decisions that used to live inside Polar's SDK
  * added: scan/connect, discovery, reconnect policy, backoff, restoration.
  *
  * Invariants:

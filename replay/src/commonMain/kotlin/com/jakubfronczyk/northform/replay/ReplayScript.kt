@@ -9,10 +9,10 @@ import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.engine.run.RunInput
 import kotlin.time.Instant
 
-// Ported from northform-ios `Replay/ReplayScript.swift`.
+// Ported from the original Swift build.
 
 /**
- * `ReplayScript.swift:6` — the setup of a replayed recording. Only what replay needs. `start` is
+ * The setup of a replayed recording. Only what replay needs. `start` is
  * whole seconds only (the file stores ISO 8601, which has no fractions): the one way to build a
  * meta floors it, as the Swift init did.
  */
@@ -30,7 +30,7 @@ data class ReplayMeta private constructor(
     }
 }
 
-/** `ReplayScript.swift:24` — one recorded input, in Core types, with absolute time. */
+/** One recorded input, in Core types, with absolute time. */
 sealed interface ReplayInput {
     val t: Instant
 
@@ -60,7 +60,7 @@ sealed interface ReplayInput {
 
     companion object {
         /**
-         * The reverse of [toRunInput] (`AppModel.swift:157`): the reducer's input as a fixture stores it,
+         * The reverse of [toRunInput]: the reducer's input as a fixture stores it,
          * or null for the inputs the format has no line for (ticks, backgrounding, store confirmations).
          * Both directions live here so a fixture → run → tap → fixture round trip is one module's contract.
          */
@@ -73,7 +73,7 @@ sealed interface ReplayInput {
         }
     }
 
-    /** `ReplayTimeline.swift:108` — the same input at another time (playback rebasing). */
+    /** The same input at another time (playback rebasing). */
     fun at(time: Instant): ReplayInput = when {
         time == t -> this
         this is Hr -> Hr(sample.copy(t = time))
@@ -84,7 +84,7 @@ sealed interface ReplayInput {
     }
 }
 
-/** `ReplayScript.swift:41` — a whole recording to replay: setup plus inputs in time order. */
+/** A whole recording to replay: setup plus inputs in time order. */
 data class ReplayScript(val meta: ReplayMeta, val inputs: List<ReplayInput>) {
     val runInputs: List<RunInput> get() = inputs.map { it.toRunInput() }
 }

@@ -10,9 +10,9 @@ import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RunTag
 import kotlin.time.Instant
 
-// Ported from northform-ios `Core/Ports/RecordingStore.swift` (frozen contract, D92/D109 there).
+// Ported from the original Swift build (frozen contract, D92/D109 there).
 
-/** `RecordingStore.swift:4` — everything written in one flush (at most every 5 s), as one transaction. */
+/** Everything written in one flush (at most every 5 s), as one transaction. */
 data class FlushBatch(
     val recordingId: RecordingId,
     val hr: List<HrSample> = emptyList(),
@@ -22,7 +22,7 @@ data class FlushBatch(
     val persistedAt: Instant,
 )
 
-/** `RecordingStore.swift:28` — a recording with all its raw data, for the summary and crash resume. */
+/** A recording with all its raw data, for the summary and crash resume. */
 data class RecordingData(
     val recording: Recording,
     val hr: List<HrSample>,
@@ -31,7 +31,6 @@ data class RecordingData(
     val lastPersistedAt: Instant?,
 )
 
-/** `RecordingStore.swift:50`. */
 sealed class RecordingStoreError(message: String) : Exception(message) {
     data class NotFound(val id: RecordingId) : RecordingStoreError("not found: ${id.value}")
     data class AlreadyExists(val id: RecordingId) : RecordingStoreError("already exists: ${id.value}")
@@ -40,7 +39,7 @@ sealed class RecordingStoreError(message: String) : Exception(message) {
 }
 
 /**
- * `RecordingStore.swift:60` — durable storage. Each method is one transaction and one legal step of
+ * Durable storage. Each method is one transaction and one legal step of
  * the live state machine: active → stopping → computing → saved. Flush is allowed in active and
  * stopping. Swift `async throws` → Kotlin `suspend` that throws [RecordingStoreError].
  */

@@ -5,7 +5,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import com.jakubfronczyk.northform.ui.theme.Theme
 
-/** Formatting for run numbers (`Theme.swift:59-78`, metric, D53). Pure string work, no locale. */
+/** Formatting for run numbers (metric, D53). Pure string work, no locale. */
 object RunFormat {
     /** 5:12 style, or "–:––" when hidden. */
     fun pace(secondsPerKm: Double?): String {

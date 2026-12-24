@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Records a real run as a v1 replay fixture (`Replay/RecordingTap.swift`), so it can be replayed in
+ * Records a real run as a v1 replay fixture, so it can be replayed in
  * tests. Pure: the file write is injected (`sink` gets the whole JSONL text), so the class is common
  * and testable; the app's `Documents.write` is the sink on iOS.
  *

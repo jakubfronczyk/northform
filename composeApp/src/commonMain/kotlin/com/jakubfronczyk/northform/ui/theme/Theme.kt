@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.jakubfronczyk.northform.core.RecordingType
 
 /**
- * Colour tokens from the style guide (`Features/Style/Theme.swift:4-26`) and the artboards. Every colour the UI draws
+ * Colour tokens from the style guide and the artboards. Every colour the UI draws
  * lives here; a screen names a role, never a hex value.
  */
 object Theme {

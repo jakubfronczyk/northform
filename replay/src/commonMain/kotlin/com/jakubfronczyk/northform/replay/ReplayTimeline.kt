@@ -27,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /**
- * `Replay/ReplayTimeline.swift` — plays one [ReplayScript] on one clock, so heart rate, GPS and
+ * Plays one [ReplayScript] on one clock, so heart rate, GPS and
  * sensor state stay in the order the fixture has them. [ReplaySensor] and [ReplayLocation] both
  * read from it. Times are rebased: a sample's time is playback start (`wallClock.now()` when
  * [play] begins) plus its offset in the fixture, so replayed samples line up with live ticks.
@@ -50,7 +50,7 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
     val heartRate = _heartRate.asSharedFlow()
     val fixes = _fixes.asSharedFlow()
 
-    /** `ReplayTimeline.swift:46` — emits every input at its offset, then returns. Streams stay open afterwards. Plays once at a time. */
+    /** Emits every input at its offset, then returns. Streams stay open afterwards. Plays once at a time. */
     suspend fun play() {
         check(playing.tryLock()) { "already playing" }
         try {
@@ -70,7 +70,7 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
         }
     }
 
-    /** `ReplayTimeline.swift:74` — delivers one input now, as given (no rebasing). */
+    /** Delivers one input now, as given (no rebasing). */
     suspend fun emit(input: ReplayInput) {
         when (input) {
             is ReplayInput.Hr -> _heartRate.emit(input.sample)
@@ -91,13 +91,13 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
     }
 
     companion object {
-        /** The fixture format rule: connected, unless a `sensor` line at t = 0 says otherwise (`ReplayTimeline.swift:33`). */
+        /** The fixture format rule: connected, unless a `sensor` line at t = 0 says otherwise. */
         fun initialSensorState(script: ReplayScript): SensorState =
             script.inputs.filterIsInstance<ReplayInput.Sensor>().firstOrNull { it.t == script.meta.start }?.state
                 ?: SensorState.Connected(battery = null)
 
         /**
-         * `Core/Model/Sensor.swift:43` — the change to publish after `previous`: a battery-only update
+         * The change to publish after `previous`: a battery-only update
          * while connected keeps the time the connection began; anything else starts now.
          */
         fun next(state: SensorState, at: Instant, previous: SensorStateChange): SensorStateChange =
@@ -106,7 +106,7 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
     }
 }
 
-/** `Replay/ReplaySensor.swift:5` — `HeartRateSensor` backed by a timeline. Same stream rules as the Bluetooth sensor. */
+/** `HeartRateSensor` backed by a timeline. Same stream rules as the Bluetooth sensor. */
 class ReplaySensor(private val timeline: ReplayTimeline) : HeartRateSensor {
     override fun states(): Flow<SensorStateChange> = timeline.sensorStates
 
@@ -117,7 +117,7 @@ class ReplaySensor(private val timeline: ReplayTimeline) : HeartRateSensor {
 
     override suspend fun disconnect() = timeline.setSensorState(SensorState.Disconnected(DisconnectReason.User))
 
-    /** Live samples; ends with [SensorError.Unauthorized] when the fixture withdraws permission, as the real sensor does (`ReplayTimeline.swift:83`). */
+    /** Live samples; ends with [SensorError.Unauthorized] when the fixture withdraws permission, as the real sensor does. */
     override fun heartRate(): Flow<HrSample> = channelFlow {
         launch {
             timeline.sensorStates.first { it.state == SensorState.Unauthorized }
@@ -131,7 +131,7 @@ class ReplaySensor(private val timeline: ReplayTimeline) : HeartRateSensor {
     }
 }
 
-/** `Replay/ReplaySensor.swift:40` — `LocationProvider` backed by a timeline. */
+/** `LocationProvider` backed by a timeline. */
 class ReplayLocation(private val timeline: ReplayTimeline) : LocationProvider {
     override fun fixes(): Flow<LocationFix> = timeline.fixes
 }

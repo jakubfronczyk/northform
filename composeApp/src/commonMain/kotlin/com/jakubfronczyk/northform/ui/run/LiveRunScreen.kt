@@ -54,11 +54,11 @@ import kotlin.time.Instant
 import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
-/** The hold-to-stop duration (R27, `LiveRunView.swift:106`). */
+/** The hold-to-stop duration (R27). */
 internal const val HOLD_TO_STOP_MS = 1500
 
 /**
- * The live run screen (LiveDark artboard, `Features/Run/LiveRunView.swift`): map on top, a 2×2 grid
+ * The live run screen (LiveDark artboard): map on top, a 2×2 grid
  * of the big numbers, the zone bar, the small row (split · avg HR · max HR), pause and hold-to-stop.
  * Every value comes from [LiveRunModel]; this function only lays out.
  */
@@ -217,7 +217,7 @@ private fun RowScope.SmallCellAfterRule(label: String, value: String, color: Col
     }
 }
 
-/** Running: pause circle + "Hold to stop" that fills while held; "Release to cancel" under it (`LiveRunView.swift:87`). */
+/** Running: pause circle + "Hold to stop" that fills while held; "Release to cancel" under it. */
 @Composable
 private fun RunningControls(holding: Boolean, onHolding: (Boolean) -> Unit, send: (UserAction) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
@@ -295,7 +295,7 @@ private fun HoldButton(holding: Boolean, onHolding: (Boolean) -> Unit, modifier:
     }
 }
 
-/** `LiveRunView.swift:159`. [background]: the see-through overlay over the map; `Theme.card` on a plain screen (Countdown, Cool-down). */
+/** [background]: the see-through overlay over the map; `Theme.card` on a plain screen (Countdown, Cool-down). */
 @Composable
 fun Chip(text: String, color: Color, background: Color = Theme.overlay) {
     Row(
@@ -308,7 +308,7 @@ fun Chip(text: String, color: Color, background: Color = Theme.overlay) {
     }
 }
 
-/** `LiveRunView.swift:174` — "Z3 Moderate" in the zone colour; Z0 keeps light text on its grey. */
+/** "Z3 Moderate" in the zone colour; Z0 keeps light text on its grey. */
 @Composable
 fun ZonePill(zone: Zone) {
     // D23 + D29: the zone value carries its number, label and name; Theme only colours it.

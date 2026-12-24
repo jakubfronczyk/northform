@@ -3,15 +3,15 @@ package com.jakubfronczyk.northform.core
 import kotlin.jvm.JvmInline
 import kotlin.time.Instant
 
-// Ported 1:1 from northform-ios `Core/Model/{Recording,RecordingEvent,UserAction,MetricResult}.swift`.
+// Ported from the original Swift build.
 // Swift `struct` wrappers → Kotlin `value class`; Swift string-raw-value enums → `enum class` with
 // a `wire` name (what the fixture format and the store write).
 
-/** `Recording.swift:3` — a UUID string; the engine never mints one (the session does, D94). */
+/** A UUID string; the engine never mints one (the session does, D94). */
 @JvmInline
 value class RecordingId(val value: String)
 
-/** `Recording.swift:12` — one user today; every recording carries it so more can be added later. */
+/** One user today; every recording carries it so more can be added later. */
 @JvmInline
 value class UserId(val value: Int) {
     companion object {
@@ -19,7 +19,7 @@ value class UserId(val value: Int) {
     }
 }
 
-/** `Recording.swift:23` — v1.0 types only. */
+/** V1.0 types only. */
 enum class RecordingType(val wire: String) {
     Run("run"), Walk("walk");
 
@@ -28,13 +28,12 @@ enum class RecordingType(val wire: String) {
     }
 }
 
-/** `Recording.swift:29` — suggested from zones and time, editable. Walks have none. */
+/** Suggested from zones and time, editable. Walks have none. */
 enum class RunTag(val wire: String) { Easy("easy"), Long("long"), Tempo("tempo"), Intervals("intervals") }
 
-/** `Recording.swift:36` — live state machine: active → stopping → computing → saved. */
+/** Live state machine: active → stopping → computing → saved. */
 enum class RecordingState(val wire: String) { Active("active"), Stopping("stopping"), Computing("computing"), Saved("saved") }
 
-/** `Recording.swift:45`. */
 data class Recording(
     val id: RecordingId,
     val userId: UserId = UserId.me,
@@ -51,11 +50,10 @@ data class Recording(
     val notes: String? = null,
 )
 
-/** `RecordingEvent.swift:3`. */
 enum class EventSource(val wire: String) { Auto("auto"), Manual("manual") }
 
 /**
- * `RecordingEvent.swift:9` — v1.0 event kinds. `Split` carries its index, so the hierarchy is a
+ * V1.0 event kinds. `Split` carries its index, so the hierarchy is a
  * sealed interface (D4), not an enum class.
  */
 sealed interface EventKind {
@@ -125,10 +123,9 @@ private val payloadFreeKinds: List<EventKind> = listOf(
 fun EventKind.Companion.fromWire(wire: String, splitIndex: Int?): EventKind? =
     if (wire == "split") splitIndex?.let { EventKind.Split(it) } else payloadFreeKinds.firstOrNull { it.wire == wire }
 
-/** `RecordingEvent.swift:31`. */
 data class RecordingEvent(val t: Instant, val kind: EventKind, val source: EventSource)
 
-/** `UserAction.swift:2` — what the user can do during a run. Shared by the reducer and the fixtures. */
+/** What the user can do during a run. Shared by the reducer and the fixtures. */
 enum class UserAction(val wire: String) {
     Start("start"), Pause("pause"), Resume("resume"),
     /** Hold-to-stop. */
@@ -141,7 +138,7 @@ enum class UserAction(val wire: String) {
     }
 }
 
-/** `MetricResult.swift`. Scalars only; splits are recomputed from the raw streams. */
+/** One summary metric. Scalars only; splits are recomputed from the raw streams. */
 @JvmInline
 value class MetricId(val value: String)
 

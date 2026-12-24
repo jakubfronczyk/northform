@@ -46,7 +46,7 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type
 
 /**
- * The one 68 dp action button of every artboard (`RunView.swift:107`): filled with [fill], or outlined
+ * The one 68 dp action button of every artboard: filled with [fill], or outlined
  * in `Theme.ring` when [fill] is null. Size comes from [modifier] (full width, or a weight in a row).
  */
 @Composable

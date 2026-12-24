@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** `Tests/EngineTests/CurrentPaceTests.swift` (hand-written cases; the run-1 replay cases are in :replay). D106. */
+/** Hand-written current-pace cases (the run-1 replay cases are in :replay). D106. */
 class CurrentPaceTest {
 
     @Test

@@ -9,7 +9,7 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
 
 /**
- * The bundled fixtures, read from the app bundle (`Replay/BundledFixtures.swift`). The Xcode target
+ * The bundled fixtures, read from the app bundle. The Xcode target
  * copies `replay/src/commonMain/resources/fixtures` as resources (project.yml); a Kotlin framework
  * carries no resources of its own.
  */

@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
- * The four states the app cares about (`CoreLocationSource.swift:61-67`, grown by `Restricted` for
+ * The four states the app cares about (grown by `Restricted` for
  * adapters/03): `Denied` the person can undo in Settings; `Restricted` (Screen Time, a profile) they cannot.
  */
 enum class LocationAuthorization {
@@ -44,7 +44,7 @@ enum class LocationAuthorization {
 }
 
 /**
- * Asks for "While Using" and waits for the answer (`CoreLocationSource.swift:71-94`). Asked before the
+ * Asks for "While Using" and waits for the answer. Asked before the
  * run screen opens and before the keep-alive session: a `CLBackgroundActivitySession` only becomes
  * active for an app with effective authorization. Core Location delivers the delegate callback on the
  * thread that created the manager, so the manager lives on the main thread.

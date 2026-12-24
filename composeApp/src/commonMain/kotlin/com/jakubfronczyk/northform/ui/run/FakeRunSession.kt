@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Previews only (D110, `RunView.swift:125`): a session that shows one snapshot and stays put; taps
+ * Previews only (D110): a session that shows one snapshot and stays put; taps
  * change nothing. The screens depend on [RunSessionHandle], never on the real session. Tests use
  * [ScriptedFakeRunSession].
  */
@@ -33,7 +33,7 @@ class FakeRunSession(snapshot: RunSnapshot, route: Route = Route(), notSaving: B
     override val notSaving: StateFlow<Boolean> = MutableStateFlow(notSaving)
 
     companion object {
-        /** `LiveRunView.swift:207-218` — the preview values. */
+        /** The preview values. */
         val previewRoute: Route = (0 until 40).fold(Route()) { route, i ->
             route + RoutePoint(52.5145 + i * 0.00003, 13.3501, startsSegment = i == 0)
         }

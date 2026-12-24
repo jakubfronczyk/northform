@@ -21,7 +21,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The Sensor screen's model (SU10, D72; `Features/SensorView.swift:59-132` grown to the design's
+ * The Sensor screen's model (SU10, D72; grown to the design's
  * states). Pure Kotlin over the `HeartRateSensor` port and [SensorDetails]: no Compose, so the same
  * class drives the screen, the previews (on [FakeHeartRateSensor]) and the table tests.
  *

@@ -3,11 +3,10 @@ package com.jakubfronczyk.northform.core
 import com.jakubfronczyk.northform.core.metrics.HeartRate
 import kotlin.time.Instant
 
-// Ported from northform-ios `Core/Model/Profile.swift` + `Core/Metrics/Zones.swift`. Swift typed
+// Ported from the original Swift build. Swift typed
 // throws → Kotlin exceptions thrown from `init`, so an instance is always valid (the "always valid"
 // invariant the Swift struct guarantees).
 
-/** `Profile.swift:3`. */
 enum class Sex(val wire: String) {
     Male("m"), Female("f");
 
@@ -17,7 +16,7 @@ enum class Sex(val wire: String) {
 }
 
 /**
- * `Profile.swift:12` — Karvonen zones as fractions of heart-rate reserve: the lower bounds of Z1–Z5,
+ * Karvonen zones as fractions of heart-rate reserve: the lower bounds of Z1–Z5,
  * Z0 is everything below. Always valid: 5 bounds, strictly rising, all inside (0, 1).
  */
 data class HRZones(val lowerBounds: List<Double>) {
@@ -40,7 +39,7 @@ data class HRZones(val lowerBounds: List<Double>) {
 }
 
 /**
- * `Profile.swift:58` — inputs to the heart and load metrics. Always valid, so heart-rate reserve
+ * Inputs to the heart and load metrics. Always valid, so heart-rate reserve
  * (HRmax − HRrest) is never zero or negative.
  */
 data class Profile(
@@ -69,7 +68,7 @@ data class Profile(
         if (heightCm <= 0) throw Invalid.HeightCm(heightCm)
     }
 
-    /** `Zones.swift:3` — heart-rate reserve fraction: (HR − HRrest) / (HRmax − HRrest) (Karvonen). */
+    /** Heart-rate reserve fraction: (HR − HRrest) / (HRmax − HRrest) (Karvonen). */
     fun reserveFraction(bpm: Int): Double = (bpm - hrRest).toDouble() / (hrMax - hrRest).toDouble()
 
     /**
@@ -92,7 +91,7 @@ data class Profile(
         fun estimatedHrMax(age: Int): Int = (208 - 0.7 * age).roundedHalfAwayFromZero().toInt()
 
         /**
-         * `Profile.swift:101` — the one definition of valid profile heart rates, shared with replay
+         * The one definition of valid profile heart rates, shared with replay
          * fixtures. The bounds are the valid-sample range ([HeartRate.valid], metrics/06): a resting HR
          * below a valid sample or a max above one could never be measured.
          */

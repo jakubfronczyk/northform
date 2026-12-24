@@ -68,7 +68,7 @@ class RealRecordingsTest {
         return "${scaled / scale}.${(scaled % scale).toString().padStart(decimals, '0')}"
     }
 
-    // ── GPSDistanceTests.swift:93 — the pinned totals (D107 as built) ──────────────────────────
+    // ── GPS distance: the pinned totals (D107 as built) ──────────────────────────
 
     @Test
     fun real_recording_totals_stay_put() {
@@ -78,7 +78,7 @@ class RealRecordingsTest {
         }
     }
 
-    // ── DriftTests.swift ──────────────────────────────────────────────────────────────────────
+    // ── Drift ──────────────────────────────────────────────────────────────────────
 
     @Test
     fun sitting_still_counts_no_distance_and_shows_no_pace() {
@@ -99,7 +99,7 @@ class RealRecordingsTest {
         assertTrue(abs(run.state.snapshot.distance - truth.distanceMeters) <= truth.toleranceMeters, "${run.state.snapshot.distance} m vs ${truth.distanceMeters} m")
     }
 
-    // ── StraightRunTests.swift ────────────────────────────────────────────────────────────────
+    // ── Straight run ────────────────────────────────────────────────────────────────
 
     @Test
     fun straight_run_matches_expected_distance_and_total_time() {
@@ -297,7 +297,7 @@ class RealRecordingsTest {
         assertEquals(1, kinds.count { it == EventKind.SensorReconnected })
     }
 
-    // ── PaceCharacterizationTests.swift — today's pace and splits on the real recordings, pinned ──
+    // ── Pace characterization: today's pace and splits on the real recordings, pinned ──
 
     private class Trace(val paces: List<String>, val splits: List<String>)
 
@@ -395,7 +395,7 @@ class RealRecordingsTest {
         )
     }
 
-    // ── CurrentPaceTests.swift (run-1) + GPSDistanceTests.swift (run-2 p95) ────────────────────
+    // ── Current pace (run-1) + GPS distance (run-2 p95) ────────────────────
 
     private class Series(val pace: List<Double?>, val filling: List<Boolean>)
 
@@ -481,7 +481,7 @@ class RealRecordingsTest {
         assertEquals(paceSeries(script).pace, paceSeries(script).pace)
     }
 
-    // ── HRLostAlertTests.swift:34 — run 2 ─────────────────────────────────────────────────────
+    // ── HR lost alert — run 2 ─────────────────────────────────────────────────────
 
     /** The sensor went quiet 5.6 s then delivered a burst; a tick landed in between (ticks at .93). One real loss buzzes. */
     @Test

@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** `Tests/ReplayTests/FixtureTests.swift`. If a test here changes, the frozen format changed. */
+/** Fixture format tests. If a test here changes, the frozen format changed. */
 class FixtureTest {
 
     private val example = """

@@ -157,7 +157,7 @@ class LiveLocation(
         }
     }
 
-    /** `CoreLocationSource.swift:100` — Core Location marks an invalid value as negative: it becomes null (Swift D114). */
+    /** Core Location marks an invalid value as negative: it becomes null (Swift D114). */
     private fun CLLocation.toFix(stationary: Boolean): LocationFix? {
         if (horizontalAccuracy < 0) return null // Core Location: negative = invalid
         val (lat, lon) = coordinate.useContents { latitude to longitude }

@@ -23,7 +23,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * One run, end to end (`AppModel.swift:12-160` without the screen bookkeeping): opens the source,
+ * One run, end to end (without the screen bookkeeping): opens the source,
  * builds the session, keeps it running, records it in debug builds, and tears it all down in the one
  * right order. The composition root holds the current one; the screens see only [session].
  *
@@ -40,7 +40,7 @@ class ActiveRun private constructor(
     private val release: () -> Unit,
 ) {
     /**
-     * The app went to the background (`AppModel.swift:106`): save what is buffered (D94) and flush the
+     * The app went to the background: save what is buffered (D94) and flush the
      * tap. The save runs inside a background task (persistence/02) held for as long as the session's
      * `backgrounded` waits for the store to answer the batch — or until iOS expires the task. When
      * there is nothing to save (before start, after the run's last write) that is no time at all.
@@ -56,7 +56,7 @@ class ActiveRun private constructor(
     fun holdFlushTask(): HeldTask = tasks.hold(FLUSH_TASK)
 
     /**
-     * `AppModel.swift:127` — the run screen closed. The session decides what that means (D116): before
+     * The run screen closed. The session decides what that means (D116): before
      * start the run is dropped, after start it keeps going until its last write. Returns when it is over.
      */
     suspend fun close(): EndResult {
@@ -116,12 +116,12 @@ class ActiveRun private constructor(
         /** The one background task this app holds: the flush when the app leaves the foreground. */
         const val FLUSH_TASK = "com.jakubfronczyk.northform.flush"
 
-        /** `AppModel.swift:148` — `Recordings/<start>-<type>.jsonl`, colons replaced so the name is a valid file name. */
+        /** `Recordings/<start>-<type>.jsonl`, colons replaced so the name is a valid file name. */
         fun fileName(start: Instant, type: RecordingType) =
             Instant.fromEpochSeconds(start.epochSeconds).toString().replace(":", "-") + "-${type.wire}.jsonl"
 
 
-        /** The run's trace lines (`RecordingSession.swift:143-198`, DEVTEST): every phase change, and a summary once a minute. */
+        /** The run's trace lines (DEVTEST): every phase change, and a summary once a minute. */
         private suspend fun logProgress(id: RecordingId, session: RunSessionHandle, log: (String) -> Unit) {
             var phase: RunPhase? = null
             var lastSummary: Instant? = null

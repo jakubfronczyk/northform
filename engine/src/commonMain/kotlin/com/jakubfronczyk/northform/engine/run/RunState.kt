@@ -9,11 +9,11 @@ import com.jakubfronczyk.northform.core.metrics.zoneOf
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-// Ported from northform-ios `Engine/RunState.swift`. Swift value structs → Kotlin `data class`es of
+// Ported from the original Swift build. Swift value structs → Kotlin `data class`es of
 // `val`s with `List`s (structural equality; the fold-equals-live test depends on it). The reducer
 // builds the next state with `copy`.
 
-/** `RunState.swift:5` — the run as the reducer sees it: `progress` (what happened) + `buffer` (what isn't durable yet). */
+/** The run as the reducer sees it: `progress` (what happened) + `buffer` (what isn't durable yet). */
 data class RunState(
     val config: RunConfig,
     val progress: RunProgress = RunProgress(),
@@ -23,7 +23,7 @@ data class RunState(
 }
 
 /**
- * `RunState.swift:26` — everything that happened in the run. Rule (D94 of the Swift build): every
+ * Everything that happened in the run. Rule (D94 of the Swift build): every
  * field can be rebuilt from the persisted recording by `RunReducer.rebuild`.
  */
 data class RunProgress(
@@ -69,7 +69,7 @@ data class RunProgress(
     val splitStartActive: Duration = Duration.ZERO,
     val splitStartDistance: Double = 0.0,
 ) {
-    /** `RunState.swift:63` — active time at `t`: wall time since start minus all pauses (for pace and splits). */
+    /** Active time at `t`: wall time since start minus all pauses (for pace and splits). */
     fun activeTime(at: Instant): Duration {
         val startedAt = startedAt ?: return Duration.ZERO
         val end = stoppedAt?.let { minOf(it, at) } ?: at
@@ -79,7 +79,7 @@ data class RunProgress(
     }
 
     /**
-     * `RunReducer.swift:210` — the moment the countdown ends. The ONE start path: the live reducer's
+     * The moment the countdown ends. The ONE start path: the live reducer's
      * `begin` and `rebuild` both go through here, so a resumed run starts from the same state as a
      * live one (D94). What the gate saw ends here.
      */
@@ -96,7 +96,7 @@ data class RunProgress(
     val gateGpsReady: Boolean get() = gateGoodFixes >= RunReducer.gateFixes
 
     /**
-     * `RunState.swift:71`. Before start the snapshot carries the gate's readiness in the fields the
+     * Before start the snapshot carries the gate's readiness in the fields the
      * screens already read: `hrLost`/`gpsLost` = not ready (R24), `hrNow` = the live bpm. After start
      * they mean what they always meant (R25, R26).
      */
@@ -132,7 +132,7 @@ data class RunProgress(
 }
 
 /**
- * `RunState.swift:98` — samples and events not yet confirmed durable. Cleared only by
+ * Samples and events not yet confirmed durable. Cleared only by
  * `Persisted(seq)`, so a failed write keeps them for the next try.
  */
 data class PersistBuffer(

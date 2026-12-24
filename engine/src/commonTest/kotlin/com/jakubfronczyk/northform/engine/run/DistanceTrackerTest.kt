@@ -10,7 +10,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** `Tests/EngineTests/DistanceTrackerTests.swift` — the tracker on its own (D111). */
+/** The tracker on its own (D111). */
 class DistanceTrackerTest {
 
     /** A tracker standing at 0 m at 4 s (the start point, not counted), with the metres it counted. */

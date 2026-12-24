@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Runs one recording live (`Engine/RecordingSession.swift`): feeds sensor, GPS, ticks and taps into
+ * Runs one recording live: feeds sensor, GPS, ticks and taps into
  * [RunReducer] and carries out its effects.
  *
  * The Swift `actor` becomes a **single-owner mailbox** (D5): every producer — the HR flow, the
@@ -39,7 +39,7 @@ import kotlin.time.Instant
  *
  * Store effects go to one writer coroutine that runs them strictly in order (create before any
  * flush, stop before the final batch); alerts have their own queue so a vibration never waits
- * behind a write (`RecordingSession.swift:7-10`).
+ * behind a write.
  */
 class RecordingSession(
     val config: RunConfig,
@@ -83,23 +83,22 @@ class RecordingSession(
      */
     private val storeEffects = StoreEffectInterpreter(store, config.recordingId)
 
-    /** Every change of what the run screen shows (`RecordingSession.swift:67`). */
+    /** Every change of what the run screen shows. */
     override val snapshots: StateFlow<RunSnapshot> = _snapshots.asStateFlow()
-    /** The drawn route: only fixes that counted, with breaks (`RecordingSession.swift:72`). */
+    /** The drawn route: only fixes that counted, with breaks. */
     override val routes: StateFlow<Route> = _routes.asStateFlow()
-    /** `RecordingSession.swift:76`. */
     val snapshot: RunSnapshot get() = _snapshots.value
     /** persistence/02: the last store write failed, or a create/stop/computing is still being retried; cleared by the next confirmed flush once none is. */
     override val notSaving: StateFlow<Boolean> = _notSaving.asStateFlow()
 
-    /** Set by the first `end()` (`RecordingSession.swift:39`); atomic because `end()` may read it from another coroutine. */
+    /** Set by the first `end()`; atomic because `end()` may read it from another coroutine. */
     private val ended = MutableStateFlow<EndResult?>(null)
 
     /** A tap, with the time the user made it: stamped by the caller, not on arrival (D91, D100). */
     override suspend fun send(action: UserAction, at: Instant) = receive(RunInput.User(action, at))
 
     /**
-     * The app went to the background at `at` (`RecordingSession.swift:111`). Returns once the store
+     * The app went to the background at `at`. Returns once the store
      * answered the batch this asked for — confirmed or failed — or at once when nothing needs saving
      * (before start, after a discard, after `run()` returned). Never outlives `run()`.
      */
@@ -110,7 +109,7 @@ class RecordingSession(
     }
 
     /**
-     * `RecordingSession.swift:96` — the run screen closed. Decided inside the mailbox, so it can't
+     * The run screen closed. Decided inside the mailbox, so it can't
      * race the tick that ends the countdown and creates the recording. Asking again returns the
      * same answer — also after `run()` has returned, when the mailbox is gone and the answer is
      * read from what it left behind (a Swift actor method always answered).
@@ -122,14 +121,13 @@ class RecordingSession(
         return reply.await()
     }
 
-    /** `RecordingSession.swift:98`. */
     private fun decide(phase: RunPhase): EndResult = when (phase) {
         RunPhase.Gate, is RunPhase.Countdown -> EndResult.Discarded
         RunPhase.Active, is RunPhase.Paused, is RunPhase.Cooldown, RunPhase.Done -> EndResult.Finishing
     }
 
     /**
-     * `RecordingSession.swift:119` — runs until the run is done and handed to computing, or until
+     * Runs until the run is done and handed to computing, or until
      * cancelled (D112). Only the writer ends it: an input flow ending (HR `Unauthorized`, GPS,
      * sensor states) does not. On cancel the writer finishes the effect it is on and returns.
      * Single-shot: a second call returns at once. Structured: every loop is a child of this scope.
@@ -145,7 +143,7 @@ class RecordingSession(
                 launch { sensorStateLoop() }
                 launch { tickLoop() }
                 val writer = launch { writeLoop() }
-                // The session waits for the writer alone (`RecordingSession.swift:135`), then tears the rest down.
+                // The session waits for the writer alone, then tears the rest down.
                 writer.join()
                 alertQueue.close() // mirrors `:136`; the cancel below is what actually ends the loops
                 coroutineContext.cancelChildren()
@@ -245,7 +243,7 @@ class RecordingSession(
         inbox.trySend(Mail.Input(input))
     }
 
-    // ── Loops (`RecordingSession.swift:242-325`) ────────────────────────────────────────────
+    // ── Loops ────────────────────────────────────────────
 
     private suspend fun writeLoop() {
         for (effect in writes) {

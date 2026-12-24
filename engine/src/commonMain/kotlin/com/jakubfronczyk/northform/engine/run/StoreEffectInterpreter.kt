@@ -4,8 +4,8 @@ import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.ports.RecordingStore
 
 /**
- * Carries out ONE store effect against the [RecordingStore] and says what the reducer must hear back
- * (`RecordingSession.swift:255-277`). This is the production interpreter: [RecordingSession]'s writer
+ * Carries out ONE store effect against the [RecordingStore] and says what the reducer must hear back.
+ * This is the production interpreter: [RecordingSession]'s writer
  * runs it for every effect in order, and the test harness runs the very same object, so a "rebuild =
  * live" test can never pass on two copies that merely agree (D94, D112).
  *

@@ -1,5 +1,6 @@
 package com.jakubfronczyk.northform.ui.run
 
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -16,30 +16,21 @@ import com.jakubfronczyk.northform.engine.run.Route
 import com.jakubfronczyk.northform.engine.run.RunPhase
 import com.jakubfronczyk.northform.engine.run.RunSessionHandle
 import com.jakubfronczyk.northform.engine.run.RunSnapshot
-import com.jakubfronczyk.northform.ui.SetupPermissions
 import com.jakubfronczyk.northform.ui.theme.Theme
 import kotlinx.coroutines.launch
 
 /**
- * The whole run flow, switched by phase (`Features/Run/RunView.swift:7-36`). Reads ONLY the session
+ * The whole run flow, switched by phase. Reads ONLY the session
  * handle's state flows and decides nothing: every tap goes to the session stamped with the run's own
- * clock (`RunViewModel.swift:49-52`, D100). The map is injected because it is a platform view (D13).
+ * clock (D100). The map is injected because it is a platform view (D13).
  */
 @Composable
 fun RunFlow(
     session: RunSessionHandle,
     onClose: () -> Unit,
     map: @Composable (route: Route) -> Unit,
-    /** E1: the sensor's connection + battery for the gate; null = unknown (previews, replay). */
-    gateSensor: GateSensor?,
-    /** The gate's "Connect" next to a sensor that is not connected; null hides it. */
-    connectSensor: (() -> Unit)?,
-    /** The gate's "Pair a sensor" when nothing is paired: opens the Sensor screen; null hides it. */
-    pairSensor: (() -> Unit)? = null,
-    /** run-flow-ui/07: location as iOS reports it, for the gate's reason under GPS; null = unknown (previews, replay). */
-    gateLocation: SetupPermissions.Location? = null,
-    /** The gate's Open Settings beside "Location is off for this app"; null hides it. */
-    openLocationSettings: (() -> Unit)? = null,
+    /** What the start gate shows and offers; the default says nothing is known and offers no buttons (previews, replay). */
+    gate: GateContext = GateContext(),
 ) {
     val scope = rememberCoroutineScope()
     val snapshot by session.snapshots.collectAsState()
@@ -58,8 +49,7 @@ fun RunFlow(
         Box(Modifier.fillMaxSize().background(Theme.bg)) {
             when (val phase = snapshot.phase) {
                 RunPhase.Gate -> GateScreen(
-                    snapshot, route, map, start = { send(UserAction.Start) }, close = onClose, sensor = gateSensor, connectSensor = connectSensor,
-                    pairSensor = pairSensor, location = gateLocation, openLocationSettings = openLocationSettings,
+                    snapshot, route, map, start = { send(UserAction.Start) }, close = onClose, gate = gate,
                 )
                 is RunPhase.Countdown -> CountdownScreen(phase.endsAt, snapshot.type, session.wallClock, cancel = { RunFlow.cancelCountdown(send, onClose) })
                 RunPhase.Active, is RunPhase.Paused -> LiveRunScreen(snapshot, route, session.wallClock, send, map)

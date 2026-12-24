@@ -14,16 +14,16 @@ value class SensorId(val value: String)
 data class DiscoveredSensor(val id: SensorId, val name: String?, val rssi: Int)
 
 /**
- * One heart-rate reading (`Core/Model/Samples.swift:6`). `t` is when the phone received it: live
+ * One heart-rate reading. `t` is when the phone received it: live
  * samples carry no sensor time.
  */
 data class HrSample(val t: Instant, val bpm: Int)
 
-/** Why a sensor is disconnected (`Sensor.swift:23`). `Lost` counts as a drop in the reliability log; `User` does not. */
+/** Why a sensor is disconnected. `Lost` counts as a drop in the reliability log; `User` does not. */
 enum class DisconnectReason { User, Lost }
 
 /**
- * What the sensor port reports (`Sensor.swift:51`). A payload-carrying sealed hierarchy, never an
+ * What the sensor port reports. A payload-carrying sealed hierarchy, never an
  * enum class (D4).
  */
 sealed interface SensorState {
@@ -43,7 +43,7 @@ sealed class SensorError(message: String) : Exception(message) {
 }
 
 /**
- * One GPS fix (`Samples.swift:17`). `t` is the fix's own timestamp, not receive time, so cached fixes
+ * One GPS fix. `t` is the fix's own timestamp, not receive time, so cached fixes
  * can be recognised. `stationary` is Core Location's own "not moving" judgement (D10 keeps it; null =
  * unknown). The four accuracies are recorded only; no rule reads them yet (D114 of the Swift build).
  */

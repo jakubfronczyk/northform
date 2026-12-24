@@ -9,7 +9,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
 /**
- * Text styles by role (`Theme.swift:39-56` and the artboards). Every size, weight and width the UI sets lives here; a
+ * Text styles by role (and the artboards). Every size, weight and width the UI sets lives here; a
  * screen names a role. Numbers use tabular digits so a changing value doesn't jitter. The typeface is [Fonts]; a role's
  * width follows the artboard's `font-stretch` for it.
  */

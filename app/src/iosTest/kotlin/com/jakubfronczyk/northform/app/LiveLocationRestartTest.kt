@@ -40,8 +40,7 @@ class LiveLocationRestartTest {
     }
 
     /**
-     * The Swift forwarder as a fake: counts starts, lets the test end the stream or deliver a fix. Like the real one
-     * (`LocationForwarder.swift`), `start` stops the previous stream first, and stopping a stream that is still alive
+     * The Swift forwarder as a fake: counts starts, lets the test end the stream or deliver a fix. Like the real one, `start` stops the previous stream first, and stopping a stream that is still alive
      * ends its `for try await`, which reports `onEnded` to *that* stream's sink.
      */
     private inner class FakeUpdates : LocationUpdates {
