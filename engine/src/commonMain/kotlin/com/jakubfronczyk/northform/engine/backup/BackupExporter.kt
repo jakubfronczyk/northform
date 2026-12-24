@@ -36,6 +36,7 @@ class BackupExporter(
             _state.value = try {
                 ExportState.Saved(write())
             } catch (e: CancellationException) {
+                _state.value = ExportState.Idle // never stay Busy: a cancelled write must not block the next tap
                 throw e
             } catch (e: Exception) {
                 log("export failed: $e")

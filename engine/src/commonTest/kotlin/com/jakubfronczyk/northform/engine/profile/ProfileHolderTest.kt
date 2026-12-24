@@ -5,6 +5,7 @@ import com.jakubfronczyk.northform.core.ports.ProfileStore
 import com.jakubfronczyk.northform.testing.RunHarness
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,6 +100,23 @@ class ProfileHolderTest {
         store.failWrites = false
         holder.save(edited)
         advanceUntilIdle()
+        assertNull(holder.saveError.value)
+    }
+
+    @Test
+    fun a_write_that_failed_is_retried_so_a_brief_failure_does_not_lose_the_profile() = runTest {
+        val store = GatedStore(null).also { it.readMayAnswer.complete(Unit) }
+        val holder = ProfileHolder(store, fallback, this)
+        holder.current()
+
+        store.failWrites = true
+        holder.save(edited)
+        runCurrent()
+        assertTrue(holder.saveError.value != null && store.writes.isEmpty())
+
+        store.failWrites = false // the disk recovers
+        advanceUntilIdle()
+        assertEquals(listOf(edited), store.writes, "the edit reaches the store without another save")
         assertNull(holder.saveError.value)
     }
 }

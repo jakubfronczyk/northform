@@ -5,6 +5,7 @@ import com.jakubfronczyk.northform.core.ports.ProfileStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -27,6 +30,8 @@ class ProfileHolder(
     fallback: Profile,
     private val scope: CoroutineScope,
     private val log: (String) -> Unit = {},
+    /** How long to wait before each retry of a failed write; once the list runs out the error stays for Settings. */
+    private val retryAfter: List<Duration> = listOf(2.seconds, 10.seconds, 30.seconds),
 ) {
     private val _profile = MutableStateFlow(fallback)
     /** The runner's current profile: the stored one once read, the fallback until one is saved. */
@@ -34,6 +39,7 @@ class ProfileHolder(
 
     /** An edit has been made this launch: the launch read must not replace it with the older stored profile. */
     private val edited = AtomicBoolean(false)
+    private val retrying = AtomicBoolean(false)
 
     private val _needsSetup = MutableStateFlow<Boolean?>(null)
     /**
@@ -75,23 +81,42 @@ class ProfileHolder(
 
     /**
      * Stores [profile] as the runner's own; every run, Summary and suggestion from now on uses it. Shown at once; the
-     * write follows, and a failure is kept in [saveError] for Settings (the edit stays on screen this launch).
+     * write follows. A failed write is kept in [saveError] for Settings (the edit stays on screen this launch) and
+     * retried a few times, so a brief failure at first launch does not send the runner through Setup again.
      */
     fun save(profile: Profile) {
         edited.store(true)
         _profile.value = profile
         _needsSetup.value = false
+        scope.launch { if (!write()) retryLater() }
+    }
+
+    /** One write of the newest edit, under the writes lock; false when it failed. */
+    private suspend fun write(): Boolean = writes.withLock {
+        try {
+            store.saveProfile(_profile.value) // the newest edit, not necessarily this call's
+            _saveError.value = null
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log("profile save failed: $e")
+            _saveError.value = e.message ?: e.toString()
+            false
+        }
+    }
+
+    /** At most one retry loop at a time; a save made meanwhile is written by the loop, since it writes the newest edit. */
+    private fun retryLater() {
+        if (!retrying.compareAndSet(false, true)) return
         scope.launch {
-            writes.withLock {
-                try {
-                    store.saveProfile(_profile.value) // the newest edit, not necessarily this call's
-                    _saveError.value = null
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    log("profile save failed: $e")
-                    _saveError.value = e.message ?: e.toString()
+            try {
+                for (wait in retryAfter) {
+                    delay(wait)
+                    if (write()) return@launch
                 }
+            } finally {
+                retrying.store(false)
             }
         }
     }

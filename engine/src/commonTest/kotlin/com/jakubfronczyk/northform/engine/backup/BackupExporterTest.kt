@@ -1,6 +1,9 @@
 package com.jakubfronczyk.northform.engine.backup
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -48,5 +51,19 @@ class BackupExporterTest {
         exporter.start()
         advanceUntilIdle()
         assertEquals(ExportState.Saved("ok.json"), exporter.state.value)
+    }
+
+    @Test
+    fun a_cancelled_write_does_not_leave_the_export_stuck_on_busy() = runTest {
+        val exportScope = CoroutineScope(coroutineContext + Job())
+        val exporter = BackupExporter({ CompletableDeferred<Unit>().await(); "never.json" }, exportScope)
+
+        exporter.start()
+        advanceUntilIdle()
+        assertEquals(ExportState.Busy, exporter.state.value)
+
+        exportScope.cancel()
+        advanceUntilIdle()
+        assertEquals(ExportState.Idle, exporter.state.value, "a later tap must be able to start again")
     }
 }
