@@ -203,7 +203,8 @@ Words used while building, not in the product. Define a new one here the first t
 
 **Reducer**:
 A pure function `(state, input) → (new state, effects)` with no clock, I/O or threads. It decides
-everything about a recording; the platform only carries out the effects.
+everything about a recording; the platform only carries out the effects (things to do, like save or
+vibrate).
 
 **Port**:
 An interface the core defines (sensor, location, store, clock). Each platform plugs in the real
