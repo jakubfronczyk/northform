@@ -267,4 +267,59 @@ class SensorLinkTest {
         for (old in listOf("2.0.4", "1.9.9", "2.0", "2.0.99")) assertTrue(SensorLink.firmwareTooOld(old), old)
         for (ok in listOf("2.1.0", "2.1.1", "2.2.1", "2.10.0", "3.0.0", "", "beta", "2.x")) assertFalse(SensorLink.firmwareTooOld(ok), ok)
     }
+
+    // ── discovery that never finishes ───────────────────────────────────────────────────────
+
+    private val connectedNotReady = arrayOf(
+        SensorLink.Input.Connect(sensor, t0),
+        SensorLink.Input.Ble(BleEvent.Connected(sensor), t0 + 1.seconds),
+    )
+
+    @Test
+    fun a_connected_sensor_whose_discovery_never_answers_is_cancelled_so_the_drop_path_reconnects() {
+        val (s, _) = run(*connectedNotReady)
+        val early = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 1.seconds + SensorLink.discoveryTimeout - 1.seconds))
+        assertTrue(early.commands.isEmpty(), "not yet")
+        val late = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 1.seconds + SensorLink.discoveryTimeout))
+        assertEquals(listOf(SensorLink.Command.CancelConnect(sensor)), late.commands)
+    }
+
+    @Test
+    fun the_cancel_comes_back_as_a_final_disconnect_and_the_link_reconnects_as_for_any_drop() {
+        val (s, _) = run(*connectedNotReady)
+        val timedOut = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 1.seconds + SensorLink.discoveryTimeout))
+        val back = SensorLink.reduce(
+            timedOut.state,
+            SensorLink.Input.Ble(BleEvent.Disconnected(sensor, isReconnecting = false, message = null), t0 + 12.seconds),
+        )
+        assertTrue(SensorLink.Command.Connect(sensor) in back.commands)
+        assertTrue(SensorLink.Command.Report(SensorState.Disconnected(DisconnectReason.Lost), t0 + 12.seconds) in back.commands)
+    }
+
+    @Test
+    fun a_sensor_that_finishes_discovery_in_time_is_never_cancelled() {
+        val (s, _) = run(*connectedNotReady, SensorLink.Input.Ble(ready, t0 + 3.seconds))
+        val later = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 60.seconds))
+        assertTrue(later.commands.none { it is SensorLink.Command.CancelConnect })
+    }
+
+    @Test
+    fun a_ready_without_the_heart_rate_characteristic_does_not_count_as_ready() {
+        val noHr = BleEvent.Ready(sensor, listOf(BleEvent.Characteristic(Gatt.batteryService, Gatt.batteryLevel, notify = false, read = true)))
+        val (s, c) = run(*connectedNotReady, SensorLink.Input.Ble(noHr, t0 + 2.seconds))
+        assertFalse(s.ready)
+        assertTrue(c.none { it is SensorLink.Command.Report && it.state is SensorState.Connected })
+        val late = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 1.seconds + SensorLink.discoveryTimeout))
+        assertEquals(listOf(SensorLink.Command.CancelConnect(sensor)), late.commands, "so the discovery is tried again")
+    }
+
+    @Test
+    fun the_timeout_repeats_if_the_cancel_is_not_answered() {
+        val (s, _) = run(*connectedNotReady)
+        val first = SensorLink.reduce(s, SensorLink.Input.Tick(t0 + 11.seconds))
+        val soon = SensorLink.reduce(first.state, SensorLink.Input.Tick(t0 + 12.seconds))
+        assertTrue(soon.commands.isEmpty(), "one cancel per timeout, not one per tick")
+        val again = SensorLink.reduce(first.state, SensorLink.Input.Tick(t0 + 11.seconds + SensorLink.discoveryTimeout))
+        assertEquals(listOf(SensorLink.Command.CancelConnect(sensor)), again.commands)
+    }
 }
