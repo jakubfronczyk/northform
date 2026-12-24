@@ -4,6 +4,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import platform.UIKit.UIApplication
@@ -42,14 +43,27 @@ class HeldTask internal constructor(private val tasks: BackgroundTasks, name: St
     private val ended = AtomicBoolean(false)
     private val expired = AtomicBoolean(false)
     private val work = AtomicReference<Job?>(null)
-    // begin() runs on the caller's thread before this object is shared; iOS calls the handler later, on the main thread.
-    private val task: Long = tasks.begin(name) {
-        expired.store(true)
-        end()
-        work.load()?.cancel()
+    /** The id `begin` returned; unknown while `begin` is still running, which is when an already-expired task calls the handler. */
+    private val handle = AtomicLong(UNKNOWN)
+
+    // begin() runs on the caller's thread before this object is shared; iOS normally calls the handler later, on the main thread.
+    init {
+        val task = tasks.begin(name) {
+            expired.store(true)
+            end()
+            work.load()?.cancel()
+        }
+        handle.store(task)
+        if (expired.load()) end() // the handler ran before the id was known, so it could not end the task: do it now
     }
 
-    private fun end() { if (ended.compareAndSet(false, true)) tasks.end(task) }
+    /** Ends the task once, with its real id. Does nothing while the id is unknown: [init] ends it as soon as it is. */
+    private fun end() {
+        val task = handle.load()
+        if (task != UNKNOWN && ended.compareAndSet(false, true)) tasks.end(task)
+    }
+
+    private companion object { const val UNKNOWN = Long.MIN_VALUE }
 
     /** Runs [block] inside this task, then ends it (unless expiry already did). Cancelled when iOS expires the task. */
     suspend fun run(block: suspend () -> Unit) {

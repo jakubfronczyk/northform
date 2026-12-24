@@ -1,5 +1,7 @@
 package com.jakubfronczyk.northform.app
 
+import kotlin.native.Platform
+import kotlin.experimental.ExperimentalNativeApi
 import com.jakubfronczyk.northform.core.Profile
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingType
@@ -121,7 +123,8 @@ class ActiveRun private constructor(
             Instant.fromEpochSeconds(start.epochSeconds).toString().replace(":", "-") + "-${type.wire}.jsonl"
 
 
-        /** The run's trace lines (DEVTEST): every phase change, and a summary once a minute. */
+        /** The run's trace lines (DEVTEST): every phase change, and in debug builds a summary once a minute. */
+        @OptIn(ExperimentalNativeApi::class)
         private suspend fun logProgress(id: RecordingId, session: RunSessionHandle, log: (String) -> Unit) {
             var phase: RunPhase? = null
             var lastSummary: Instant? = null
@@ -130,6 +133,7 @@ class ActiveRun private constructor(
                     log("run ${id.value.take(8)} phase ${phase?.name() ?: "-"} → ${s.phase.name()}")
                     phase = s.phase
                 }
+                if (!Platform.isDebugBinary) return@collect // the minute line carries heart rate, pace and distance: debug builds only
                 val now = s.startedAt?.plus(s.totalTime) ?: return@collect
                 if (lastSummary?.let { now - it < 60.seconds } == true) return@collect
                 lastSummary = now
