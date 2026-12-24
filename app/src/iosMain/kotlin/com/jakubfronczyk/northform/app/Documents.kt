@@ -27,6 +27,13 @@ object Documents {
         return dir.URLByAppendingPathComponent(fileName)!!.path!!
     }
 
+    /** `Logs/app.log`, the debug-build mirror of the unified log. */
+    fun logPath(): String {
+        val dir = root.URLByAppendingPathComponent("Logs", isDirectory = true)!!
+        NSFileManager.defaultManager.createDirectoryAtURL(dir, withIntermediateDirectories = true, attributes = null, error = null)
+        return dir.URLByAppendingPathComponent("app.log")!!.path!!
+    }
+
     /** A file at the top of Documents, where the Files app shows it (the backup, D26). */
     fun topLevelPath(fileName: String): String = root.URLByAppendingPathComponent(fileName)!!.path!!
 

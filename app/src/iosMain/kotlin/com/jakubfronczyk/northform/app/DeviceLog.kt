@@ -3,6 +3,8 @@ package com.jakubfronczyk.northform.app
 import com.jakubfronczyk.northform.app.oslog.nf_log_create
 import com.jakubfronczyk.northform.app.oslog.nf_log_notice
 import com.jakubfronczyk.northform.app.oslog.nf_log_t
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import platform.CoreLocation.CLAuthorizationStatus
@@ -36,7 +38,14 @@ import platform.darwin.NSObject
 class OsLog(category: String) {
     private val log: nf_log_t = nf_log_create(SUBSYSTEM, category) ?: error("os_log_create returned null")
 
-    fun notice(message: String) = nf_log_notice(log, message)
+    private val category = category
+
+    /** To the unified log, and in debug builds also appended to `Documents/Logs/app.log` (see [LogFile]), so one pull has it all. */
+    @OptIn(ExperimentalNativeApi::class)
+    fun notice(message: String) {
+        nf_log_notice(log, message)
+        if (Platform.isDebugBinary) LogFile.append(category, message)
+    }
 
     companion object {
         const val SUBSYSTEM = "com.jakubfronczyk.northform"

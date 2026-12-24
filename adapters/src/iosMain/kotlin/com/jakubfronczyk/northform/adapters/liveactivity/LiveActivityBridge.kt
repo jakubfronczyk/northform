@@ -32,6 +32,12 @@ object LiveActivityBridge {
         return Cancellable { if (this.listener === listener) this.listener = null }
     }
 
+    /** Where Swift's lines go: the app's one logger, set at boot, so there is no second log to read. */
+    var logSink: (String) -> Unit = {}
+
+    /** Swift reports here instead of printing (an ActivityKit refusal, for one). */
+    fun log(message: String) = logSink(message)
+
     /** The run's feed (`ActiveRun`, through `AppDeps.liveActivity`) hands each `LiveActivityFeed` event here. */
     fun publish(event: LiveActivityEvent) {
         when (event) {

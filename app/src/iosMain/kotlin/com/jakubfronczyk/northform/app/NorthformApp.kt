@@ -117,6 +117,7 @@ object NorthformApp {
 
         // 1  graph — no I/O awaited. Opening the database is the one file touch (schema v1 is created on the first launch; D7/D12).
         val wallClock = IosWallClock
+        LiveActivityBridge.logSink = DeviceLog.run::notice
         alerts = NotificationAlertPlayer(scope, DeviceLog.run::notice)
         locationAuthorization = LocationAuthorizationMonitor() // main thread: boot() runs in didFinishLaunching
         location = LiveLocation(locationUpdates, wallClock, locationAuthorization.state, BackgroundActivityKeepAlive(DeviceLog.location::notice), DeviceLog.location::notice)

@@ -49,8 +49,8 @@ final class LiveActivityController: NSObject, LiveActivityListener {
             activity = started
             pending = Self.serve(started)
         } catch {
-            // Read in Console.app (subsystem com.jakubfronczyk.northform); on a free team a provisioning refusal shows up here (Q5)
-            print("northform/liveactivity request failed: \(error)")
+            // On a free team a provisioning refusal shows up here (Q5). Goes to the app's one log, not a print.
+            LiveActivityBridge.shared.log(message: "liveactivity request failed: \(error)")
         }
     }
 

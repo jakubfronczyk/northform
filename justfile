@@ -40,3 +40,7 @@ check-seam:
 # One theme: no colour, text style, corner radius or semantic size spelled out in the UI outside ui/theme/.
 check-style:
     tools/check-style.sh
+
+# Everything the phone has about the app (debug-build log file, runs, crash reports) in one folder.
+logs:
+    tools/pull-device-logs.sh
