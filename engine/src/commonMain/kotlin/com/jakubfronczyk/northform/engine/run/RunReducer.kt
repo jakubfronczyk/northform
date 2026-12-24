@@ -21,7 +21,8 @@ import kotlin.time.Instant
 /**
  * The run engine: a pure function of state and input. No clock, no I/O,
  * no randomness, so the same inputs always give the same run — in tests, in the app and on crash
- * resume.
+ * resume. Its pace output on the two real recordings is pinned to the original (non-public) Swift
+ * build's hash in `RealRecordingsTest`, so a behaviour change here fails that test.
  *
  * `reduce(state, input)` returns a NEW immutable state plus the effects. Inside, a private [Draft]
  * holds the working `progress`/`buffer`, so each helper reads as a plain step.
@@ -192,7 +193,7 @@ object RunReducer {
         /**
          * R24 before the run starts: GPS ✓ after [gateFixes] consecutive fixes within [gateFixAccuracy]; a
          * poorer one starts the count over. During the countdown the latest good fix is also the
-         * starting point  : the runner stands at the start line.
+         * starting point: the runner stands at the start line.
          */
         private fun gateFix(fix: LocationFix) {
             val good = fix.horizontalAccuracy <= gateFixAccuracy
@@ -298,7 +299,7 @@ object RunReducer {
 
         // ── Helpers ─────────────────────────────────────────────────────────────────────────
 
-        /** through the one start path `rebuild` also takes. */
+        /** Starts the run through the one start path `rebuild` also takes. */
         private fun begin(t: Instant) {
             p = p.begun(t)
             b = b.begun(t)

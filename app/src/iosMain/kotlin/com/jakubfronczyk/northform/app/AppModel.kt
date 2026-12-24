@@ -53,7 +53,6 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     /** Why the last profile save failed, for Settings; null once one succeeds. */
     val profileSaveError: StateFlow<String?> get() = profiles.saveError
 
-
     private val exporter = BackupExporter(deps.exportBackup, scope, deps.log)
     /** Settings' Export backup (profile-settings/02). */
     val export: StateFlow<ExportState> get() = exporter.state
@@ -218,8 +217,8 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
      */
     fun openRecording(id: RecordingId) {
         if (_summary.value != null || _activeRun.value != null) return
-        val saved = saved.value.recordings.firstOrNull { it.recording.id == id } ?: return
-        val session = SummarySession(id, deps.store, deps.reliability, saved.profile ?: profile.value, review = true)
+        val row = saved.value.recordings.firstOrNull { it.recording.id == id } ?: return
+        val session = SummarySession(id, deps.store, deps.reliability, row.profile ?: profile.value, review = true)
         _summary.value = session
         scope.launch { session.load() }
     }

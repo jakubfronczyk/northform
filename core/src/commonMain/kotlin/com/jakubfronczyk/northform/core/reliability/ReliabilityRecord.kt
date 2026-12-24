@@ -30,7 +30,6 @@ data class ReliabilityRecord(
     /** `BluetoothOff` events (D31): the radio was off, not a drop. */
     val bluetoothOff: Int = 0,
 ) {
-
     companion object {
         /**
          * Bumped when a counting rule changes, so stored rows can be told apart from fresh ones.
