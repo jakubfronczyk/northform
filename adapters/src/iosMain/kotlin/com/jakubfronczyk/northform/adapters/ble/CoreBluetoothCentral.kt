@@ -74,8 +74,8 @@ class CoreBluetoothCentral(
     private val channel = Channel<BleEvent>(Channel.UNLIMITED)
     override val events: Flow<BleEvent> = channel.receiveAsFlow()
 
-    /** CoreBluetooth requires a strong reference to every CBPeripheral you use; keyed by identifier UUID string. */
-    private val peripherals = HashMap<String, CBPeripheral>()
+    /** CoreBluetooth requires a strong reference to every CBPeripheral you use; thread-safe, see [PeripheralBook]. */
+    private val book = PeripheralBook<CBPeripheral>()
 
     private val delegate = Delegate()
     private val queue = dispatch_queue_create("com.jakubfronczyk.northform.ble", null)
@@ -186,7 +186,7 @@ class CoreBluetoothCentral(
      * Nothing is known before [activate] (no peripheral can be remembered without a manager).
      */
     private fun peripheral(id: SensorId): CBPeripheral? {
-        peripherals[id.value]?.let { return it }
+        book.get(id.value)?.let { return it }
         val m = manager ?: return null
         val uuid = NSUUID(uUIDString = id.value) ?: return null
         val found = m.retrievePeripheralsWithIdentifiers(listOf(uuid)).firstOrNull() as? CBPeripheral ?: return null
@@ -194,7 +194,7 @@ class CoreBluetoothCentral(
     }
 
     private fun remember(p: CBPeripheral): CBPeripheral {
-        peripherals[p.identifier.UUIDString] = p
+        book.put(p.identifier.UUIDString, p)
         p.delegate = delegate
         return p
     }
@@ -207,9 +207,6 @@ class CoreBluetoothCentral(
             .firstOrNull { uuid.matches(it.UUID.UUIDString) } ?: return null
         return p to c
     }
-
-    /** Services whose characteristics are still being discovered; `Ready` fires when the count reaches zero. */
-    private val pendingServices = HashMap<String, Int>()
 
     private val CBPeripheral.sensorId get() = SensorId(identifier.UUIDString)
 
@@ -285,16 +282,14 @@ class CoreBluetoothCentral(
             if (didDiscoverServices != null) return log("discoverServices failed: ${didDiscoverServices.localizedDescription}")
             val services = peripheral.services?.filterIsInstance<CBService>().orEmpty()
             if (services.isEmpty()) return emit(BleEvent.Ready(peripheral.sensorId, emptyList()))
-            pendingServices[peripheral.identifier.UUIDString] = services.size
+            book.expectServices(peripheral.identifier.UUIDString, services.size)
             services.forEach { peripheral.discoverCharacteristics(null, forService = it) }
         }
 
         override fun peripheral(peripheral: CBPeripheral, didDiscoverCharacteristicsForService: CBService, error: NSError?) {
-            val key = peripheral.identifier.UUIDString
-            val left = (pendingServices[key] ?: 1) - 1
-            pendingServices[key] = left
-            if (left > 0) return
-            pendingServices.remove(key)
+            // Was silent: after a failure `Ready` may list fewer characteristics than the sensor has.
+            if (error != null) log("discoverCharacteristics failed: ${error.localizedDescription}")
+            if (book.serviceDone(peripheral.identifier.UUIDString) > 0) return
             val chars = peripheral.services?.filterIsInstance<CBService>().orEmpty().flatMap { s ->
                 s.characteristics?.filterIsInstance<CBCharacteristic>().orEmpty().map { c ->
                     BleEvent.Characteristic(
