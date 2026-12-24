@@ -59,5 +59,12 @@ class NotificationAlertPlayer(private val scope: CoroutineScope, private val log
         }
     }
 
-    fun clear(identifiers: List<String>) = center.removePendingNotificationRequestsWithIdentifiers(identifiers)
+    /**
+     * Alerts are posted with no trigger, so they are delivered at once and never pending: removing only the pending
+     * ones left every delivered alert in Notification Center after the run. Both are removed, in case one is still queued.
+     */
+    fun clear(identifiers: List<String>) {
+        center.removePendingNotificationRequestsWithIdentifiers(identifiers)
+        center.removeDeliveredNotificationsWithIdentifiers(identifiers)
+    }
 }

@@ -11,18 +11,19 @@ object RunFormat {
     fun pace(secondsPerKm: Double?): String {
         if (secondsPerKm == null || !secondsPerKm.isFinite() || secondsPerKm >= 3600) return "–:––"
         val total = secondsPerKm.roundedHalfAwayFromZero().toInt()
+        if (total < 0 || total >= 3600) return "–:––" // checked after rounding: 3599.6 would otherwise read "60:00"
         return "${total / 60}:${(total % 60).pad2()}"
     }
 
     /** 6.42 (km). */
     fun distance(metres: Double): String {
-        val hundredths = (metres / 1000 * 100).roundedHalfAwayFromZero().toLong()
+        val hundredths = (metres.coerceAtLeast(0.0) / 1000 * 100).roundedHalfAwayFromZero().toLong()
         return "${hundredths / 100}.${(hundredths % 100).toInt().pad2()}"
     }
 
     /** 34:18 or 1:02:05. */
     fun time(duration: Duration): String {
-        val total = duration.inWholeSeconds
+        val total = duration.inWholeSeconds.coerceAtLeast(0)
         val h = total / 3600
         val m = total / 60 % 60
         val s = total % 60
