@@ -1,18 +1,15 @@
 package com.jakubfronczyk.northform.app
 
 import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.async
-import kotlinx.coroutines.Deferred
 import com.jakubfronczyk.northform.ui.ExportState
 import com.jakubfronczyk.northform.core.Profile
-import com.jakubfronczyk.northform.core.EventKind
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RecordingType
-import com.jakubfronczyk.northform.core.ports.FlushBatch
+import com.jakubfronczyk.northform.engine.profile.ProfileHolder
 import com.jakubfronczyk.northform.engine.run.CrashChoice
+import com.jakubfronczyk.northform.engine.run.CrashRecovery
+import com.jakubfronczyk.northform.engine.run.UnfinishedRun
 import com.jakubfronczyk.northform.engine.run.EndResult
 import com.jakubfronczyk.northform.engine.run.SummaryEdits
 import com.jakubfronczyk.northform.engine.run.SummarySession
@@ -39,6 +36,8 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  */
 @OptIn(ExperimentalAtomicApi::class)
 class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
+    private val recovery = CrashRecovery(deps.store)
+
     private val _activeRun = MutableStateFlow<ActiveRun?>(null)
     /** What the screens show: the run flow while non-null, Today otherwise. */
     val activeRun: StateFlow<ActiveRun?> = _activeRun.asStateFlow()
@@ -47,50 +46,14 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     /** The Summary of the run that just finished (R27): on screen while non-null, until Save or Delete. */
     val summary: StateFlow<SummarySession?> = _summary.asStateFlow()
 
-    private val _profile = MutableStateFlow(deps.fallbackProfile)
-    /** The runner's current profile (profile-settings spec): the stored one once read, the fallback until one is saved. */
-    val profile: StateFlow<Profile> = _profile.asStateFlow()
-
-    /** An edit has been made this launch: the launch read must not replace it with the older stored profile. */
-    private val profileEdited = AtomicBoolean(false)
-
-    private val _needsSetup = MutableStateFlow<Boolean?>(null)
-    /**
-     * first-launch-setup: true while no profile is stored, so the root shows Setup; null until the launch read lands (the
-     * root shows nothing rather than flash Today). A read that fails can't tell, and Setup would overwrite a profile that
-     * may exist, so the app opens as usual (false).
-     */
-    val needsSetup: StateFlow<Boolean?> = _needsSetup.asStateFlow()
-
-    /**
-     * The launch read of the stored profile, once, started with the model. Everything that computes with the profile
-     * awaits it, so a run started as the app opens still uses the stored one: its metrics keep that profile for good (D24).
-     */
-    private val profileRead: Deferred<Unit> = scope.async {
-        try {
-            val stored = deps.profileStore.profile()
-            // Each decision and its write is one compare-and-set, so a save landing in between (from the main thread)
-            // can't be overwritten: `saveProfile` raises `profileEdited` before it writes, and always leaves needsSetup
-            // non-null, so a read that answers after it finds the CAS failing (or the flag up) and keeps the save's values.
-            if (stored != null) _profile.update { now -> if (profileEdited.load()) now else stored }
-            _needsSetup.compareAndSet(null, stored == null)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            deps.log("profile read failed: $e")
-            _needsSetup.compareAndSet(null, false)
-        }
-    }
-
-    /** The current profile, once the launch read is done. */
-    private suspend fun currentProfile(): Profile = profileRead.await().let { _profile.value }
-
-    /** Profile writes one at a time, each storing the newest edit, so the store ends on the last one whatever the order. */
-    private val profileWrites = Mutex()
-
-    private val _profileSaveError = MutableStateFlow<String?>(null)
+    private val profiles = ProfileHolder(deps.profileStore, deps.fallbackProfile, scope, deps.log)
+    /** The runner's current profile (profile-settings spec). */
+    val profile: StateFlow<Profile> get() = profiles.profile
+    /** first-launch-setup: true while no profile is stored; null until the launch read lands. */
+    val needsSetup: StateFlow<Boolean?> get() = profiles.needsSetup
     /** Why the last profile save failed, for Settings; null once one succeeds. */
-    val profileSaveError: StateFlow<String?> = _profileSaveError.asStateFlow()
+    val profileSaveError: StateFlow<String?> get() = profiles.saveError
+
 
     private val _export = MutableStateFlow<ExportState>(ExportState.Idle)
     /** Settings' Export backup (profile-settings/02). */
@@ -106,10 +69,10 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     // Thread safety: the public calls come from the main thread, the launched work runs on the scope's dispatcher
     // (Dispatchers.Default in the app). The state both touch is therefore lock-free and non-suspending — the atomic flags
-    // below and `profileEdited`, and state flows written by compare-and-set (`update {}` / `compareAndSet`: `finishing`'s
-    // immutable map, the saved list, the profile and needsSetup against the launch read) — rather than a Mutex:
+    // below, and state flows written by compare-and-set (`update {}` / `compareAndSet`: `finishing`'s
+    // immutable map and the saved list; the profile's own are in `ProfileHolder`) — rather than a Mutex:
     // `appWentToBackground` must stay synchronous (it begins iOS background tasks before returning), so it cannot suspend
-    // on a lock. Only the profile *writes* to the store take one (`profileWrites`), off the main thread.
+    // on a lock. Only the profile *writes* to the store take one (in `ProfileHolder`), off the main thread.
 
     /** A run is being opened (permission prompts): Start does nothing until it is (`:27`). */
     private val opening = AtomicBoolean(false)
@@ -126,7 +89,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
      */
     fun startRun(type: RecordingType = RecordingType.Run) {
         if (_unfinished.value != null) return
-        openRun { ActiveRun.open(deps, scope, type, currentProfile()) }
+        openRun { ActiveRun.open(deps, scope, type, profiles.current()) }
     }
 
     /**
@@ -173,11 +136,11 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     fun checkUnfinished() {
         refreshSaved()
         scope.launch {
-            currentProfile() // read first: a Summary or a resumed run found below computes with it
+            profiles.current() // read first: a Summary or a resumed run found below computes with it
             runCatching {
                 // summary-screen/05 (GLOSSARY "Computing"): every write was done, so the user is owed the Summary, not the prompt.
                 val computing = deps.store.unfinished()?.takeIf { it.state == RecordingState.Computing }
-                if (computing != null) openSummary(computing.id) else _unfinished.value = UnfinishedRun.find(deps, currentProfile())
+                if (computing != null) openSummary(computing.id) else _unfinished.value = recovery.find(profiles.current())
             }.onFailure { deps.log("unfinished check failed: $it") }
         }
     }
@@ -204,10 +167,10 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
             is CrashPrompt.Resolution.Continue -> {
                 val launched = openRun {
                     try {
-                        val stored = runCatching { storedState(run) }.getOrElse { deps.log("run $id crash: continue failed: $it"); return@openRun null }
+                        val stored = runCatching { recovery.storedState(run) }.getOrElse { deps.log("run $id crash: continue failed: $it"); return@openRun null }
                         if (stored != RecordingState.Active) {
                             deps.log("run $id crash: continue refused (stored $stored), saving")
-                            runCatching { save(run, CrashPrompt.Resolution.Save(crashMark(resolution.at), endAt = run.facts.savedUntil)) }
+                            runCatching { recovery.save(run, CrashPrompt.Resolution.Save(crashMark(resolution.at), endAt = run.facts.savedUntil)) }
                                 .onSuccess { _unfinished.value = null; deps.log("run $id crash: saved → computing") }
                                 .onFailure { deps.log("run $id crash: save failed: $it") }
                             return@openRun null
@@ -219,39 +182,11 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
                 }
                 if (!launched) answering.store(false)
             }
-            is CrashPrompt.Resolution.Save -> settleUnfinished(id, "saved → computing", "save") { save(run, resolution) }
-            CrashPrompt.Resolution.Delete -> settleUnfinished(id, "deleted", "delete") { deps.store.delete(run.id) }
+            is CrashPrompt.Resolution.Save -> settleUnfinished(id, "saved → computing", "save") { recovery.save(run, resolution) }
+            CrashPrompt.Resolution.Delete -> settleUnfinished(id, "deleted", "delete") { recovery.delete(run) }
             is CrashPrompt.Resolution.Refused -> error("handled above")
         }
     }
-
-    /**
-     * Save: the recording ends at [answer]'s `endAt` (`savedUntil`, D30: never at reopen) and goes to `computing`, where a
-     * normally closed run sits too (`closeRun`); engine/04's summary path picks it up from there. Each attempt re-reads the
-     * stored data and does only the steps left, so a retry after a half-done Save never repeats a step.
-     *
-     * D32: while still `active`, the crash mark is flushed first, with the heartbeat it already has so "saved until" does
-     * not move. It is stamped no earlier than that heartbeat (a wall clock moved backwards still lands it at or after it),
-     * so a mark at or after `savedUntil` can only be this Save's own (a resumed run's mark is followed by its first flush's
-     * later heartbeat): a retry finds it and skips it.
-     */
-    private suspend fun save(run: UnfinishedRun, answer: CrashPrompt.Resolution.Save) {
-        val data = deps.store.load(run.id) ?: return // gone: nothing left to save
-        val stored = data.recording.state
-        if (stored == RecordingState.Active) {
-            val savedUntil = answer.endAt
-            val marked = data.events.any { it.kind == EventKind.CrashRecovered && it.t >= savedUntil }
-            if (!marked) {
-                val mark = crashMark(maxOf(answer.mark.t, savedUntil))
-                deps.store.flush(FlushBatch(run.id, events = listOf(mark), persistedAt = savedUntil))
-            }
-            deps.store.stop(run.id, savedUntil)
-        }
-        if (stored == RecordingState.Active || stored == RecordingState.Stopping) deps.store.beginComputing(run.id)
-    }
-
-    /** The recording's state as the store holds it now — not as it was at boot. */
-    private suspend fun storedState(run: UnfinishedRun): RecordingState? = deps.store.load(run.id)?.recording?.state
 
     /** Save/Delete: the store call, then the prompt goes away and it is logged — or it stays up and the failure is logged. Releases `answering`. */
     private fun settleUnfinished(id: String, done: String, verb: String, call: suspend () -> Unit) {
@@ -296,7 +231,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /** The run is in `computing`: load it, write its reliability row, compute, and put the Summary on screen. */
     private suspend fun openSummary(id: RecordingId) {
-        val session = SummarySession(id, deps.store, deps.reliability, currentProfile())
+        val session = SummarySession(id, deps.store, deps.reliability, profiles.current())
         _summary.value = session
         session.load()
         deps.log("run ${id.value.take(8)} summary: ${session.state.value::class.simpleName}")
@@ -309,7 +244,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     fun openRecording(id: RecordingId) {
         if (_summary.value != null || _activeRun.value != null) return
         val saved = _saved.value.recordings.firstOrNull { it.recording.id == id } ?: return
-        val session = SummarySession(id, deps.store, deps.reliability, saved.profile ?: _profile.value, review = true)
+        val session = SummarySession(id, deps.store, deps.reliability, saved.profile ?: profile.value, review = true)
         _summary.value = session
         scope.launch { session.load() }
     }
@@ -337,7 +272,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         val suggested = (session.state.value as? SummarySession.State.Ready)?.summary?.hrMaxSuggestion ?: return
         if (session.review) return
         session.acceptHrMax()
-        saveProfile(_profile.value.copy(hrMax = suggested))
+        saveProfile(profile.value.copy(hrMax = suggested))
     }
 
     /**
@@ -358,28 +293,8 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         }
     }
 
-    /**
-     * Stores [profile] as the runner's own; every run, Summary and suggestion from now on uses it. Shown at once; the
-     * write follows, and a failure is kept in [profileSaveError] for Settings (the edit stays on screen this launch).
-     */
-    fun saveProfile(profile: Profile) {
-        profileEdited.store(true)
-        _profile.value = profile
-        _needsSetup.value = false
-        scope.launch {
-            profileWrites.withLock {
-                try {
-                    deps.profileStore.saveProfile(_profile.value) // the newest edit, not necessarily this call's
-                    _profileSaveError.value = null
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    deps.log("profile save failed: $e")
-                    _profileSaveError.value = e.message ?: e.toString()
-                }
-            }
-        }
-    }
+    /** Stores [profile] as the runner's own; see [ProfileHolder.save]. */
+    fun saveProfile(profile: Profile) = profiles.save(profile)
 
     /** Delete on the Summary, after the screen's confirm sheet (R27). */
     fun deleteSummary() = settleSummary("deleted") { delete() }

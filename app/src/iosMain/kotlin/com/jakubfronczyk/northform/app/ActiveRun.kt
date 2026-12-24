@@ -6,6 +6,7 @@ import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.engine.run.EndResult
 import com.jakubfronczyk.northform.engine.run.LiveActivityFeed
 import com.jakubfronczyk.northform.engine.run.RecordingSession
+import com.jakubfronczyk.northform.engine.run.UnfinishedRun
 import com.jakubfronczyk.northform.engine.run.RunConfig
 import com.jakubfronczyk.northform.engine.run.RunInput
 import com.jakubfronczyk.northform.engine.run.RunPhase
