@@ -89,7 +89,7 @@ data class GateModel(
             val gpsReady = !snapshot.gpsLost
             val battery = sensor?.batteryPercent?.takeIf { !noSensor }?.let { Battery(it, low = it < LOW_BATTERY_BELOW) }
             val lowBattery = battery?.low == true
-            val startOk = hrReady && gpsReady
+            val startOk = gpsReady && (noSensor || hrReady) // the sensor is optional: no sensor is a GPS-only run, not a hold
             val noun = SummaryModel.noun(snapshot.type)
             val reason = when (location) {
                 SetupPermissions.Location.Denied -> LocationReason(SetupPermissions.LOCATION_OFF, openSettings = true)
@@ -99,13 +99,12 @@ data class GateModel(
             return GateModel(
                 typeLabel = SummaryModel.title(snapshot.type),
                 title = when {
-                    noSensor -> "No heart rate yet"
                     startOk -> "Ready to $noun"
                     else -> "Getting ready"
                 },
                 subtitle = when {
-                    noSensor && !sensor.paired -> "Pair a sensor, or start a GPS only $noun."
-                    noSensor -> "Connect the sensor, or start a GPS only $noun."
+                    noSensor && startOk -> "GPS is locked in. No heart-rate sensor, so this is a GPS only $noun."
+                    noSensor -> "Waiting for GPS."
                     startOk && lowBattery -> "GPS is locked in. Sensor battery is low."
                     startOk -> "Heart rate and GPS are locked in"
                     !hrReady && !gpsReady -> "Waiting for heart rate and GPS."
@@ -132,7 +131,7 @@ data class GateModel(
                 battery = battery,
                 warning = battery?.takeIf { it.low }?.let { "Sensor battery ${it.percent} % · may not last the $noun" },
                 startLabel = when {
-                    noSensor -> "Start · sensor not connected"
+                    noSensor && startOk -> "Start $noun · GPS only"
                     startOk -> "Start $noun"
                     !gpsReady -> "Start · waiting for GPS"
                     else -> "Start · waiting for heart rate"

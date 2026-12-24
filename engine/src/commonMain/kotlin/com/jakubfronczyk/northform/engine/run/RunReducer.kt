@@ -114,6 +114,9 @@ object RunReducer {
 
         /** Silence from the sensor: the loss starts at this tick (D35), and alerts once it has lasted long enough. */
         private fun detectHrLoss(t: Instant, startedAt: Instant) {
+            // The sensor is optional: until a first sample has arrived in this run there is nothing to lose (a GPS-only run).
+            // Judged from the run's own samples only, so a rebuilt run matches the live one.
+            if (p.lastHr == null) return
             val lastHrTime = p.lastHr?.t ?: startedAt
             if (!p.hrLost && t - lastHrTime >= hrLostAfter) {
                 p = p.copy(hrLost = true, hrLostSince = t)

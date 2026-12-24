@@ -66,15 +66,21 @@ class RunReducerTest {
     }
 
     @Test
-    fun hr_lost_counts_from_start_when_no_sample_ever_arrived() {
-        val run = activeRun()
-        for (s in 6..9) run.send(tick(s.toDouble()))
+    fun a_run_that_never_had_a_heart_rate_sample_is_gps_only_and_never_reports_hr_lost() {
+        val run = activeRun() // no heart-rate reading at the gate
+        for (s in 6..40) run.send(tick(s.toDouble()))
         assertFalse(run.state.snapshot.hrLost)
-        run.send(tick(10.0))
-        assertTrue(run.state.snapshot.hrLost)
-        assertTrue(run.alerts.lastOrNull() != Alert.HrLost, "the gap starts at 5 s, the alert waits (D108)")
-        for (s in 11..15) run.send(tick(s.toDouble()))
-        assertEquals(Alert.HrLost, run.alerts.last())
+        assertTrue(run.alerts.none { it == Alert.HrLost }, "no alert for a sensor that was never there")
+    }
+
+    @Test
+    fun a_gps_only_run_judges_hr_lost_normally_once_a_sensor_has_been_seen() {
+        val run = activeRun()
+        run.send(hr(20.0, 120))
+        for (s in 21..24) run.send(tick(s.toDouble()))
+        assertFalse(run.state.snapshot.hrLost)
+        run.send(tick(26.0))
+        assertTrue(run.state.snapshot.hrLost, "the sensor appeared, then went quiet for 5 s")
     }
 
     @Test

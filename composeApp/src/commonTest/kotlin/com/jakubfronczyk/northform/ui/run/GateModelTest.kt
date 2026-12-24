@@ -70,15 +70,23 @@ class GateModelTest {
     }
 
     @Test
-    fun no_sensor_offers_a_gps_only_run_through_start_anyway() {
+    fun no_sensor_is_a_normal_gps_only_start_not_a_hold() {
         val m = GateModel.from(ready.copy(hrLost = true, hrNow = null), GateSensor(connected = false, batteryPercent = null, paired = true))
-        assertEquals("No heart rate yet", m.title)
-        assertEquals("Connect the sensor, or start a GPS only run.", m.subtitle)
+        assertEquals("Ready to run", m.title)
+        assertEquals("GPS is locked in. No heart-rate sensor, so this is a GPS only run.", m.subtitle)
         assertEquals(GateModel.HrRow.NoSensor(GateModel.SensorAction.Connect), m.hr)
-        assertEquals("Start · sensor not connected", m.startLabel)
+        assertEquals("Start run · GPS only", m.startLabel)
+        assertTrue(m.startEnabled)
+        assertFalse(m.showStartAnyway)
+        assertNull(m.battery)
+    }
+
+    @Test
+    fun no_sensor_still_waits_for_gps() {
+        val m = GateModel.from(ready.copy(hrLost = true, hrNow = null, gpsLost = true), GateSensor(connected = false, batteryPercent = null, paired = true))
+        assertEquals("Waiting for GPS.", m.subtitle)
         assertFalse(m.startEnabled)
         assertTrue(m.showStartAnyway)
-        assertNull(m.battery)
     }
 
     @Test
@@ -86,8 +94,7 @@ class GateModelTest {
         val m = GateModel.from(ready.copy(hrLost = true, hrNow = null), GateSensor(connected = false, batteryPercent = null, paired = false))
         assertEquals(GateModel.HrRow.NoSensor(GateModel.SensorAction.Pair), m.hr)
         assertEquals("Pair a sensor", GateModel.SensorAction.Pair.label)
-        assertEquals("Pair a sensor, or start a GPS only run.", m.subtitle)
-        assertTrue(m.showStartAnyway, "a GPS only run is still one tap away")
+        assertTrue(m.startEnabled, "a GPS only run is one tap away")
     }
 
     @Test
@@ -113,8 +120,7 @@ class GateModelTest {
         assertEquals("Walk", m.typeLabel)
         assertEquals("Ready to walk", m.title)
         assertEquals("Start walk", m.startLabel)
-        assertEquals("Connect the sensor, or start a GPS only walk.", GateModel.from(walk, GateSensor(connected = false, batteryPercent = null, paired = true)).subtitle)
-        assertEquals("Pair a sensor, or start a GPS only walk.", GateModel.from(walk, GateSensor(connected = false, batteryPercent = null, paired = false)).subtitle)
+        assertEquals("Start walk · GPS only", GateModel.from(walk, GateSensor(connected = false, batteryPercent = null, paired = true)).startLabel)
         assertEquals("Sensor battery 14 % · may not last the walk", GateModel.from(walk, GateSensor(connected = true, batteryPercent = 14, paired = true)).warning)
         assertEquals("Run", GateModel.from(ready).typeLabel)
     }

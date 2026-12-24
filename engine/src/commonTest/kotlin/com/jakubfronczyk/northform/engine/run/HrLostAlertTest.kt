@@ -9,6 +9,7 @@ import com.jakubfronczyk.northform.testing.at
 import com.jakubfronczyk.northform.testing.ticks
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Hand-written HR-lost alert cases (the run-2 replay case is in :replay). D108, D119. */
@@ -69,14 +70,14 @@ class HrLostAlertTest {
     }
 
     @Test
-    fun only_invalid_heart_rate_is_like_none() {
+    fun only_invalid_heart_rate_is_like_none_and_none_means_a_gps_only_run() {
         val run = activeRun()
         for (s in 6..25) {
             run.send(RunInput.Hr(HrSample(at(s), 25)))
             run.send(RunInput.Tick(at(s)))
         }
-        assertTrue(run.state.snapshot.hrLost)
-        assertEquals(1, hrLostAlerts(run))
+        assertFalse(run.state.snapshot.hrLost, "no valid sample ever: a GPS-only run, not a lost sensor")
+        assertEquals(0, hrLostAlerts(run))
         assertTrue(run.stored.hr.isEmpty())
         assertEquals(null, run.state.snapshot.hrAvg)
     }
