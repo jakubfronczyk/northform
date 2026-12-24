@@ -19,13 +19,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * The run engine (`Engine/RunReducer.swift`): a pure function of state and input. No clock, no I/O,
+ * The run engine: a pure function of state and input. No clock, no I/O,
  * no randomness, so the same inputs always give the same run — in tests, in the app and on crash
  * resume.
  *
- * Swift `reduce(&state, input) -> [effect]` with `inout` → Kotlin `reduce(state, input): Reduced`
- * returning a NEW immutable state plus the effects. Inside, a private [Draft] holds the working
- * `progress`/`buffer` so each helper reads like its Swift original (file:line cited per method).
+ * `reduce(state, input)` returns a NEW immutable state plus the effects. Inside, a private [Draft]
+ * holds the working `progress`/`buffer`, so each helper reads as a plain step.
  */
 object RunReducer {
     val countdown: Duration = 5.seconds
@@ -50,7 +49,7 @@ object RunReducer {
 
     data class Reduced(val state: RunState, val effects: List<RunEffect>)
 
-    /** `RunReducer.swift:23`. `when` as an expression: a new input case is a compile error (D4). */
+    /** `when` as an expression: a new input case is a compile error (D4). */
     fun reduce(state: RunState, input: RunInput): Reduced {
         val d = Draft(state)
         val handled: Unit = when (input) {
@@ -76,7 +75,6 @@ object RunReducer {
 
         // ── Inputs ──────────────────────────────────────────────────────────────────────────
 
-        /** `RunReducer.swift:40`. */
         fun tick(t: Instant) {
             p.lastTick?.let { if (t < it) return } // late input: dropped
             p = p.copy(lastTick = t)
@@ -86,7 +84,7 @@ object RunReducer {
                     if (t >= phase.endsAt) {
                         begin(phase.endsAt)
                     } else {
-                        // Swift `Int(interval)` truncates toward zero, as `inWholeSeconds` does.
+                        // Whole seconds, truncated toward zero.
                         val due = (t - (phase.endsAt - countdown)).inWholeSeconds.toInt()
                         while (p.countdownTicksSent <= due) {
                             p = p.copy(countdownTicksSent = p.countdownTicksSent + 1)
@@ -108,28 +106,36 @@ object RunReducer {
 
             val startedAt = p.startedAt
             if (startedAt != null && p.stoppedAt == null) {
-                val lastHrTime = p.lastHr?.t ?: startedAt
-                if (!p.hrLost && t - lastHrTime >= hrLostAfter) {
-                    p = p.copy(hrLost = true, hrLostSince = t) // D35: the loss starts where its event does
-                    record(EventKind.HrLost, t)
-                }
-                if (p.hrLost && !p.hrLostAlerted && t - lastHrTime >= hrLostAlertAfter) {
-                    p = p.copy(hrLostAlerted = true)
-                    effects += RunEffect.PlayAlert(Alert.HrLost)
-                }
-                val lastFixTime = p.lastFix?.t ?: startedAt
-                // Silence after a stationary fix is not GPS loss: iOS pauses updates while still (D102).
-                val stillAtLastFix = p.lastFix?.stationary == true
-                if (!p.gpsLost && !stillAtLastFix && t - lastFixTime >= gpsLostAfter) {
-                    p = p.copy(gpsLost = true, gpsLostSince = t) // the screen's GPS lost; distance judges gaps itself (D113)
-                    record(EventKind.GpsLost, t)
-                }
+                detectHrLoss(t, startedAt)
+                detectGpsLoss(t, startedAt)
             }
 
             b.lastPersistAt?.let { if (t - it >= persistEvery) requestPersist(t) }
         }
 
-        /** `RunReducer.swift:91`. */
+        /** Silence from the sensor: the loss starts at this tick (D35), and alerts once it has lasted long enough. */
+        private fun detectHrLoss(t: Instant, startedAt: Instant) {
+            val lastHrTime = p.lastHr?.t ?: startedAt
+            if (!p.hrLost && t - lastHrTime >= hrLostAfter) {
+                p = p.copy(hrLost = true, hrLostSince = t)
+                record(EventKind.HrLost, t)
+            }
+            if (p.hrLost && !p.hrLostAlerted && t - lastHrTime >= hrLostAlertAfter) {
+                p = p.copy(hrLostAlerted = true)
+                effects += RunEffect.PlayAlert(Alert.HrLost)
+            }
+        }
+
+        /** Silence from GPS. After a stationary fix it is not a loss: iOS pauses updates while still (D102). */
+        private fun detectGpsLoss(t: Instant, startedAt: Instant) {
+            val lastFixTime = p.lastFix?.t ?: startedAt
+            val stillAtLastFix = p.lastFix?.stationary == true
+            if (!p.gpsLost && !stillAtLastFix && t - lastFixTime >= gpsLostAfter) {
+                p = p.copy(gpsLost = true, gpsLostSince = t) // the screen's GPS lost; distance judges gaps itself (D113)
+                record(EventKind.GpsLost, t)
+            }
+        }
+
         fun heartRate(sample: HrSample) {
             if (sample.bpm !in validHeartRate) return // invalid: as if it never came (D119)
             if (p.startedAt == null) { // the start gate (R24): seen, not recorded
@@ -154,7 +160,6 @@ object RunReducer {
             }
         }
 
-        /** `RunReducer.swift:107`. */
         fun location(fix: LocationFix) {
             p.lastFix?.let { if (fix.t < it.t) return } // late input: dropped
             if (p.startedAt == null) { gateFix(fix); return }
@@ -189,7 +194,7 @@ object RunReducer {
         /**
          * R24 before the run starts: GPS ✓ after [gateFixes] consecutive fixes within [gateFixAccuracy]; a
          * poorer one starts the count over. During the countdown the latest good fix is also the
-         * starting point (`RunReducer.swift:109`): the runner stands at the start line.
+         * starting point  : the runner stands at the start line.
          */
         private fun gateFix(fix: LocationFix) {
             val good = fix.horizontalAccuracy <= gateFixAccuracy
@@ -197,19 +202,18 @@ object RunReducer {
             if (good && p.phase is RunPhase.Countdown) p = p.copy(startFix = fix)
         }
 
-        /** `RunReducer.swift:131` — distance from every fix, with the same GPS-loss thresholds as the screen (D113, D116). */
+        /** Distance from every fix, with the same GPS-loss thresholds as the screen (D113, D116). */
         private fun trackDistance(fix: LocationFix, counting: Boolean): DistanceTracker.CountedSegment? =
             apply(p.tracker.add(fix, counting, lostAfter = gpsLostAfter, lostAccuracy = gpsLostAccuracy))
 
         private fun flushLag(): DistanceTracker.CountedSegment? = apply(p.tracker.flushLag())
 
-        /** The Swift `mutating` call: keep the tracker's next state, hand back what it counted. */
+        /** Keep the tracker's next state, hand back what it counted. */
         private fun apply(step: DistanceTracker.Step): DistanceTracker.CountedSegment? {
             p = p.copy(tracker = step.tracker)
             return step.segment
         }
 
-        /** `RunReducer.swift:135`. */
         fun sensor(state: SensorState, t: Instant) {
             if (p.startedAt == null || p.phase == RunPhase.Done) return
             when (state) {
@@ -234,7 +238,7 @@ object RunReducer {
             }
         }
 
-        /** `RunReducer.swift:153` — Swift's two-subject `switch (action, phase)` as one guarded `when` (same branch order). */
+        /** One guarded `when` over (action, phase); branch order matters. */
         fun user(action: UserAction, t: Instant) {
             val phase = p.phase
             when {
@@ -268,7 +272,6 @@ object RunReducer {
             }
         }
 
-        /** `RunReducer.swift:188`. */
         fun persisted(seq: Int) {
             val flight = b.inFlight ?: return
             if (flight.seq != seq) return
@@ -283,7 +286,6 @@ object RunReducer {
             }
         }
 
-        /** `RunReducer.swift:203`. */
         fun persistFailed(seq: Int) {
             val flight = b.inFlight ?: return
             if (flight.seq != seq) return
@@ -298,7 +300,7 @@ object RunReducer {
 
         // ── Helpers ─────────────────────────────────────────────────────────────────────────
 
-        /** `RunReducer.swift:210` — through the one start path `rebuild` also takes. */
+        /** through the one start path `rebuild` also takes. */
         private fun begin(t: Instant) {
             p = p.begun(t)
             b = b.begun(t)
@@ -313,14 +315,13 @@ object RunReducer {
             )
         }
 
-        /** `RunReducer.swift:231`. */
         private fun endCooldown(at: Instant, persistAt: Instant, source: EventSource) {
             p = p.copy(phase = RunPhase.Done)
             record(EventKind.CooldownEnd, at, source)
             requestPersist(persistAt)
         }
 
-        /** `RunReducer.swift:240` — counted GPS distance becomes route points and distance. */
+        /** Counted GPS distance becomes route points and distance. */
         private fun count(segment: DistanceTracker.CountedSegment?) {
             segment ?: return
             segment.routePoints.forEach { effects += RunEffect.Route(it) }
@@ -328,7 +329,7 @@ object RunReducer {
         }
 
         /**
-         * `RunReducer.swift:249` — a km mark inside the segment is reached at the moment read off the
+         * A km mark inside the segment is reached at the moment read off the
          * segment, linear in time (`Splits.markReachedAt`, the ONE interpolation the summary's rows
          * also stand on, D121); the next split starts there. The alert plays now.
          */
@@ -347,17 +348,16 @@ object RunReducer {
             }
         }
 
-        /** `RunReducer.swift:268` — the time since the pause began counts as paused time (never negative). */
+        /** The time since the pause began counts as paused time (never negative). */
         private fun closeOpenPause(since: Instant, t: Instant) {
             p = p.copy(pausedTotal = p.pausedTotal + maxOf(Duration.ZERO, t - since))
         }
 
-        /** `RunReducer.swift:272`. */
         private fun record(kind: EventKind, t: Instant, source: EventSource = EventSource.Auto) {
             b = b.copy(events = b.events + RecordingEvent(t, kind, source))
         }
 
-        /** `RunReducer.swift:277` — persists everything buffered now, or right after the batch in flight. */
+        /** Persists everything buffered now, or right after the batch in flight. */
         fun requestPersist(t: Instant?) {
             t ?: return
             if (p.startedAt == null) return
