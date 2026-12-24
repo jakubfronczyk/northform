@@ -1,7 +1,9 @@
 package com.jakubfronczyk.northform.app
 
-import kotlinx.coroutines.flow.getAndUpdate
-import com.jakubfronczyk.northform.ui.ExportState
+import com.jakubfronczyk.northform.engine.backup.BackupExporter
+import com.jakubfronczyk.northform.engine.backup.ExportState
+import com.jakubfronczyk.northform.engine.saved.SavedList
+import com.jakubfronczyk.northform.engine.saved.SavedListModel
 import com.jakubfronczyk.northform.core.Profile
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingState
@@ -15,7 +17,6 @@ import com.jakubfronczyk.northform.engine.run.SummaryEdits
 import com.jakubfronczyk.northform.engine.run.SummarySession
 import com.jakubfronczyk.northform.engine.run.CrashPrompt
 import com.jakubfronczyk.northform.engine.run.crashMark
-import com.jakubfronczyk.northform.ui.SavedList
 import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,8 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicBoolean
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
@@ -55,13 +54,13 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     val profileSaveError: StateFlow<String?> get() = profiles.saveError
 
 
-    private val _export = MutableStateFlow<ExportState>(ExportState.Idle)
+    private val exporter = BackupExporter(deps.exportBackup, scope, deps.log)
     /** Settings' Export backup (profile-settings/02). */
-    val export: StateFlow<ExportState> = _export.asStateFlow()
+    val export: StateFlow<ExportState> get() = exporter.state
 
-    private val _saved = MutableStateFlow<SavedList>(SavedList.Loading)
+    private val savedList = SavedListModel(deps.saved, scope, deps.log)
     /** Every saved recording (history-screen spec: one list, Today takes three), re-read at launch and whenever the Summary closes. */
-    val saved: StateFlow<SavedList> = _saved.asStateFlow()
+    val saved: StateFlow<SavedList> get() = savedList.list
 
     private val _unfinished = MutableStateFlow<UnfinishedRun?>(null)
     /** A recording a crash left behind (R28): the prompt is up while non-null, until the user chooses. */
@@ -78,8 +77,6 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     private val opening = AtomicBoolean(false)
     /** An R28 answer is being settled (Save/Delete store calls, or Continue opening): another tap does nothing until it is. */
     private val answering = AtomicBoolean(false)
-    /** The number of the latest [refreshSaved] read: an older one that answers late is dropped. */
-    private val savedReads = AtomicInt(0)
     /** Runs whose screen closed after start: kept until their last write is done (D112). Immutable snapshots, swapped atomically. */
     private val finishing = MutableStateFlow<Map<RecordingId, ActiveRun>>(emptyMap())
 
@@ -92,30 +89,8 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         openRun { ActiveRun.open(deps, scope, type, profiles.current()) }
     }
 
-    /**
-     * Re-reads the saved list; a failed read keeps the last one and says so (History's Retry; Today never shows it).
-     * Reads can overlap (launch and a quick Save) and finish in any order: each takes a number first, and only the
-     * latest one is shown. The decision and the write are one `update {}` (a compare-and-set that retries on the newest
-     * list), so a Delete's `without` landing meanwhile is never overwritten, and a failure keeps the list as it is then.
-     * A cancelled read changes nothing.
-     */
-    fun refreshSaved() {
-        val read = savedReads.incrementAndFetch()
-        scope.launch {
-            val result = try {
-                Result.success(deps.saved.latest(Int.MAX_VALUE))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                deps.log("saved list read failed: $e")
-                Result.failure(e)
-            }
-            _saved.update { now ->
-                if (read != savedReads.load()) now // a newer read owns the list
-                else result.fold({ SavedList.Loaded(it) }, { SavedList.Failed(now.recordings) })
-            }
-        }
-    }
+    /** Re-reads the saved list; see [SavedListModel.refresh]. */
+    fun refreshSaved() = savedList.refresh()
 
     /**
      * The one guard for both ways a run opens: `opening` is claimed (compare-and-set) before the launch, so a second tap
@@ -243,7 +218,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
      */
     fun openRecording(id: RecordingId) {
         if (_summary.value != null || _activeRun.value != null) return
-        val saved = _saved.value.recordings.firstOrNull { it.recording.id == id } ?: return
+        val saved = saved.value.recordings.firstOrNull { it.recording.id == id } ?: return
         val session = SummarySession(id, deps.store, deps.reliability, saved.profile ?: profile.value, review = true)
         _summary.value = session
         scope.launch { session.load() }
@@ -275,23 +250,8 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         saveProfile(profile.value.copy(hrMax = suggested))
     }
 
-    /**
-     * Export backup: Busy while the file is written, then Saved with its name or Failed with why (and can be tapped
-     * again). Busy is claimed by compare-and-set, so a second tap meanwhile writes nothing.
-     */
-    fun exportBackup() {
-        if (_export.getAndUpdate { now -> if (now == ExportState.Busy) now else ExportState.Busy } == ExportState.Busy) return
-        scope.launch {
-            _export.value = try {
-                ExportState.Saved(deps.exportBackup())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                deps.log("export failed: $e")
-                ExportState.Failed(e.message ?: e.toString())
-            }
-        }
-    }
+    /** Export backup; see [BackupExporter.start]. */
+    fun exportBackup() = exporter.start()
 
     /** Stores [profile] as the runner's own; see [ProfileHolder.save]. */
     fun saveProfile(profile: Profile) = profiles.save(profile)
@@ -308,7 +268,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
                 // The re-read first: it takes the next read number, so a read from before the Delete that answers late
                 // is dropped. Then the row goes at once, so a re-read that fails cannot leave a deleted row to tap.
                 refreshSaved() // Today is visible again: Save added a recording, Delete removed one
-                if (state is SummarySession.State.Deleted) _saved.update { it.without(session.recordingId) }
+                if (state is SummarySession.State.Deleted) savedList.remove(session.recordingId)
                 // Only this Summary: after Back during the store call, another one may be on screen by now.
                 _summary.compareAndSet(session, null)
                 deps.log("run ${session.recordingId.value.take(8)} $done")
