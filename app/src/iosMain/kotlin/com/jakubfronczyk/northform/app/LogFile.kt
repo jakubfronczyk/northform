@@ -28,9 +28,9 @@ object LogFile {
 
     fun append(category: String, message: String) {
         val path = Documents.logPath()
-        val line = "${clock.stringFromDate(NSDate())} [$category] $message\n"
         lock.lock()
         try {
+            val line = "${clock.stringFromDate(NSDate())} [$category] $message\n" // inside the lock: lines are stamped in the order they are written
             val fm = NSFileManager.defaultManager
             val size = (fm.attributesOfItemAtPath(path, error = null)?.get("NSFileSize") as? Number)?.toLong() ?: -1L
             if (size > MAX_BYTES) fm.removeItemAtPath(path, error = null) // one rotation: keep the file small, start again

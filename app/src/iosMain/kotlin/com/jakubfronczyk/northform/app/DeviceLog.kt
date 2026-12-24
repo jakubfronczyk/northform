@@ -35,10 +35,8 @@ import platform.darwin.NSObject
  * into the binary, so the call goes through the two C functions in `nativeInterop/cinterop/oslog.def`.
  */
 @OptIn(ExperimentalForeignApi::class)
-class OsLog(category: String) {
+class OsLog(private val category: String) {
     private val log: nf_log_t = nf_log_create(SUBSYSTEM, category) ?: error("os_log_create returned null")
-
-    private val category = category
 
     /** To the unified log, and in debug builds also appended to `Documents/Logs/app.log` (see [LogFile]), so one pull has it all. */
     @OptIn(ExperimentalNativeApi::class)
