@@ -38,8 +38,6 @@ object RunReducer {
     val gpsLostAfter: Duration = 10.seconds
     /** A fix worse than this means GPS is lost. */
     const val gpsLostAccuracy = 50.0
-    /** Pace is shown only once it means something (D102); the summary table reads the same bar (`Splits`). */
-    const val splitPaceMinDistance = Splits.paceMinDistance
     /** D22, one definition shared with the summary table (`Splits`). */
     const val splitDistance = Splits.distance
     /** R24: GPS ✓ at the start gate = this many consecutive fixes within [gateFixAccuracy]. */

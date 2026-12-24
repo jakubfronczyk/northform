@@ -68,9 +68,6 @@ class HeldTask internal constructor(private val tasks: BackgroundTasks, name: St
 /** Begins a task now, synchronously — before the caller suspends or hops threads, so iOS knows at once. */
 fun BackgroundTasks.hold(name: String): HeldTask = HeldTask(this, name)
 
-/** [hold] then [HeldTask.run]: for a caller with no reason to begin earlier than the work. */
-suspend fun BackgroundTasks.bracket(name: String, block: suspend () -> Unit) = hold(name).run(block)
-
 /** The real one. Apple documents both calls as safe from any thread. */
 class UiBackgroundTasks(private val log: (String) -> Unit = {}) : BackgroundTasks {
     override fun begin(name: String, onExpire: () -> Unit): Long {

@@ -35,8 +35,6 @@ class ReliabilityRecordTest {
     fun a_drop_and_its_reconnect_count_once_with_the_time_between_them() {
         val record = ReliabilityRecord.of(data(100 to EventKind.SensorLost, 130 to EventKind.SensorReconnected))
         assertEquals(ReliabilityRecord(drops = 1, reconnects = 1, reconnectTimes = listOf(30.seconds), hrLost = Duration.ZERO, gpsLost = Duration.ZERO, crashes = 0), record)
-        assertEquals(30.seconds, record.reconnectTotal)
-        assertEquals(30.seconds, record.reconnectLongest)
     }
 
     @Test
@@ -54,7 +52,6 @@ class ReliabilityRecordTest {
         assertEquals(0, record.drops)
         assertEquals(1, record.reconnects)
         assertEquals(emptyList(), record.reconnectTimes)
-        assertEquals(Duration.ZERO, record.reconnectLongest)
     }
 
     @Test

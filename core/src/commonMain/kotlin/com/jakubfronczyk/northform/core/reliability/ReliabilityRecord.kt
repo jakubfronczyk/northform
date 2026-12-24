@@ -30,8 +30,6 @@ data class ReliabilityRecord(
     /** `BluetoothOff` events (D31): the radio was off, not a drop. */
     val bluetoothOff: Int = 0,
 ) {
-    val reconnectTotal: Duration get() = reconnectTimes.fold(Duration.ZERO) { a, b -> a + b }
-    val reconnectLongest: Duration get() = reconnectTimes.maxOrNull() ?: Duration.ZERO
 
     companion object {
         /**
