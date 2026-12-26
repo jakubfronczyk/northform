@@ -20,24 +20,30 @@ class RunInputs(
     val map: @Composable (route: Route) -> Unit,
     /** What the start gate shows and offers (sensor, location, Connect, Open Settings). Required so the root can't forget it; the root adds "Pair a sensor" itself. */
     val gate: GateContext,
-    /** The R28 crash prompt while a recording waits for the user's choice: a sheet over Today that cannot be dismissed (Swift D77 restated). */
+    /** The crash prompt while a recording waits for the user's choice: a sheet over Today that cannot be dismissed. */
     val crashPrompt: (@Composable () -> Unit)? = null,
-    /** R27: the Summary of the run that just finished; shown over Today while non-null. */
+    /** The Summary of the run that just finished; shown over Today while non-null. */
     val summary: (@Composable () -> Unit)? = null,
 )
 
-/** Today and History: what they show, and what a tap on a saved recording or the Run or Walk tile does. */
-class TodayAndHistoryInputs(
+/** Today: what it shows and what its Run and Walk tiles and its recent recordings do. */
+class TodayInputs(
     /** What Today shows (today-screen spec); the root builds it from the saved list and the sensor link. */
-    val today: TodayModel,
-    /** What History shows under a filter (history-screen spec), from the same saved list as [today]. */
-    val history: (HistoryFilter) -> HistoryModel,
-    /** History's Retry after a failed read. */
-    val retryHistory: () -> Unit,
-    /** A saved recording tapped on Today or History: reopened as a review Summary in the [RunInputs.summary] slot. */
-    val openRecording: (RecordingId) -> Unit,
+    val model: TodayModel,
     /** The Run or Walk tile: starts a recording of that type. */
-    val onStartRun: (RecordingType) -> Unit,
+    val onStartRecording: (RecordingType) -> Unit,
+    /** A saved recording tapped on Today: reopened as a review Summary in the [RunInputs.summary] slot. */
+    val openRecording: (RecordingId) -> Unit,
+)
+
+/** History: what it shows under a filter, and what its Retry and a tapped recording do. */
+class HistoryInputs(
+    /** What History shows under a filter (history-screen spec), from the same saved list as Today. */
+    val model: (HistoryFilter) -> HistoryModel,
+    /** Retry after a failed read. */
+    val retry: () -> Unit,
+    /** A saved recording tapped in History: reopened as a review Summary in the [RunInputs.summary] slot. */
+    val openRecording: (RecordingId) -> Unit,
 )
 
 /** Settings and the two editors over it. */

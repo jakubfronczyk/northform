@@ -14,23 +14,39 @@ abstract class CheckModuleEdges : DefaultTask() {
     @get:Input abstract val actual: MapProperty<String, String>
     @get:InputFile abstract val allowed: RegularFileProperty
 
+    private val kinds = listOf("main", "test")
+
+    private fun parseList(list: String) = list.split(',').filter { it.isNotBlank() }.toSortedSet()
+
+    /** `main=a,b test=c` -> kind to modules; a token that is not `main=`/`test=` fails loudly, never reads as "no edges". */
+    private fun parseKinds(tokens: List<String>, where: String): Map<String, Set<String>> {
+        val parsed = tokens.associate { token ->
+            val kind = token.substringBefore('=')
+            if ('=' !in token || kind !in kinds) throw GradleException("$where: expected ${kinds.joinToString(" ") { "$it=<a,b>" }}, got '$token'")
+            kind to parseList(token.substringAfter('='))
+        }
+        val missing = kinds - parsed.keys
+        if (missing.isNotEmpty()) throw GradleException("$where: missing ${missing.joinToString { "$it=" }}")
+        return parsed
+    }
+
     @TaskAction
     fun check() {
-        fun parse(list: String) = list.split(',').filter { it.isNotBlank() }.toSortedSet()
-        val allow = allowed.get().asFile.readLines().map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
-            .associate { line ->
+        val allow = allowed.get().asFile.readLines().withIndex()
+            .map { (i, line) -> (i + 1) to line.trim() }
+            .filter { (_, line) -> line.isNotEmpty() && !line.startsWith("#") }
+            .associate { (n, line) ->
                 val parts = line.split(Regex("\\s+"))
-                parts[0] to parts.drop(1).associate { kv -> kv.substringBefore('=') to parse(kv.substringAfter('=', "")) }
+                parts[0] to parseKinds(parts.drop(1), "tools/module-edges.txt:$n")
             }
         val problems = mutableListOf<String>()
         val modules = actual.get()
         for (m in modules.keys.sorted()) {
-            val have = modules.getValue(m).split(';').associate { it.substringBefore('=') to parse(it.substringAfter('=', "")) }
+            val have = parseKinds(modules.getValue(m).split(';'), m)
             val want = allow[m]
             if (want == null) { problems += "$m: not listed in tools/module-edges.txt"; continue }
-            for (kind in listOf("main", "test")) {
-                val extra = have.getValue(kind) - (want[kind] ?: emptySet())
+            for (kind in kinds) {
+                val extra = have.getValue(kind) - want.getValue(kind)
                 if (extra.isNotEmpty()) problems += "$m: $kind depends on ${extra.joinToString()}, not allowed (tools/module-edges.txt)"
             }
         }
@@ -47,7 +63,7 @@ val checkModuleEdges = tasks.register<CheckModuleEdges>("checkModuleEdges") {
 }
 
 gradle.projectsEvaluated {
-    val declared = Regex("^[A-Za-z0-9]+(Api|Implementation|CompileOnly)$")
+    val declared = Regex("^[A-Za-z0-9]+(Api|Implementation|CompileOnly|RuntimeOnly)$")
     checkModuleEdges.configure {
         actual.set(subprojects.associate { p ->
             val edges = p.configurations.filter { declared.matches(it.name) }.flatMap { c ->

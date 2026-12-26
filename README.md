@@ -98,6 +98,8 @@ build file declares, so breaking the rule is a compile error rather than a revie
 | `:composeApp` | Compose Multiplatform UI | `:core`, `:engine`, never `:adapters` |
 | `:app` | composition root, the dynamic framework Xcode embeds | all of the above |
 
+Adding a feature: [`docs/adding-a-feature.md`](docs/adding-a-feature.md).
+
 `:core`, `:engine`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
 suite runs without Xcode.
 

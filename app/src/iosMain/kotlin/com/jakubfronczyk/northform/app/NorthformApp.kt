@@ -37,10 +37,11 @@ import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.nativeDriver
 import com.jakubfronczyk.northform.replay.RecordingTap
 import com.jakubfronczyk.northform.ui.AppRoot
+import com.jakubfronczyk.northform.ui.HistoryInputs
 import com.jakubfronczyk.northform.ui.RunInputs
 import com.jakubfronczyk.northform.ui.SettingsInputs
 import com.jakubfronczyk.northform.ui.SetupInputs
-import com.jakubfronczyk.northform.ui.TodayAndHistoryInputs
+import com.jakubfronczyk.northform.ui.TodayInputs
 import com.jakubfronczyk.northform.ui.HistoryModel
 import com.jakubfronczyk.northform.ui.TodayModel
 import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
@@ -291,12 +292,15 @@ object NorthformApp {
                 crashPrompt = unfinished?.let { unfinishedRun -> { CrashPromptScreen(unfinishedRun.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
                 summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
             ),
-            todayAndHistory = TodayAndHistoryInputs(
-                today = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
-                history = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
-                retryHistory = model::refreshSaved,
+            today = TodayInputs(
+                model = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
+                onStartRecording = model::startRun,
                 openRecording = model::openRecording,
-                onStartRun = model::startRun,
+            ),
+            history = HistoryInputs(
+                model = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
+                retry = model::refreshSaved,
+                openRecording = model::openRecording,
             ),
             settings = SettingsInputs(
                 model = SettingsModel.from(profile, deps.wallClock.now(), deps.tzOffset(), paired, gateSensor?.connected == true, gateSensor?.batteryPercent, firmware, export, appVersion(), profileSaveError),
@@ -309,7 +313,7 @@ object NorthformApp {
                 needsSetup = needsSetup,
                 content = { finish -> Setup(if (needsSetup == true) null else profile, finish) },
             ),
-            // One model per opening (SU10): its collectors and 30 s search live exactly as long as the screen.
+            // One model per opening: its collectors and 30 s search live exactly as long as the screen.
             sensorScreen = { close -> SensorScreen(remember { pairingModel() }, onClose = close) },
         )
     }

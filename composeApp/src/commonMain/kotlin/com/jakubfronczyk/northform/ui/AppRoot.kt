@@ -15,7 +15,7 @@ import com.jakubfronczyk.northform.ui.run.RunFlow
 import com.jakubfronczyk.northform.ui.theme.Theme
 
 /**
- * Navigation (D77 restated): Today is the root; the run flow is a
+ * Navigation: Today is the root; the run flow is a
  * full-screen cover without swipe dismiss (a `when` on `activeRun`); the Sensor screen is a sheet with
  * Close. The composition root supplies the session, the map and the sensor screen; nothing here decides
  * anything about a run.
@@ -23,7 +23,8 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 @Composable
 fun AppRoot(
     run: RunInputs,
-    todayAndHistory: TodayAndHistoryInputs,
+    today: TodayInputs,
+    history: HistoryInputs,
     settings: SettingsInputs,
     setup: SetupInputs,
     sensorScreen: @Composable (close: () -> Unit) -> Unit,
@@ -59,9 +60,9 @@ fun AppRoot(
             showSettings -> SettingsScreen(
                 settings.model, back = { showSettings = false }, editProfile = { showProfileEditor = true }, editZones = { showZoneEditor = true }, export = settings.exportBackup, forgetSensor = settings.forgetSensor,
             )
-            showHistory -> HistoryScreen(todayAndHistory.history(historyFilter), onFilter = { historyFilter = it }, back = { showHistory = false }, retry = todayAndHistory.retryHistory, openRecording = todayAndHistory.openRecording, listState = historyList)
+            showHistory -> HistoryScreen(history.model(historyFilter), onFilter = { historyFilter = it }, back = { showHistory = false }, retry = history.retry, openRecording = history.openRecording, listState = historyList)
             else -> {
-                TodayScreen(todayAndHistory.today, start = todayAndHistory.onStartRun, openSensor = { showSensor = true }, openRecording = todayAndHistory.openRecording, openHistory = { historyList = LazyListState(); historyFilter = HistoryFilter(); showHistory = true }, openSettings = { showSettings = true })
+                TodayScreen(today.model, start = today.onStartRecording, openSensor = { showSensor = true }, openRecording = today.openRecording, openHistory = { historyList = LazyListState(); historyFilter = HistoryFilter(); showHistory = true }, openSettings = { showSettings = true })
                 run.crashPrompt?.invoke()
             }
         }

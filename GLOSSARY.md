@@ -227,7 +227,12 @@ on a domain module for a port that module owns; a domain module never depends on
 sees every feature.
 
 **Shared kernel**:
-`:core`: the model and ports that more than one feature already uses.
+`:core`: the model and ports shared across features. Run's own parts that live there stay by history; a new
+type goes in only once two features use it.
+
+**Gym session**:
+One visit to train with weights, from starting it to finishing it. Not "workout".
+_Avoid_: workout
 
 **Gradle**:
 The build tool: compiles the Kotlin modules and runs the tests. `just` recipes call it.
