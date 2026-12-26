@@ -23,7 +23,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * run-flow-ui/05: the whole flow Gate → Done driven through [RunSessionHandle] only, on `runTest`'s
+ * The whole flow Gate → Done driven through [RunSessionHandle] only, on `runTest`'s
  * virtual clock (no real sleeps), checking at each phase what the screen models would show.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,7 +83,7 @@ class RunFlowScriptTest {
         assertEquals(RunPhase.Cooldown(clock.now() + 60.seconds), session.snapshots.value.phase)
         assertEquals(EndResult.Finishing, session.end())
 
-        // The cool-down runs out: Done, and the flow closes itself (summary-screen/01: the root opens the Summary).
+        // The cool-down runs out: Done, and the flow closes itself (the root opens the Summary).
         assertFalse(RunFlow.closesAt(session.snapshots.value), "open through the cool-down")
         advanceTimeBy(60_000); fake.advanceTo(clock.now())
         assertEquals(RunPhase.Done, session.snapshots.value.phase)
@@ -93,7 +93,7 @@ class RunFlowScriptTest {
     }
 
     /**
-     * run-flow-artboards: the countdown counts on the run's clock, and its ✕ is the flow's close (`onClose` →
+     * The countdown counts on the run's clock, and its ✕ is the flow's close (`onClose` →
      * `AppModel.closeRun`), which sends nothing: the session ends with nothing recorded and is discarded.
      */
     @Test
@@ -118,7 +118,7 @@ class RunFlowScriptTest {
     }
 
     /**
-     * run-flow-artboards: Stop opens the Cool-down, whose trace folds `hrNow` per tick from the snapshots the screen
+     * Stop opens the Cool-down, whose trace folds `hrNow` per tick from the snapshots the screen
      * sees; Skip (the existing `SkipCooldown`) ends it at once and the flow closes itself.
      */
     @Test

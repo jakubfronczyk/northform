@@ -202,7 +202,7 @@ data class DistanceTracker(
     }
 
     companion object {
-        /** A fix must be at least this accurate to count for distance: spec 08's one point filter, which altitude reads too. */
+        /** A fix must be at least this accurate to count for distance: the one point filter, which altitude reads too. */
         const val distanceAccuracy = Elevation.maxAccuracy
         /** After a GPS gap, the next point is bridged only if the gap is short and plausible. */
         const val bridgeMaxDistance = 200.0

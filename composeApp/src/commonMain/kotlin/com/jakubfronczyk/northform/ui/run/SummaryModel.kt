@@ -17,7 +17,7 @@ import com.jakubfronczyk.northform.ui.RunFormat
 /**
  * Everything the SummaryDark artboard shows, as plain values: one pure function of the
  * [RunSummary], so the screen only lays out and the rules are table-tested without Compose (the
- * [LiveRunModel] pattern). The summary reads only `RunSummary` (engine/04).
+ * [LiveRunModel] pattern). The summary reads only `RunSummary`.
  */
 data class SummaryModel(
     /** The type pill: "Run" / "Walk". */

@@ -36,12 +36,12 @@ interface RunSessionHandle {
     /**
      * The app went to the background at `at`: save what is buffered now. Returns once the store
      * answered that batch (confirmed or failed), or at once when there is nothing to save; never hangs
-     * past the session's end. Callers hold an iOS background task across it (persistence/02).
+     * past the session's end. Callers hold an iOS background task across it.
      */
     suspend fun backgrounded(at: Instant)
     /**
      * True while the last store write failed — the first row, a flush, the stop or the computing step
-     * — so the screen can say "not saving" (persistence/02); false again once a flush lands (the
+     * — so the screen can say "not saving"; false again once a flush lands (the
      * reducer retries by seq). A default so fakes and previews need nothing: never failing.
      */
     val notSaving: StateFlow<Boolean> get() = NeverNotSaving

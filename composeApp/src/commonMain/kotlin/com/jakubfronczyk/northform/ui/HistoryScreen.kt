@@ -35,7 +35,7 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type
 
 /**
- * The History artboard (`Home.dc.html`, history-screen spec): Back, the title, the count and every saved recording
+ * The History artboard: Back, the title, the count and every saved recording
  * newest first, in the rows Today's Recent uses. Lays out a [HistoryModel]; decides nothing. [listState] comes from
  * the root so the scroll position survives a trip into a reopened Summary.
  */

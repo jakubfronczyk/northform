@@ -29,11 +29,11 @@ import kotlin.time.Instant
  * Runs one recording live: feeds sensor, GPS, ticks and taps into
  * [RunReducer] and carries out its effects.
  *
- * The Swift `actor` becomes a **single-owner mailbox**: every producer — the HR flow, the
+ * The Swift `actor` becomes a **single-owner mailbox** every producer — the HR flow, the
  * location flow, sensor states, the 1 Hz tick, taps, `backgrounded`, and the writer's own
  * `Persisted`/`PersistFailed` — sends into ONE unbounded `Channel`; one coroutine receives, reduces
  * and routes the effects. Because that coroutine also sees the writer's answers, it is the one that
- * knows when the batch a `backgrounded` asked for is durable (persistence/02). The writer reporting back is just another send, so there is no
+ * knows when the batch a `backgrounded` asked for is durable. The writer reporting back is just another send, so there is no
  * reentrancy and nothing to lock (the reason rejected a `Mutex`). `end()` is a mail too, so the
  * answer is decided in the same coroutine that runs the countdown tick and cannot race it.
  *
@@ -74,7 +74,7 @@ class RecordingSession(
     private val _routes = MutableStateFlow(Route())
     /** `run()` is single-shot: the first caller takes this and never gives it back. */
     private val runOnce = Mutex()
-    /** Written only by the writer, which hears every store outcome first-hand (persistence/02). */
+    /** Written only by the writer, which hears every store outcome first-hand. */
     private val _notSaving = MutableStateFlow(false)
     /**
      * The one store-effect interpreter (also what the test harness runs). A failed create/stop/computing
@@ -88,7 +88,7 @@ class RecordingSession(
     /** The drawn route: only fixes that counted, with breaks. */
     override val routes: StateFlow<Route> = _routes.asStateFlow()
     val snapshot: RunSnapshot get() = _snapshots.value
-    /** persistence/02: the last store write failed, or a create/stop/computing is still being retried; cleared by the next confirmed flush once none is. */
+    /** The last store write failed, or a create/stop/computing is still being retried; cleared by the next confirmed flush once none is. */
     override val notSaving: StateFlow<Boolean> = _notSaving.asStateFlow()
 
     /** Set by the first `end()`; atomic because `end()` may read it from another coroutine. */
@@ -253,7 +253,7 @@ class RecordingSession(
             // The writer reporting back (`Persisted`/`PersistFailed`) is just another mail. It is
             // also the one place the store's health is written: a failed flush marks it failed, and so
             // does a create/stop/computing the interpreter is still retrying; only a confirmed flush with
-            // nothing pending clears it (persistence/02).
+            // nothing pending clears it.
             withContext(NonCancellable) {
                 val answer = storeEffects.perform(effect)
                 _notSaving.value = when (answer) {

@@ -56,7 +56,7 @@ object Splits {
         val endAt: Instant,
         /** Metres: [Splits.distance] for a full km, what was left for the partial last one. */
         val distance: Double,
-        /** Wall time of the km minus the paused time inside it (spec 08 "Split"). */
+        /** Wall time of the km minus the paused time inside it. */
         val time: Duration,
         /** Seconds per km; null under [paceMinDistance]. */
         val pace: Double?,

@@ -36,11 +36,11 @@ import kotlinx.coroutines.delay
 import kotlin.time.Instant
 
 /**
- * The countdown (`Countdown.dc.html`, run-flow-artboards): ✕ and the type chip
+ * The countdown: ✕ and the type chip
  * on top, the ring with the seconds, "Put your phone in your pocket", five tick dots and "A buzz every second". It reads
  * the run's clock as each second turns ([untilNextSecond]); every value comes from [CountdownModel]. [cancel] is the flow's close: the run
  * ends with nothing recorded and is discarded. The artboard's "Start now" is not drawn: it needs a `UserAction`
- * the frozen reducer does not have (the spec's Out of Scope).
+ * the frozen reducer does not have.
  */
 @Composable
 fun CountdownScreen(endsAt: Instant, type: RecordingType, wallClock: WallClock, cancel: () -> Unit) {

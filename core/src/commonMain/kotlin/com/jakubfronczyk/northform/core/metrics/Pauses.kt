@@ -14,7 +14,7 @@ data class Pause(val from: Instant, val until: Instant) {
 }
 
 /**
- * The pauses of a stored recording, and active time (total − paused, spec 08 "Active time") read
+ * The pauses of a stored recording, and active time (total − paused) read
  * from them: the summary's twin of the live `RunProgress.activeTime`, computed from the same
  * events the reducer recorded, so the two agree on every split.
  */

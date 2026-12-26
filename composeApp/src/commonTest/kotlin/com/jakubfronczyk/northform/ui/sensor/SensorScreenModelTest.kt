@@ -152,7 +152,7 @@ class SensorScreenModelTest {
 
         model.pair(stranger.id); runCurrent()
         assertEquals(listOf("search on", "search off", "connect ${stranger.id.value}"), sensor.calls, "the scan stops when a sensor is picked")
-        details.paired.value = PairedSensorInfo(stranger.id, stranger.name) // the link remembered it (adapters/01)
+        details.paired.value = PairedSensorInfo(stranger.id, stranger.name) // the link remembered it
         sensor.set(SensorState.Connected(64)); runCurrent()
         assertEquals(Mode.Connected, model.ui.value.mode)
         assertEquals("FFEE11", model.ui.value.paired?.code)

@@ -1,4 +1,4 @@
--- Schema v3 (engine/03): the reliability log per recording, a cache of `ReliabilityRecord.of(load(id))`
+-- Schema v3: the reliability log per recording, a cache of `ReliabilityRecord.of(load(id))`
 -- stamped with the rule version that computed it. Created for an existing database by `migrations/1.sqm` and
 -- recreated with `bluetooth_off` and `recoveries` renamed `crashes` by `migrations/2.sqm`; this
 -- file is the same table for a fresh install (the fresh schema = every.sq file; `verifySqlDelightMigration`

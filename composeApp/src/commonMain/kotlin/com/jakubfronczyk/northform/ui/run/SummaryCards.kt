@@ -28,7 +28,7 @@ import com.jakubfronczyk.northform.ui.ValueCell
 import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
-// The Summary's "Heart rate" card and "Splits" table (summary-screen/03), drawn from [SummaryModel] only.
+// The Summary's "Heart rate" card and "Splits" table, drawn from [SummaryModel] only.
 
 /** Average / Max / "1 min after stop", the line over the zone bands with its gap labels, "Total per zone". */
 @Composable

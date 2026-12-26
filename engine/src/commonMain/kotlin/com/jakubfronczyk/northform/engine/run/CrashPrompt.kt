@@ -45,7 +45,7 @@ data class CrashFacts(
  */
 fun crashMark(at: Instant): RecordingEvent = RecordingEvent(at, EventKind.CrashRecovered, EventSource.Auto)
 
-/** The three answers of the prompt (`CrashPrompt.dc.html`). */
+/** The three answers of the prompt. */
 enum class CrashChoice { Continue, Save, Delete }
 
 /** What the prompt offers, in display order, and which one is the main action. */
@@ -65,8 +65,8 @@ data class CrashPrompt(val choices: List<CrashChoice>, val main: CrashChoice) {
 
     companion object {
         /**
-         * Continue stays the main action while the run is likely still going on (◻ 10
-         * minutes); after that the run is over and Save leads (`CrashPrompt.dc.html` early/late).
+         * Continue stays the main action while the run is likely still going on (10
+         * minutes); after that the run is over and Save leads (early/late).
          */
         val continueIsMainWithin: Duration = 10.minutes
 

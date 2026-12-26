@@ -11,7 +11,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
-/** The profile editor's rules as a table over [ProfileForm.check] (profile-settings/03). */
+/** The profile editor's rules as a table over [ProfileForm.check]. */
 class ProfileFormTest {
     /** Wed 1 Oct 2026, 09:00 in UTC+2. */
     private val now = Instant.parse("2026-10-01T07:00:00Z")
@@ -89,7 +89,7 @@ class ProfileFormTest {
         assertNull(check(valid.copy(hrMax = "119", hrRest = "100")).profile, "Save stays off")
     }
 
-    // ── first-launch-setup/01: Setup fills blanks in, Settings' editor requires them ──
+    // ── Setup fills blanks in, Settings' editor requires them ──
 
     @Test
     fun in_setup_a_blank_max_is_estimated_from_the_age_and_the_hint_and_placeholder_say_so() {

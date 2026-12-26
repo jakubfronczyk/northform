@@ -37,7 +37,7 @@ class MetricsOnRealRecordingsTest {
 
     private fun Map<*, Duration>.total() = values.fold(Duration.ZERO) { a, b -> a + b }
 
-    // ── metrics/01 ─────────────────────────────────────────────────────────────────────────────
+    // ── ─────────────────────────────────────────────────────────────────────────────
 
     @Test
     fun time_in_zone_sums_to_the_held_hr_time_on_the_real_recordings() {
@@ -62,7 +62,7 @@ class MetricsOnRealRecordingsTest {
         assertEquals(listOf<Long>(2_417_981, 3_000, 0, 0, 0, 0), run2, "run-2-walk Z0…Z5 ms")
     }
 
-    // ── metrics/02 ─────────────────────────────────────────────────────────────────────────────
+    // ── ─────────────────────────────────────────────────────────────────────────────
 
     /** The pinned TRIMP of the real recordings (characterisation, no Swift reference; male constants, the fixture profile). */
     @Test
@@ -74,9 +74,9 @@ class MetricsOnRealRecordingsTest {
         assertTrue(run1 > 3 * run2, "a 42 min Z3 run loads far more than a 41 min Z0 walk (64.5 vs 16.5)")
     }
 
-    // ── metrics/05 ─────────────────────────────────────────────────────────────────────────────
+    // ── ─────────────────────────────────────────────────────────────────────────────
 
-    /** Run 1 spent 21.3 min in Z3–Z4 (the metrics/01 pins) and swung above Z4 too rarely for intervals: tempo. Run 2 is a walk: no tag. */
+    /** Run 1 spent 21.3 min in Z3–Z4 (the pins) and swung above Z4 too rarely for intervals: tempo. Run 2 is a walk: no tag. */
     @Test
     fun run_tag_on_the_real_recordings_stays_put() {
         val run1 = run("run-1-park")

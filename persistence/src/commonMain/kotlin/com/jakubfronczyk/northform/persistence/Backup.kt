@@ -32,7 +32,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.time.Instant
 
 // Persistence/04 (proposed): the backup file. One JSON document, format `northform-backup` v1.
-// Pure functions over what the database holds; the Files-app writing is app-ui/04 and lives in the app.
+// Pure functions over what the database holds; the Files-app writing is and lives in the app.
 
 /** One recording as the database knows it: the port's [RecordingData] plus the summary metrics (write-only through the port). */
 data class BackupRecording(val data: RecordingData, val metrics: List<MetricResult>)

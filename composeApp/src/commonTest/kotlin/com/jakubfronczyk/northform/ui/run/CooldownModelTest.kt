@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** run-flow-artboards: the UI-side trace of `hrNow` since the stop, folded from snapshots. */
+/** The UI-side trace of `hrNow` since the stop, folded from snapshots. */
 class CooldownTraceTest {
 
     private val stoppedAt = Instant.fromEpochSeconds(1_700_000_000)
@@ -67,7 +67,7 @@ class CooldownTraceTest {
     }
 }
 
-/** run-flow-artboards: the Cool-down artboard (`Cooldown.dc.html`) over the snapshot, the run's clock and the trace. */
+/** The Cool-down artboard over the snapshot, the run's clock and the trace. */
 class CooldownModelTest {
 
     private val stoppedAt = Instant.fromEpochSeconds(1_700_000_000)

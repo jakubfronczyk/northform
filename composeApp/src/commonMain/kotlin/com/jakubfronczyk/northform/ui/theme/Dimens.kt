@@ -32,7 +32,7 @@ object Dimens {
     val paceColumn = 44.dp
     /** A 48 dp secondary button: Settings' outlined buttons, See all history. */
     val secondaryButton = 48.dp
-    /** A profile text field (`SetupProfile.dc.html`). */
+    /** A profile text field. */
     val field = 48.dp
     /** The time column of the Summary's total per zone. */
     val zoneTimeColumn = 52.dp
@@ -54,7 +54,7 @@ object Dimens {
     val iconSmall = 18.dp
     /** The warning triangle before a permission's "Not allowed". */
     val iconTiny = 16.dp
-    /** The circle behind a nearby sensor's glyph (`SetupPair.dc.html` scanning rows). */
+    /** The circle behind a nearby sensor's glyph (scanning rows). */
     val nearbyDisc = 40.dp
     /** A status dot: "Paired", the Sensor screen's live heart-rate dot. */
     val statusDot = 8.dp
@@ -79,7 +79,7 @@ object Dimens {
     /** The zones step's BPM column (`… 96px`). */
     val bpmColumn = 96.dp
 
-    // The run flow's rings (`Countdown.dc.html`, `Cooldown.dc.html`): the box the ring sits in, its circle, its stroke.
+    // The run flow's rings: the box the ring sits in, its circle, its stroke.
     /** The countdown ring's 300 dp box (the svg's size); the circle inside is [countdownRing]. */
     val countdownRingBox = 300.dp
     /** The countdown ring's circle: r 130, so 260 dp across the stroke's centre line. */

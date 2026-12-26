@@ -5,7 +5,7 @@ import com.jakubfronczyk.northform.ui.SetupPermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** adapters/03 + run-flow-ui/07: what the location authorization means to the adapter and to the UI. */
+/** + what the location authorization means to the adapter and to the UI. */
 class LocationAuthorizationTest {
 
     /** In these two no fix will ever come, so `LiveLocation` does not restart updates. */

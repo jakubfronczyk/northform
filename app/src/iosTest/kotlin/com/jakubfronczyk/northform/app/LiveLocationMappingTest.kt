@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * adapters/04 — `CLLocation` → [LocationFix] carries the four accuracies the Swift build has recorded
+ * — `CLLocation` → [LocationFix] carries the four accuracies the Swift build has recorded
  * since run 3: a negative Core Location value means "invalid" and
  * becomes null, so the fixture line omits it. End to end: Swift hands the raw `CLLocation` over the
  * Seam, Kotlin maps it, the frozen v1 fixture codec writes `sAcc`/`course`/`cAcc`/`vAcc`.

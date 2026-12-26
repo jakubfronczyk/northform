@@ -4,7 +4,7 @@ import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.ports.SavedRecording
 
 /**
- * The app's one list of saved recordings (history-screen spec): every one, newest first, read at launch and after
+ * The app's one list of saved recordings: every one, newest first, read at launch and after
  * every Save or Delete. Today shows the first three of [recordings] whatever the state; History shows nothing while
  * [Loading] and "Couldn't load history" when [Failed].
  */

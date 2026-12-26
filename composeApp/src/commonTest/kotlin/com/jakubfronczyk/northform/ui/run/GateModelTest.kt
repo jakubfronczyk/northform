@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The Gate artboard's states over the engine/01 readiness fields, option A: Start is
+ * The Gate artboard's states over the readiness fields, option A: Start is
  * enabled only with HR ✓ and GPS ✓, otherwise the label says what is missing and "Start anyway" shows.
  */
 class GateModelTest {
@@ -112,7 +112,7 @@ class GateModelTest {
         assertEquals(GateModel.HrRow.Ready(NO_VALUE, "Reading from sensor"), GateModel.from(ready.copy(hrNow = null)).hr)
     }
 
-    /** today-screen/04: a walk's gate says walk wherever the run's says run, chip included. */
+    /** A walk's gate says walk wherever the run's says run, chip included. */
     @Test
     fun a_walk_gate_uses_its_own_noun() {
         val walk = ready.copy(type = RecordingType.Walk)
@@ -126,7 +126,7 @@ class GateModelTest {
     }
 
     /**
-     * run-flow-ui/07: under the GPS row, why no fix can come when iOS says no; Open Settings only where the runner can
+     * Under the GPS row, why no fix can come when iOS says no; Open Settings only where the runner can
      * change it (denied), never for a restriction set by Screen Time or a profile. Asked / allowed / unknown: nothing.
      */
     @Test
@@ -140,7 +140,7 @@ class GateModelTest {
         }
     }
 
-    /** run-flow-ui/07 review: with location blocked the GPS row never says it is finding a signal or needs fixes. */
+    /** Review: with location blocked the GPS row never says it is finding a signal or needs fixes. */
     @Test
     fun a_blocked_location_turns_the_gps_row_into_the_reason() {
         // (location, title, sub, waiting for fixes): the reason replaces "Needs 3 fixes…"; no spinner, no fix bars.
@@ -171,7 +171,7 @@ class GateModelTest {
         assertEquals("Start · waiting for GPS", m.startLabel)
     }
 
-    /** visual-polish/03: the heart-rate line names the paired sensor; without a name it says "sensor". */
+    /** The heart-rate line names the paired sensor; without a name it says "sensor". */
     @Test
     fun the_heart_rate_line_names_the_sensor() {
         assertEquals(GateModel.HrRow.Ready("74", "Reading from Verity Sense"), GateModel.from(ready, GateSensor(connected = true, batteryPercent = 82, paired = true, name = "Verity Sense")).hr)

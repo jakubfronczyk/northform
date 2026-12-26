@@ -33,7 +33,7 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type
 
 /**
- * The Settings artboard (`Settings.dc.html`, profile-settings spec): the profile and heart rates, the zones bar, the
+ * The Settings artboard: the profile and heart rates, the zones bar, the
  * paired sensor with Forget, units, Export backup and the version. Lays out a [SettingsModel]; decides nothing.
  */
 @Composable

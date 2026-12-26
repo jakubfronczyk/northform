@@ -1,4 +1,4 @@
--- v1 → v2 (engine/03): the reliability log table. The number is the version this file migrates FROM;
+-- v1 → v2: the reliability log table. The number is the version this file migrates FROM;
 -- `Schema.version` becomes 2 by itself. Must end at exactly what `Reliability.sq` creates fresh
 -- (`verifySqlDelightMigration` replays this on `databases/1.db` and diffs). Never edit once shipped.
 CREATE TABLE reliability (

@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The Sensor screen's `SensorDetails` over the real link: the pairing the link decided (adapters/01)
+ * The Sensor screen's `SensorDetails` over the real link: the pairing the link decided
  * and the firmware it read — both one field of `linkState`. Built in `boot()`, which also persists
  * the pairing to [PairedSensor] here, from the one collector on [paired].
  */

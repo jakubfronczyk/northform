@@ -22,8 +22,8 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
- * The four states the app cares about (grown by `Restricted` for
- * adapters/03): `Denied` the person can undo in Settings; `Restricted` (Screen Time, a profile) they cannot.
+ * The four states the app cares about, with `Restricted` added to the three iOS reports:
+ * `Denied` the person can undo in Settings; `Restricted` (Screen Time, a profile) they cannot.
  */
 enum class LocationAuthorization {
     NotDetermined, WhenInUse, Denied, Restricted;
@@ -75,7 +75,7 @@ private class AuthorizationRequest(private val onAnswer: (LocationAuthorization)
 }
 
 /**
- * The authorization as a `StateFlow`, for the life of the process (adapters/03): `LiveLocation`
+ * The authorization as a `StateFlow`, for the life of the process: `LiveLocation`
  * restarts GPS when it turns to `WhenInUse` mid-run, the gate shows why GPS is ✗ while it is denied.
  * Kotlin `iosMain` owns the `CLLocationManagerDelegate` (the Swift forwarder stays dumb
  * forbids `CLLocationManager` in Swift). Create it on the main thread (`boot()` is), like every

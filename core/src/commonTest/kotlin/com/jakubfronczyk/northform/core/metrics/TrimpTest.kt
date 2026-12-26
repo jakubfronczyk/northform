@@ -32,7 +32,7 @@ class TrimpTest {
     private fun assertClose(expected: Double, actual: Double, message: String) =
         assertTrue(abs(expected - actual) < 1e-9, "$message: expected $expected, was $actual")
 
-    /** One held minute at 150 bpm, by hand, for both constant sets (spec 08: male k 0.64 b 1.92 · female k 0.86 b 1.67). */
+    /** One held minute at 150 bpm, by hand, for both constant sets (male k 0.64 b 1.92 · female k 0.86 b 1.67). */
     @Test
     fun one_minute_at_a_steady_heart_rate_matches_the_formula_for_each_sex() {
         val samples = stream(150 to 60)

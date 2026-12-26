@@ -137,7 +137,7 @@ object NorthformApp {
 
         // 3  the sensor mailbox is alive before any radio event can be delivered (delegate callbacks are
         // dispatched on the BLE queue only after CBCentralManager's init returns)
-        // The link decides when a sensor counts as paired (adapters/01); the app seeds it from what it
+        // The link decides when a sensor counts as paired; the app seeds it from what it
         // stored, and only persists and shows it.
         sensor = GattHeartRateSensor(central, wallClock, initial = LinkSensorDetails.storedLinkState())
         sensorDetails = LinkSensorDetails(sensor, scope)
@@ -189,7 +189,7 @@ object NorthformApp {
     }
 
     /**
-     * adapters/03, for the gate (run-flow-ui/07): mapped by `asPermission()` into the gate's model, which says why GPS is ✗
+     * For the gate: mapped by `asPermission()` into the gate's model, which says why GPS is ✗
      * while location is denied or restricted. Changes live as the person flips the switch in Settings.
      */
     fun locationAuthorizationState(): StateFlow<LocationAuthorization> = locationAuthorization.state

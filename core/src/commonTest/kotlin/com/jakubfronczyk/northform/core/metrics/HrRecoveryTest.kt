@@ -63,7 +63,7 @@ class HrRecoveryTest {
     }
 }
 
-/** summary-screen/03: the two readings behind the number ("172 → 141"). */
+/** The two readings behind the number ("172 → 141"). */
 class HrRecoveryReadingsTest {
     private val t0 = Instant.fromEpochSeconds(1_767_225_600)
     private val stop = t0 + 600.seconds

@@ -10,6 +10,6 @@ import app.cash.sqldelight.db.SqlSchema
  * nothing above it varies per platform.
  *
  * [schema] is the schema the database is created at: the current one by default; a migration test
- * passes an older, pinned schema and then migrates it forward (persistence/03).
+ * passes an older, pinned schema and then migrates it forward.
  */
 expect fun inMemoryDriver(name: String = "northform-memory", schema: SqlSchema<QueryResult.Value<Unit>> = NorthformDb.Schema): SqlDriver

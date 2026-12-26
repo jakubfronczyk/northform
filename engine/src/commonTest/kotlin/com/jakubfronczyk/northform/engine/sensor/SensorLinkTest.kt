@@ -206,7 +206,7 @@ class SensorLinkTest {
         assertEquals(2, c.count { it == SensorLink.Command.Read(sensor, Gatt.batteryLevel) }) // on ready + at 300 s
     }
 
-    // ── pairing rules (adapters/01) ──────────────────────────────────────────────────────
+    // ── pairing rules ──────────────────────────────────────────────────────
 
     private val stranger = SensorId("9B2E0B20-7E0A-4C5B-8A2E-0D3B2C4F5A61")
 

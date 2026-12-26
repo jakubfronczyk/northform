@@ -28,7 +28,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * What the Summary screen shows after the cool-down (engine/04), computed once from the stored
+ * What the Summary screen shows after the cool-down, computed once from the stored
  * recording in the `computing` state. A pure value: `compute` reads [RecordingData] and the profile
  * (the profile the run was computed with), nothing else, so the screen, a replay test and a later
  * "recompute with the new HRmax" all get the same numbers from the same function.
@@ -46,7 +46,7 @@ data class RunSummary(
     /** Stop − start, pauses included: the main time. */
     val totalTime: Duration,
     val pausedTime: Duration,
-    /** Total − paused (spec 08). */
+    /** Total − paused. */
     val activeTime: Duration,
     /** Metres counted. */
     val distance: Double,
@@ -68,7 +68,7 @@ data class RunSummary(
     val hrRecovery: Int?,
     /** The two readings behind [hrRecovery] ("172 → 141"); null exactly when it is. */
     val hrRecoveryReadings: HrRecovery.Readings?,
-    /** The line the Summary draws, 5 s buckets over the effort with its sensor gaps (summary-screen/03). */
+    /** The line the Summary draws, 5 s buckets over the effort with its sensor gaps. */
     val hrSeries: HrSeries,
     /** The per-km split rows. */
     val splits: List<Splits.Row>,
@@ -96,7 +96,7 @@ data class RunSummary(
         val crashes: Int,
     )
 
-    /** What Today and History list this recording by (today-screen spec). */
+    /** What Today and History list this recording by. */
     val headline: Headline get() = Headline(distance, totalTime, activeTime, hrAvg)
 
     /** The metric rows to store with Save (each carries [profile]); `rpe` adds the sRPE row; the [headline] rows close the list. */
@@ -163,14 +163,14 @@ data class RunSummary(
 /**
  * Summary → Save: one call, state `computing` → `saved`, the metric rows of [RunSummary.metrics]
  * stored with the tag, RPE and notes the user chose. Delete is `store.delete(id)` as it was; the two
- * confirmations are the screen's (run-flow-ui/02).
+ * confirmations are the screen's.
  */
 suspend fun RecordingStore.saveRunSummary(summary: RunSummary, tag: RunTag?, rpe: Int?, notes: String?) =
     saveSummary(summary.recording.id, tag, rpe, notes, summary.metrics(rpe))
 
 /**
  * The [Headline] from the streams alone, by [RunSummary.compute]'s rules (same distance, times and effort average):
- * for a recording saved before Save stored its headline rows (today-screen spec). No profile needed.
+ * for a recording saved before Save stored its headline rows. No profile needed.
  */
 fun Headline.Companion.compute(data: RecordingData): Headline {
     val b = Basis.of(data)

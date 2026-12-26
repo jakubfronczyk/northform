@@ -146,7 +146,7 @@ class FixtureTest {
     }
 
     /**
-     * adapters/04 — the bundled corpus predates `sAcc`/`course`/`cAcc`/`vAcc`; the Swift build's run-3+
+     * — the bundled corpus predates `sAcc`/`course`/`cAcc`/`vAcc`; the Swift build's run-3+
      * recordings carry them but are private (real coordinates, gitignored in `northform-ios`), so this
      * reads one from `NORTHFORM_SWIFT_FIXTURE` when set and passes vacuously otherwise. Run by hand:
      * `NORTHFORM_SWIFT_FIXTURE=<path>.jsonl./gradlew :replay:jvmTest --tests '*swift_written*'`.

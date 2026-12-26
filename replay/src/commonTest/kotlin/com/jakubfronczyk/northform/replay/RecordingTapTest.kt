@@ -55,7 +55,7 @@ class RecordingTapTest {
         assertEquals(2, writes)
     }
 
-    // ── replay/01: fixture → run → tap → fixture, byte for byte ─────────────────────────────
+    // ── fixture → run → tap → fixture, byte for byte ─────────────────────────────
 
     /** The reducer's input stream (what `RecordingSession` hands its observer) back through the tap gives the file it came from. */
     @Test

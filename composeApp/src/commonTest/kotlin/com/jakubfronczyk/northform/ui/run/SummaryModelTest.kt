@@ -15,7 +15,7 @@ import com.jakubfronczyk.northform.testing.fix
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The SummaryDark artboard's top block as a table over [SummaryModel.from] (summary-screen/01). */
+/** The SummaryDark artboard's top block as a table over [SummaryModel.from]. */
 class SummaryModelTest {
     private val config = RunHarness.config
 
@@ -82,7 +82,7 @@ class FakeSummaryTest {
     }
 }
 
-/** summary-screen/02: the "Your run" block. */
+/** The "Your run" block. */
 class SummaryEditsModelTest {
     @Test
     fun a_run_offers_the_tag_chips_with_the_suggestion_preselected() {
@@ -100,7 +100,7 @@ class SummaryEditsModelTest {
     }
 }
 
-/** summary-screen/03: the "Heart rate" card and the splits table over the preview fixture. */
+/** The "Heart rate" card and the splits table over the preview fixture. */
 class SummaryHeartRateModelTest {
     @Test
     fun the_heart_rate_card_shows_average_max_and_the_recovery_with_its_readings() {
@@ -148,7 +148,7 @@ class FakeSummarySkippedTest {
     }
 }
 
-/** summary-screen/04: the HRmax card and the map's route. */
+/** The HRmax card and the map's route. */
 class SummaryHrMaxModelTest {
     @Test
     fun a_higher_hrmax_held_long_enough_offers_the_card() {

@@ -13,7 +13,7 @@ import com.jakubfronczyk.northform.ui.sensor.SensorScreenModel
 import com.jakubfronczyk.northform.ui.sensor.SensorScreenModel.Mode
 import kotlin.time.Instant
 
-// First-launch Setup (first-launch-setup spec), one preview per step and state of `Setup*.dc.html`.
+// First-launch Setup: one preview per step and state.
 
 private val saved = Profile(Instant.parse("1996-03-14T00:00:00Z"), Sex.Male, 78.0, 182.0, hrMax = 187, hrRest = 60)
 private val searching = SensorScreenModel.Ui(Mode.Searching, nearby = listOf(DiscoveredSensor(SensorId("A1B2C3D4"), "Polar Sense A1B2C3D4", -58)))

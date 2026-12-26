@@ -4,7 +4,7 @@ import com.jakubfronczyk.northform.core.HRZones
 import com.jakubfronczyk.northform.core.Profile
 
 /**
- * One Karvonen zone (spec 08 "Zones"): the number 0–5, a name, and the %HRR range it
+ * One Karvonen zone: the number 0–5, a name, and the %HRR range it
  * covers. Built from a profile's [HRZones], never by hand, so the range always comes from the
  * stored boundaries (an HRmax change keeps the %).
  *

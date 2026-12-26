@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The History artboard (`Home.dc.html`) as a table over [HistoryModel.from] (history-screen/01). */
+/** The History artboard as a table over [HistoryModel.from]. */
 class HistoryModelTest {
     /** Wed 1 Oct 2025, 09:00 in UTC+2. */
     private val now = Instant.parse("2025-10-01T07:00:00Z")
@@ -94,7 +94,7 @@ class HistoryModelTest {
         assertEquals("Tue 31 Dec 2024 · 22:30", listed(nye).rows.single().date)
     }
 
-    // ── Filters (history-screen/02) ──
+    // ── Filters ──
 
     private val long = saved("long", RecordingType.Run, RunTag.Long, "2025-09-28T06:30:00Z", 16.80, 92 * 60, 148)
     private val easy = saved("easy", RecordingType.Run, RunTag.Easy, "2025-09-23T05:10:00Z", 6.92, 38 * 60, 139)

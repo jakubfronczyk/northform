@@ -9,12 +9,12 @@ import kotlin.time.Instant
  * The reference altitude is the last one that counted; a fix counts only when it has moved at
  * least [hysteresis] away from it, and then the whole move is credited and the reference jumps
  * there. Noise smaller than the band never adds up; a real climb taken in small steps is still
- * credited once the steps sum past the band. Fixes without altitude, fixes worse than the spec 08
+ * credited once the steps sum past the band. Fixes without altitude, fixes worse than the
  * point filter ([maxAccuracy]) and fixes inside a pause (like distance) are skipped; the
  * reference survives them, so a pause on a hill credits nothing when the run resumes where it stopped.
  */
 object Elevation {
-    /** ◻: the band GPS altitude must leave before a change counts. */
+    /** the band GPS altitude must leave before a change counts. */
     const val hysteresis = 2.0
 
     /** Spec 08 "Point filter": the ONE 20 m a fix needs to count, for altitude here and for distance (`DistanceTracker.distanceAccuracy` reads it). */

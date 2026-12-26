@@ -14,7 +14,7 @@ import kotlin.time.Instant
  * changes history and "recompute on demand" is this function called again with the new
  * profile (accept). A metric that cannot be computed is left out, not stored as NaN.
  *
- * Pure: the caller (engine/04 summary computing) reads the store and passes the streams in.
+ * Pure: the caller (summary computing) reads the store and passes the streams in.
  */
 object RecordingMetrics {
     /** Every id this catalogue writes, with the version of its formula. Bump a version when a formula changes. */
@@ -25,7 +25,7 @@ object RecordingMetrics {
         val sRpe = MetricId("srpe")
         /** bpm at stop − bpm 60 s later. */
         val hrRecovery = MetricId("hr_recovery")
-        // The [Headline] rows (today-screen spec).
+        // The [Headline] rows.
         /** Metres. */
         val distance = MetricId("distance")
         /** Seconds, pauses included. */
@@ -45,7 +45,7 @@ object RecordingMetrics {
         val stoppedAt: Instant,
         /** The `CooldownEnd` event, if it happened. */
         val cooldownEndedAt: Instant?,
-        /** Total − paused (spec 08 "Active time"), for sRPE. */
+        /** Total − paused, for sRPE. */
         val activeTime: Duration,
         /** 0–10 when the user rated the session. */
         val rpe: Int?,

@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * persistence/02, write failures end to end on the store the phone uses: a flush that dies inside
+ * Write failures end to end on the store the phone uses: a flush that dies inside
  * SQLite (the failing-driver pattern of `SqlRecordingStoreRollbackTest`) comes back to the reducer as
  * `PersistFailed`, the run says "not saving", and the next flush carries everything — no loss, no
  * duplicates — after which it is saving again.

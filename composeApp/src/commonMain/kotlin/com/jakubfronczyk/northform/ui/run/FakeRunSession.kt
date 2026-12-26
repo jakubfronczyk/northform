@@ -29,7 +29,7 @@ class FakeRunSession(snapshot: RunSnapshot, route: Route = Route(), notSaving: B
     override suspend fun send(action: UserAction, at: Instant) {}
     override suspend fun end(): EndResult = EndResult.Discarded
     override suspend fun backgrounded(at: Instant) {}
-    /** persistence/02: a preview of the "not saving" state. */
+    /** A preview of the "not saving" state. */
     override val notSaving: StateFlow<Boolean> = MutableStateFlow(notSaving)
 
     companion object {
@@ -47,7 +47,7 @@ class FakeRunSession(snapshot: RunSnapshot, route: Route = Route(), notSaving: B
 
 /**
  * A [RunSessionHandle] that follows the real phase order so a test can drive a screen Gate → Done
- * through the handle alone (run-flow-ui/05): `Start` at the gate opens the countdown, `Pause`/`Resume`,
+ * through the handle alone: `Start` at the gate opens the countdown, `Pause`/`Resume`,
  * `Stop` opens the cool-down, `SkipCooldown` ends it; [advanceTo] plays the session's 1 Hz tick (ends a
  * countdown or cool-down whose time came, grows the time). Out-of-order taps change nothing, like the
  * reducer. Sensor states are set by [script] so every artboard state is reachable. The clock is
@@ -77,7 +77,7 @@ class ScriptedFakeRunSession(
     override suspend fun backgrounded(at: Instant) {}
 
     private val notSavingState = MutableStateFlow(false)
-    /** persistence/02: a store write failed; tests set it through [scriptNotSaving]. */
+    /** A store write failed; tests set it through [scriptNotSaving]. */
     override val notSaving: StateFlow<Boolean> get() = notSavingState
 
     fun scriptNotSaving(failing: Boolean) {

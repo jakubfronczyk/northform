@@ -45,7 +45,7 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The crash prompt (`design/canvas/project/CrashPrompt.dc.html`, `CrashPromptLate` = the same board
+ * The crash prompt (`CrashPromptLate` = the same board
  * past 10 minutes): a scrim over Today and a bottom sheet with what is saved and the three answers.
  * Which answers are offered and which one leads is [CrashPrompt.of]'s call, not the screen's: it is asked again
  * at every minute boundary from the wall clock [now] ([untilNextMinute]), so a prompt left up past 10 min turns to

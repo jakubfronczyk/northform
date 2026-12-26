@@ -62,11 +62,11 @@ fun RunFlow(
 
 /** The flow's own rules, plain Kotlin so the script test can pin them. */
 object RunFlow {
-    /** summary-screen/01: the run is in `computing` once the snapshot is Done; the flow closes itself and the root opens the Summary. */
+    /** The run is in `computing` once the snapshot is Done; the flow closes itself and the root opens the Summary. */
     fun closesAt(snapshot: RunSnapshot): Boolean = snapshot.phase == RunPhase.Done
 
     /**
-     * The countdown's ✕ (run-flow-artboards): closes the flow and sends the session nothing, so the run ends with nothing
+     * The countdown's ✕: closes the flow and sends the session nothing, so the run ends with nothing
      * recorded and is discarded. [send] is the flow's tap path, taken only so the script test can prove ✕ never
      * uses it (no `UserAction` cancels a countdown; the frozen reducer has none).
      */

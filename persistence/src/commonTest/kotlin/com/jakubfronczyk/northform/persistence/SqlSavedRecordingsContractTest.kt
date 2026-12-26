@@ -5,7 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 
-/** today-screen/01: the saved-recordings read on SQLDelight, one fresh database per case (closed after, see [SqlRecordingStoreContractTest]). */
+/** The saved-recordings read on SQLDelight, one fresh database per case (closed after, see [SqlRecordingStoreContractTest]). */
 class SqlSavedRecordingsContractTest {
     private fun contract(body: suspend SavedRecordingsContract<SqlRecordingStore>.() -> Unit) = runTest {
         val driver = inMemoryDriver()

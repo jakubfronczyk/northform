@@ -110,7 +110,7 @@ private fun notStored(signal: Signal, lost: Boolean, stored: List<RecordingEvent
  */
 fun RunReducer.distance(data: RecordingData): Double = replayed(data).distance
 
-/** What the tracker replay of [distance] yields: the number and the line it drew (the Summary's map, summary-screen/04). */
+/** What the tracker replay of [distance] yields: the number and the line it drew (the Summary's map). */
 data class Replayed(val distance: Double, val route: Route)
 
 /** The [distance] replay, keeping the route points of every counted segment as the live session does (`RunEffect.Route`). */

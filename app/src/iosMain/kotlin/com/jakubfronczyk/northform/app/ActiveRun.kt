@@ -43,7 +43,7 @@ class ActiveRun private constructor(
 ) {
     /**
      * The app went to the background: save what is buffered and flush the
-     * tap. The save runs inside a background task (persistence/02) held for as long as the session's
+     * tap. The save runs inside a background task held for as long as the session's
      * `backgrounded` waits for the store to answer the batch — or until iOS expires the task. When
      * there is nothing to save (before start, after the run's last write) that is no time at all.
      */
@@ -71,8 +71,8 @@ class ActiveRun private constructor(
 
     companion object {
         /**
-         * A new recording of [type] (today-screen/04: the Run or Walk tile): a fresh gate, a new id, the debug tap. [profile] is
-         * the runner's current one, captured here: an edit during the run changes nothing live (profile-settings spec).
+         * A new recording of [type] (the Run or Walk tile): a fresh gate, a new id, the debug tap. [profile] is
+         * the runner's current one, captured here: an edit during the run changes nothing live.
          */
         suspend fun open(deps: AppDeps, scope: CoroutineScope, type: RecordingType = RecordingType.Run, profile: Profile = deps.fallbackProfile): ActiveRun {
             val config = RunConfig(RecordingId(deps.newRecordingId()), type, profile, deps.tzOffset())
@@ -95,7 +95,7 @@ class ActiveRun private constructor(
         /** Opens the source, starts the session from [initial] and the trace, then lets the source go (`onRunning`). */
         private suspend fun start(deps: AppDeps, scope: CoroutineScope, initial: RunState, tap: RecordingTap?): ActiveRun {
             val config = initial.config
-            val observer: ((RunInput) -> Unit)? = tap?.let { it::observe } // bound reference: the tap owns the RunInput → fixture mapping (replay/01)
+            val observer: ((RunInput) -> Unit)? = tap?.let { it::observe } // bound reference: the tap owns the RunInput → fixture mapping
             val inputs = deps.source.open(deps.wallClock, scope)
             val session = RecordingSession(config, inputs.sensor, inputs.location, deps.store, deps.alerts, deps.wallClock, observer, initial = initial)
             deps.log("session start ${config.type.wire}" + if (initial.progress.startedAt != null) " (resumed)" else "")

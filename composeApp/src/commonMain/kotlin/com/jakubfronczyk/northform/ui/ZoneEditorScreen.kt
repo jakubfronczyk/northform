@@ -39,7 +39,7 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type
 
 /**
- * The zone editor (`ZoneEditor.dc.html`, profile-settings/04): each zone's start in % of heart-rate reserve with ±1
+ * The zone editor: each zone's start in % of heart-rate reserve with ±1
  * steppers and live bpm, Reset to default, Save pinned at the bottom. Lays out a [ZoneEditor]; Back discards and says
  * where it returns to ([backLabel]: "Back to Settings", or "Back" to Setup's zones step).
  */

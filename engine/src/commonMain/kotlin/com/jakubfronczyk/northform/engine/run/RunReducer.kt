@@ -32,7 +32,7 @@ object RunReducer {
     val cooldown: Duration = 60.seconds
     val persistEvery: Duration = 5.seconds
     val hrLostAfter: Duration = 5.seconds
-    /** A sample outside this is invalid and dropped before anything reads it (spec 08): the ONE range `:core` metrics also read (metrics/06). */
+    /** A sample outside this is invalid and dropped before anything reads it: the ONE range `:core` metrics also read. */
     val validHeartRate: IntRange = HeartRate.valid
     /** The HR-lost alert waits until the loss has lasted this long, once per loss. */
     val hrLostAlertAfter: Duration = 10.seconds

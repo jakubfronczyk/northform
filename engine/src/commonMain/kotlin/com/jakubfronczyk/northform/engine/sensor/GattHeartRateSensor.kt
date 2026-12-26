@@ -47,7 +47,7 @@ class GattHeartRateSensor(
     private val central: BleCentral,
     private val wallClock: WallClock,
     private val tickEvery: kotlin.time.Duration = 1.seconds,
-    /** Where the link starts: the app seeds `paired`/`knownNames` from the pairing it stored (adapters/01). */
+    /** Where the link starts: the app seeds `paired`/`knownNames` from the pairing it stored. */
     private val initial: SensorLink.State = SensorLink.State(),
 ) : HeartRateSensor {
 
@@ -55,7 +55,7 @@ class GattHeartRateSensor(
     /**
      * Every state change, none skipped: a drop is `Disconnected(Lost)` immediately followed by `Connecting`
      * in ONE reduce, and a `StateFlow` (conflating by design) handed collectors only the `Connecting`, so
-     * the run never recorded `SensorLost` from the real sensor (adapters/02). [SensorStateBroadcaster]
+     * the run never recorded `SensorLost` from the real sensor. [SensorStateBroadcaster]
      * keeps the rule (and the "same state twice = one change").
      */
     private val states = SensorStateBroadcaster(SensorStateChange(SensorState.Disconnected(DisconnectReason.User), wallClock.now()))

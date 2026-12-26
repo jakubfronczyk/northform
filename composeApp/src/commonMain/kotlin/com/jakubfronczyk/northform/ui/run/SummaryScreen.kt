@@ -45,11 +45,11 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The Summary (`SummaryDark.dc.html`, `SummaryWalk` = the same board for a walk): draws one
+ * The Summary (`SummaryWalk` = the same board for a walk): draws one
  * [SummarySession.State] and decides nothing (previews pass a state built on [FakeSummary]). Computing
  * shows a title only; Ready shows the top block ([SummaryModel]), the "Your run" edits and Save, with the
- * bin that opens the confirm sheet (`DeleteConfirm.dc.html`); the heart-rate and splits cards are
- * [SummaryCards.kt]; the route map sits on top (summary-screen/04).
+ * bin that opens the confirm sheet; the heart-rate and splits cards are
+ * [SummaryCards.kt]; the route map sits on top.
  */
 @Composable
 fun SummaryScreen(
@@ -66,7 +66,7 @@ fun SummaryScreen(
     /** The platform map, as the run flow injects it; it reads [LocalMapCamera], provided here fitted to the route. */
     map: @Composable (route: Route) -> Unit = { route -> RouteCanvas(route) },
     /**
-     * history-screen/03: a saved recording reopened from Today or History (`SummaryReview`): a Back control, the "Your
+     * A saved recording reopened from Today or History (`SummaryReview`): a Back control, the "Your
      * run" block read-only, no HRmax card, no Save. The bin and its sheet stay. The mode is a value, from the session.
      */
     review: Boolean,
@@ -83,7 +83,7 @@ fun SummaryScreen(
     }
 }
 
-/** "Couldn't compute this run": Retry, or Delete through the same confirm sheet (summary-screen/05). Never a silent Today. */
+/** "Couldn't compute this run": Retry, or Delete through the same confirm sheet. Never a silent Today. */
 @Composable
 private fun FailedContent(reason: String, noun: String, busy: Boolean, onRetry: () -> Unit, onDelete: () -> Unit, review: Boolean, onBack: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
@@ -107,7 +107,7 @@ private fun FailedContent(reason: String, noun: String, busy: Boolean, onRetry: 
 private fun SummaryContent(m: SummaryModel, edits: SummaryEdits, onEdit: (SummaryEdits) -> Unit, error: String?, busy: Boolean, onSave: () -> Unit, onDelete: () -> Unit, onAcceptHrMax: () -> Unit, map: @Composable (route: Route) -> Unit, review: Boolean, onBack: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
 
-    // One fitted camera for this Summary: the whole route once, then the user's pans and zooms (summary-screen/04).
+    // One fitted camera for this Summary: the whole route once, then the user's pans and zooms.
     val camera = remember { MapCamera(fitted = true) }
     Box(Modifier.fillMaxSize().background(Theme.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = Dimens.screenBottom)) {
@@ -154,7 +154,7 @@ private fun SummaryContent(m: SummaryModel, edits: SummaryEdits, onEdit: (Summar
             }
         }
         if (review) BackButton(onBack)
-        // `DeleteConfirm.dc.html`: "Tempo · 10.21 km · 30 Sep. This can't be undone."
+        // "Tempo · 10.21 km · 30 Sep. This can't be undone."
         if (confirmDelete) ConfirmSheet("Delete this ${m.typeLabel.lowercase()}?", "${edits.tag?.name ?: m.typeLabel} · ${m.distance} km · ${m.dateLine.substringBefore(" ·")}. This can't be undone.", confirm = "Delete for good", keep = "Keep ${m.typeLabel.lowercase()}", onKeep = { confirmDelete = false }, onConfirm = { confirmDelete = false; onDelete() })
     }
 }
@@ -237,7 +237,7 @@ private fun BinButton(enabled: Boolean, onClick: () -> Unit) {
 }
 
 
-/** history-screen/03: Back on a reopened Summary, over the map's top-left corner as on the gate. */
+/** Back on a reopened Summary, over the map's top-left corner as on the gate. */
 @Composable
 private fun BackButton(onClick: () -> Unit) {
     Box(

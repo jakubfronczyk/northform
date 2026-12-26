@@ -18,7 +18,7 @@ enum class SetupStep {
 }
 
 /**
- * Step 4, "Your zones" (`SetupZones.dc.html`): Z0–Z5 with their % of heart-rate reserve and bpm from the saved profile.
+ * Step 4, "Your zones": Z0–Z5 with their % of heart-rate reserve and bpm from the saved profile.
  * Bpm by [Profile.bpmAt], the rule the zone editor uses too, so the two screens agree.
  */
 data class SetupZones(val subtitle: String, val rows: List<Row>) {
@@ -40,7 +40,7 @@ data class SetupZones(val subtitle: String, val rows: List<Row>) {
 }
 
 /**
- * Step 2, "Two permissions" (`SetupPermissions.dc.html`): what iOS says for each, and what the runner can do about it.
+ * Step 2, "Two permissions": what iOS says for each, and what the runner can do about it.
  * Both rows ask here: iOS's Bluetooth prompt waits for this step's Allow on a fresh install (ADR 0005, amended).
  */
 data class SetupPermissions(val bluetooth: Row, val location: Row, val locationNote: String?) {
@@ -80,7 +80,7 @@ data class SetupPermissions(val bluetooth: Row, val location: Row, val locationN
             locationNote = if (location == Location.Denied) LOCATION_OFF else null,
         )
 
-        /** What Setup and the Gate (run-flow-ui/07) say when the runner turned location off for the app: one copy. */
+        /** What Setup and the Gate say when the runner turned location off for the app: one copy. */
         const val LOCATION_OFF = "Location is off for this app. Turn it on in iOS Settings, then come back."
     }
 }

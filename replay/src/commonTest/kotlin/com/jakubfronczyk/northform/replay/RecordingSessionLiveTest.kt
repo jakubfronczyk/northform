@@ -112,7 +112,7 @@ class RecordingSessionLiveTest {
     }
 
     /**
-     * persistence/01: the real runs through the live session on SQLDelight. What the SQL store gives
+     * The real runs through the live session on SQLDelight. What the SQL store gives
      * back is exactly what the in-memory store holds after the same run (every sample, fix field and
      * event, with its time), and the rebuild from it shows what the session showed. Rebuild at every
      * flush is `RealRecordingsTest` on the harness; this closes the loop on the real adapter.

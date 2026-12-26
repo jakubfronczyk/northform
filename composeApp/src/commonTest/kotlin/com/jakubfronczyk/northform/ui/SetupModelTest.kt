@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
-/** The Setup steps' rules as tables (first-launch-setup/02–03; `Setup*.dc.html`). */
+/** The Setup steps' rules as tables. */
 class SetupModelTest {
     private val profile = Profile(Instant.parse("1996-03-14T00:00:00Z"), Sex.Male, 78.0, 182.0, hrMax = 187, hrRest = 60)
 
@@ -48,7 +48,7 @@ class SetupModelTest {
         assertEquals(SetupPermissions.Row(allowed = true, action = null), asked.bluetooth)
         assertEquals(SetupPermissions.Row(allowed = false, action = SetupPermissions.Action.Allow), asked.location)
         assertNull(asked.locationNote)
-        assertFalse(asked.location.showsNotAllowed, "not asked yet: only Allow, no \"Not allowed\" line (SetupPermissions.dc.html)")
+        assertFalse(asked.location.showsNotAllowed, "not asked yet: only Allow, no \"Not allowed\" line")
 
         val denied = SetupPermissions.of(bluetooth = Bluetooth.Denied, location = Location.Denied)
         assertEquals(SetupPermissions.Row(allowed = false, action = SetupPermissions.Action.OpenSettings), denied.bluetooth)

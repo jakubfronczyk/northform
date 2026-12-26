@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** The Settings artboard (`Settings.dc.html`) as a table over [SettingsModel.from] (profile-settings/02). */
+/** The Settings artboard as a table over [SettingsModel.from]. */
 class SettingsModelTest {
     private val profile = Profile(birthDate = Instant.parse("1996-03-14T00:00:00Z"), sex = Sex.Male, weightKg = 78.0, heightCm = 182.0, hrMax = 187, hrRest = 60)
     /** Wed 1 Oct 2026, 09:00 in UTC+2. */

@@ -32,12 +32,12 @@ import kotlin.time.Instant
  * the run shows GPS lost. Every restart is logged with its attempt number. `delay` runs on the
  * collector's dispatcher, so a test on a virtual clock drives the backoff without waiting.
  *
- * (adapters/05): the keep-alive is this adapter's, held for exactly as long as `fixes()` is collected — the only
+ * The keep-alive is this adapter's, held for exactly as long as `fixes()` is collected — the only
  * time a run needs the process alive while locked is while it records GPS. Collections may overlap (a closed run
  * still finishing while the next one opens): the keep-alive is counted, held by the first and released by the last,
  * and the forwarder belongs to the newest — an older collection neither stops nor restarts it.
  *
- * adapters/03: `authorization` is watched for the whole stream. The moment it turns to `WhenInUse`
+ * `authorization` is watched for the whole stream. The moment it turns to `WhenInUse`
  * (granted in Settings mid-run, the app comes back) the forwarder is restarted at once, backoff reset,
  * so GPS returns without an app restart. A change to `Denied`/`Restricted` does nothing by itself:
  * the forwarder's stream ends (or goes quiet) and `onEnded` refuses the restart.
@@ -46,7 +46,7 @@ import kotlin.time.Instant
 class LiveLocation(
     private val updates: LocationUpdates,
     private val wallClock: WallClock,
-    /** Required: a snapshot that never changes would silently turn off restart-on-grant (adapters/03). */
+    /** Required: a snapshot that never changes would silently turn off restart-on-grant. */
     private val authorization: StateFlow<LocationAuthorization>,
     /** Required: held while `fixes()` is collected; `BackgroundActivityKeepAlive` on the phone, a fake in tests. */
     private val keepAlive: KeepAlive,
@@ -71,7 +71,7 @@ class LiveLocation(
     }
 
     /**
-     * A cold stream per call. One owner (adapters/05): the Swift forwarder calls the sink on the main actor and the
+     * A cold stream per call. One owner: the Swift forwarder calls the sink on the main actor and the
      * collector runs on its own dispatcher, so the sink only *posts* an [Event], and the backoff child only posts
      * [Event.Retry]; the loop below is the only place that reads `attempt` or starts and stops the forwarder.
      * Order per collection: hold the keep-alive, start GPS, …, stop GPS, release.
@@ -170,7 +170,7 @@ class LiveLocation(
             altitude = if (verticalAccuracy >= 0) altitude else null,
             speed = valid(speed),
             stationary = stationary,
-            // Recorded only, read by no rule yet (adapters/04); the fixture writes them as sAcc/course/cAcc/vAcc.
+            // Recorded only, read by no rule yet; the fixture writes them as sAcc/course/cAcc/vAcc.
             speedAccuracy = valid(speedAccuracy),
             course = valid(course),
             courseAccuracy = valid(courseAccuracy),

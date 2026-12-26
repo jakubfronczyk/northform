@@ -46,7 +46,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     val summary: StateFlow<SummarySession?> = _summary.asStateFlow()
 
     private val profiles = ProfileHolder(deps.profileStore, deps.fallbackProfile, scope, deps.log)
-    /** The runner's current profile (profile-settings spec). */
+    /** The runner's current profile. */
     val profile: StateFlow<Profile> get() = profiles.profile
     /** first-launch-setup: true while no profile is stored; null until the launch read lands. */
     val needsSetup: StateFlow<Boolean?> get() = profiles.needsSetup
@@ -54,11 +54,11 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     val profileSaveError: StateFlow<String?> get() = profiles.saveError
 
     private val exporter = BackupExporter(deps.exportBackup, scope, deps.log)
-    /** Settings' Export backup (profile-settings/02). */
+    /** Settings' Export backup. */
     val export: StateFlow<ExportState> get() = exporter.state
 
     private val savedList = SavedListModel(deps.saved, scope, deps.log)
-    /** Every saved recording (history-screen spec: one list, Today takes three), re-read at launch and whenever the Summary closes. */
+    /** Every saved recording (one list, Today takes three), re-read at launch and whenever the Summary closes. */
     val saved: StateFlow<SavedList> get() = savedList.list
 
     private val _unfinished = MutableStateFlow<UnfinishedRun?>(null)
@@ -81,7 +81,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /**
      * One run at a time; never while the prompt is waiting for its answer (it owns the screen).
-     * [type] is the tile tapped on Today (today-screen/04), fixed when the recording is created.
+     * [type] is the tile tapped on Today, fixed when the recording is created.
      */
     fun startRun(type: RecordingType = RecordingType.Run) {
         if (_unfinished.value != null) return
@@ -112,7 +112,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         scope.launch {
             profiles.current() // read first: a Summary or a resumed run found below computes with it
             runCatching {
-                // summary-screen/05 (GLOSSARY "Computing"): every write was done, so the user is owed the Summary, not the prompt.
+                // A recording left in `computing` (GLOSSARY "Computing"): every write was done, so the user is owed the Summary, not the prompt.
                 val computing = deps.store.unfinished()?.takeIf { it.state == RecordingState.Computing }
                 if (computing != null) openSummary(computing.id) else _unfinished.value = recovery.find(profiles.current())
             }.onFailure { deps.log("unfinished check failed: $it") }
@@ -212,7 +212,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     }
 
     /**
-     * history-screen/03: a saved recording tapped on Today or History, reopened read-only, computed with the profile its
+     * A saved recording tapped on Today or History, reopened read-only, computed with the profile its
      * metrics were stored with (the current one when it has none). One Summary at a time, never over a run.
      */
     fun openRecording(id: RecordingId) {
@@ -239,7 +239,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /**
      * Update on the HRmax card. This Summary is recomputed with it, and the profile saved with the new HRmax at once
-     * (profile-settings spec): the heart rate was observed even if the run is deleted later. Nothing in review.
+     * The heart rate was observed even if the run is deleted later. Nothing in review.
      */
     fun acceptHrMax() {
         val session = _summary.value ?: return

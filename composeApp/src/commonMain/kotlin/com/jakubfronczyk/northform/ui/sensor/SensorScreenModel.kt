@@ -26,8 +26,8 @@ import kotlin.time.Duration.Companion.seconds
  * class drives the screen, the previews (on [FakeHeartRateSensor]) and the table tests.
  *
  * What it decides (and nothing else): which of the design's states to show, and the 30 s search
- * (`Sensor.dc.html`: "No signal from A1B2C3D4 in 30 s"). Pairing, reconnects and firmware judgement
- * are the link's (`SensorLink`, adapters/01); the model only reads them.
+ * ("No signal from A1B2C3D4 in 30 s"). Pairing, reconnects and firmware judgement
+ * are the link's (`SensorLink`); the model only reads them.
  *
  * Lifecycle: [follow] runs while the screen is up (the Swift `.task {}`), and is where the port's
  * flows are collected, so the scan and HR notify stop with the screen.

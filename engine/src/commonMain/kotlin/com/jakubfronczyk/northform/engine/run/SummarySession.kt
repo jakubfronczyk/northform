@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 data class SummaryEdits(val tag: RunTag?, val rpe: Int?, val notes: String?)
 
 /**
- * The Summary's lifecycle over the store (summary-screen spec): a recording in `computing` is loaded,
+ * The Summary's lifecycle over the store: a recording in `computing` is loaded,
  * its reliability row written, its [RunSummary] computed, and the screen reads the [state] and the
  * [edits]. Pure Kotlin over the ports, no dispatcher of its own: the app launches its calls, tests call
  * them directly.
@@ -29,13 +29,13 @@ class SummarySession(
     private val reliability: ReliabilityStore,
     private val profile: Profile,
     /**
-     * history-screen/03: a saved recording reopened from Today or History. The edits are the stored tag, RPE and notes;
+     * A saved recording reopened from Today or History. The edits are the stored tag, RPE and notes;
      * Save and the HRmax accept do nothing (editing after Save is Later); Delete, Failed and Retry are as for a new one.
      * The caller passes the profile the recording was stored with as [profile].
      */
     val review: Boolean = false,
 ) {
-    /** Where the Summary is in its life: what the screen draws (summary-screen/01, 05). */
+    /** Where the Summary is in its life: what the screen draws. */
     sealed interface State {
         /** Loading and computing; what the screen shows first. */
         data object Computing : State
@@ -125,7 +125,7 @@ class SummarySession(
 
     /**
      * Ready or Failed → Deleted (after the screen's confirm sheet): the recording is removed. A store failure
-     * stays where it was, with the error. A recording already gone counts as deleted (history-screen/03: a row left on a
+     * stays where it was, with the error. A recording already gone counts as deleted (a row left on a
      * list that could not be re-read).
      */
     suspend fun delete() {

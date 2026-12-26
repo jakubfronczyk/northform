@@ -11,7 +11,7 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundTaskInvalid
 
 /**
- * The seam for `UIApplication.beginBackgroundTask`/`endBackgroundTask` (persistence/02): iOS keeps the
+ * The seam for `UIApplication.beginBackgroundTask`/`endBackgroundTask`: iOS keeps the
  * process running for a named task begun before it suspends the app, for ~30 s, and calls
  * `expirationHandler` when that is up. The app wraps the background flush in one (what is
  * buffered at the moment the app leaves is written and confirmed before the process may sleep).

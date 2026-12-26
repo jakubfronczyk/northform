@@ -20,7 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The runner's profile for this launch (profile-settings spec): the stored one once read, the fallback until one
+ * The runner's profile for this launch: the stored one once read, the fallback until one
  * is saved. Reads once at creation; every edit shows at once and is written behind it. Lock-free on the read path
  * (state flows written by compare-and-set), one mutex only around the store *writes*.
  */

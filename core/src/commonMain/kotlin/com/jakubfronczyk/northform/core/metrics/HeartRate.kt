@@ -5,7 +5,7 @@ import com.jakubfronczyk.northform.core.roundedHalfAwayFromZero
 
 /**
  * Spec 08 "Invalid HR": a sample under 30 or over 230 bpm is dropped before anything reads it.
- * The ONE definition (metrics/06): the reducer's live drop and the profile's HRmax ceiling
+ * The ONE definition: the reducer's live drop and the profile's HRmax ceiling
  * (`Profile.checkHeartRates`) both read it, so the two copies cannot drift apart.
  */
 object HeartRate {

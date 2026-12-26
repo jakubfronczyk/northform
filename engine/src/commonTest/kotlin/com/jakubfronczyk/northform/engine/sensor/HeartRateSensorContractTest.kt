@@ -174,7 +174,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
         assertTrue("notify 2A37 false" in central.calls, "last listener left → notify off")
     }
 
-    // ── adapters/02: the facts the reliability log counts cross this port ─────────────
+    // ── the facts the reliability log counts cross this port ─────────────
 
     /** A connected sensor with every state change recorded as it is delivered, the way the run session collects it. */
     private fun TestScope.connected(central: ScriptedCentral, seen: MutableList<SensorStateChange>): GattHeartRateSensor {
@@ -217,7 +217,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
         assertEquals(1, seen.size - 1, "the radio's own disconnect after ours adds nothing: ${seen.map { it.state }}")
     }
 
-    // ── pairing through the port (adapters/01) ───────────────────────────────────────────
+    // ── pairing through the port ───────────────────────────────────────────
 
     @Test
     fun the_chosen_sensor_is_remembered_when_connect_is_called_even_if_it_times_out() = runTest {

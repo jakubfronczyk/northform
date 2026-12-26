@@ -4,7 +4,7 @@ import com.jakubfronczyk.northform.testing.ProfileStoreContract
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
-/** profile-settings/01: the profile store contract in memory, the cases the SQLDelight store passes. */
+/** The profile store contract in memory, the cases the SQLDelight store passes. */
 class InMemoryProfileStoreContractTest {
     private fun contract(body: suspend ProfileStoreContract.() -> Unit) = runTest { ProfileStoreContract(InMemoryProfileStore()).body() }
 

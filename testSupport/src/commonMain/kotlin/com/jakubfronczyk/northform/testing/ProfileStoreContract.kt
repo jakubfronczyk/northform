@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 
 /**
- * profile-settings/01 — what every [ProfileStore] must do, run once per adapter (in memory, SQLDelight) with a fresh
+ * — what every [ProfileStore] must do, run once per adapter (in memory, SQLDelight) with a fresh
  * store per case, like [RecordingStoreContract].
  */
 class ProfileStoreContract(private val store: ProfileStore) {

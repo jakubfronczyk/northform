@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** run-flow-artboards: the Countdown artboard (`Countdown.dc.html`) over `RunPhase.Countdown.endsAt` and the run's clock. */
+/** The Countdown artboard over `RunPhase.Countdown.endsAt` and the run's clock. */
 class CountdownModelTest {
 
     private val endsAt = Instant.fromEpochSeconds(1_700_000_005)

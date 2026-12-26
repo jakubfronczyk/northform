@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** run-flow-artboards review: the countdown and cool-down redraw once a second, when the shown seconds change. */
+/** The countdown and cool-down redraw once a second, when the shown seconds change. */
 class SecondTickTest {
 
     private val end = Instant.fromEpochSeconds(1_700_000_060)

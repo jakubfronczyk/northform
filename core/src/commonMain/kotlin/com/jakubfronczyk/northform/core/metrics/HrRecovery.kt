@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Heart-rate recovery (spec 08): HR at stop − HR 60 s later, read from the cool-down samples
+ * Heart-rate recovery: HR at stop − HR 60 s later, read from the cool-down samples
  * Run and walk only, which the caller decides. A skipped cool-down means no value:
  * the number is measured or absent, never estimated from a shorter window.
  */

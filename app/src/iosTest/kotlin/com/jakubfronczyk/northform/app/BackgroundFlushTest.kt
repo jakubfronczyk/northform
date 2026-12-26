@@ -22,7 +22,7 @@ import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * persistence/02: the background flush runs inside one `UIApplication` background task — begun when
+ * The background flush runs inside one `UIApplication` background task — begun when
  * the app leaves, ended exactly once when the store confirms the batch, or when iOS expires the task.
  * The task seam is a fake; the store is gated so the test decides when a flush lands.
  */

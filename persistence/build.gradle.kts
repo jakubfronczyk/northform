@@ -15,7 +15,7 @@ kotlin {
             api(project(":core"))
             implementation(libs.sqldelight.runtime)
             implementation(libs.kotlinx.coroutines.core)
-            // The backup file (persistence/04): the JsonElement tree only, no @Serializable plugin — the same
+            // The backup file: the JsonElement tree only, no @Serializable plugin — the same
             // artifact and the same use `:replay` already has for the fixture format, so no new dependency enters the build.
             implementation(libs.kotlinx.serialization.json)
         }
@@ -36,7 +36,7 @@ sqldelight {
     databases {
         create("NorthformDb") {
             packageName.set("com.jakubfronczyk.northform.persistence")
-            // Migrations (persistence/03). The `.sq` files stay the source of truth for a FRESH database; a
+            // Migrations. The `.sq` files stay the source of truth for a FRESH database; a
             // `.sqm` (`migrations/<n>.sqm`, "from version n to n+1") carries an existing database forward.
             // `generateCommonMainNorthformDbSchema` snapshots the current schema as `databases/<version>.db`
             // (committed); `verifySqlDelightMigration` replays the `.sqm` chain on every snapshot and fails

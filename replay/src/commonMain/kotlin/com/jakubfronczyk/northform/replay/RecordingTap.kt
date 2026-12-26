@@ -34,7 +34,7 @@ class RecordingTap(val meta: ReplayMeta, private val sink: (jsonl: String) -> Un
     /**
      * The session's observer (`RecordingSession(observer = tap::observe)`): everything the reducer saw,
      * as fixture lines. Ticks are not stored; they only drive the 30 s rewrite ([tick]). The one entry
-     * point the app calls, so the `RunInput` → fixture mapping never leaves `:replay` (replay/01).
+     * point the app calls, so the `RunInput` → fixture mapping never leaves `:replay`.
      */
     fun observe(input: RunInput) {
         if (input is RunInput.Tick) tick(input.t) else ReplayInput.from(input)?.let(::record)

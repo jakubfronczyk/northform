@@ -21,7 +21,7 @@ import kotlin.time.Instant
  * and run against EVERY implementation: one subclass per implementation (Gatt in `:engine`, the replay
  * sensor in `:replay`, [ScriptedHeartRateSensor] in `:engine`). Each subclass says how its own source makes
  * the link drop, come back and lose the radio ([Driver]); the cases assert what a collector of `states()`
- * sees. A conflated `Lost → Connecting` zeroed the drop count once (adapters/02): that is the first case.
+ * sees. A conflated `Lost → Connecting` zeroed the drop count once: that is the first case.
  *
  * Idiom: an abstract class (a template: the cases are written once, [connected] is the hook). The cases are `open`
  * and un-annotated because this is a main source set, where `kotlin.test.Test` does not resolve on the JVM; each

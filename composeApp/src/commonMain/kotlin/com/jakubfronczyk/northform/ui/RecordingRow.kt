@@ -13,7 +13,7 @@ import kotlin.time.Instant
 data class RecordingRow(val id: RecordingId, val type: RecordingType, val title: String, val date: String, val distance: String, val detail: String) {
     companion object {
         /**
-         * @param yearAsOf History's year rule (history-screen spec): the year shows when the recording started in an
+         * @param yearAsOf History's year rule: the year shows when the recording started in an
          * earlier year than this moment, both read in the recording's own zone. Null (Today): never.
          */
         fun of(s: SavedRecording, yearAsOf: Instant? = null): RecordingRow {

@@ -5,7 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 
-/** profile-settings/01: the profile store contract on SQLDelight, one fresh database per case (closed after). */
+/** The profile store contract on SQLDelight, one fresh database per case (closed after). */
 class SqlProfileStoreContractTest {
     private fun contract(body: suspend ProfileStoreContract.() -> Unit) = runTest {
         val driver = inMemoryDriver()

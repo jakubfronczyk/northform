@@ -92,7 +92,7 @@ data class Profile(
 
         /**
          * The one definition of valid profile heart rates, shared with replay
-         * fixtures. The bounds are the valid-sample range ([HeartRate.valid], metrics/06): a resting HR
+         * fixtures. The bounds are the valid-sample range ([HeartRate.valid]): a resting HR
          * below a valid sample or a max above one could never be measured.
          */
         fun checkHeartRates(max: Int, rest: Int) {

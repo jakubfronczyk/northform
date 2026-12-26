@@ -8,7 +8,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The numbers a saved recording is listed by (today-screen spec): stored as metric rows with Save, read back by
+ * The numbers a saved recording is listed by: stored as metric rows with Save, read back by
  * Today and History without decoding the streams. Average pace is derived, never stored.
  */
 data class Headline(

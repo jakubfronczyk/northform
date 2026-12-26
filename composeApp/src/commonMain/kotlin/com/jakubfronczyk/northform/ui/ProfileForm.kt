@@ -6,8 +6,8 @@ import com.jakubfronczyk.northform.core.Sex
 import kotlin.time.Instant
 
 /**
- * The profile form's fields as typed (`SetupProfile.dc.html`: Setup's "About you", first-launch-setup/01, and Settings'
- * editor, profile-settings/03), checked by one pure function so the rules are table-tested and the screen only shows
+ * The profile form's fields as typed (Setup's "About you", and Settings'
+ * editor), checked by one pure function so the rules are table-tested and the screen only shows
  * them. `Profile`'s own checks stay the last guard.
  */
 data class ProfileForm(

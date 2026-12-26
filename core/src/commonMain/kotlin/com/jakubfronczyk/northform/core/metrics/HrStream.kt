@@ -14,8 +14,8 @@ data class HrInterval(val from: Instant, val duration: Duration, val bpm: Int) {
 }
 
 /**
- * How every summary metric reads the stored heart-rate stream (metrics/01, 02, 06, 07): invalid
- * samples dropped (spec 08, [HeartRate.valid]), then consecutive samples paired into held
+ * How every summary metric reads the stored heart-rate stream: invalid
+ * samples dropped ([HeartRate.valid]), then consecutive samples paired into held
  * intervals; a pair further apart than [gap] is an HR gap and contributes nothing ("HR gaps
  * skipped"). The sum of the intervals is the recording's held HR time.
  */

@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** summary-screen/03: the heart-rate line the Summary draws, 5 s buckets over the effort with its sensor gaps. */
+/** The heart-rate line the Summary draws, 5 s buckets over the effort with its sensor gaps. */
 class HrSeriesTest {
     private val start = Instant.fromEpochSeconds(1_000_000)
     private val stop = start + 60.seconds

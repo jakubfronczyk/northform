@@ -119,9 +119,9 @@ class SqlRecordingStore(
     override suspend fun load(id: RecordingId): RecordingData? = tx { loadInTx(id) }
 
     /**
-     * Everything in the database as one [Backup] (persistence/04), read in ONE transaction so the
+     * Everything in the database as one [Backup], read in ONE transaction so the
      * file is a consistent snapshot even while a run is being flushed. Not on the port: a backup is a
-     * feature of this store, not a step of the run's state machine. The Settings export (app-ui/04)
+     * feature of this store, not a step of the run's state machine. The Settings export
      * calls `BackupCodec.encode(store.exportAll(clock.now()))` and writes the string to `Documents/`.
      */
     suspend fun exportAll(exportedAt: Instant): Backup = tx {
@@ -129,7 +129,7 @@ class SqlRecordingStore(
     }
 
     /**
-     * The reliability log row (engine/03): a cache of `ReliabilityRecord.of(load(id))` so History can
+     * The reliability log row: a cache of `ReliabilityRecord.of(load(id))` so History can
      * show the counts without decoding the streams. Not on the frozen port, like [exportAll]: it is not a step of
      * the run's state machine. Upsert, any state (summary computing writes it; a rule bump recomputes it);
      * `NotFound` if the recording does not exist. Durations are stored as nanoseconds, the list as text.
@@ -160,18 +160,18 @@ class SqlRecordingStore(
     }
 
     /**
-     * The metric rows `saveSummary` stored for one recording (engine/04's read seam, each with the
+     * The metric rows `saveSummary` stored for one recording (the read seam for history, each with the
      * profile it was computed with). Not on the frozen port: history screens and "recompute with the
      * stored profile" read it through `:persistence`, as `exportAll` does. Empty when none were saved.
      */
     suspend fun metrics(id: RecordingId): List<MetricResult> = tx { metricsInTx(id.value) }
 
-    /** today-screen/01: saved recordings with their metric rows, newest start first, in one transaction. */
+    /** Saved recordings with their metric rows, newest start first, in one transaction. */
     override suspend fun savedNewestFirst(limit: Int): List<SavedRow> = tx {
         q.savedNewestFirst(limit.toLong()).executeAsList().map { SavedRow(it.toRecording(), metricsInTx(it.id)) }
     }
 
-    /** profile-settings/01: the runner's current profile, or null before one is saved. */
+    /** The runner's current profile, or null before one is saved. */
     override suspend fun profile(): Profile? = tx {
         db.profileQueries.selectProfile().executeAsOneOrNull()?.let { p ->
             profileOf(p.birth_date, p.sex, p.weight_kg, p.height_cm, p.hr_max, p.hr_rest, p.zones)

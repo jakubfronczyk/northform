@@ -45,7 +45,7 @@ import platform.darwin.NSObject
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 fun RouteMap(route: Route, showsUserLocation: Boolean) {
-    // run-flow-ui/06: the one camera the run flow shares. A finger on the map flips `following` off (the re-center
+    // The one camera the run flow shares. A finger on the map flips `following` off (the re-center
     // button appears); `recenter()` flips it back and the map follows again. MapKit keeps the panned position itself,
     // so the camera's `pan` offset stays zero here — it only matters to the Compose canvas.
     val camera = LocalMapCamera.current
@@ -72,7 +72,7 @@ private class DrawnRoute(onUserDrag: () -> Unit) {
     private var following = true
     private val lines = ArrayList<MKPolyline?>()
 
-    /** The fitted camera's one-time framing is done (summary-screen/04). */
+    /** The fitted camera's one-time framing is done. */
     private var fitDone = false
 
     fun sync(map: MKMapView, next: Route, follow: Boolean, followUser: Boolean, fit: Boolean = false) {
@@ -92,7 +92,7 @@ private class DrawnRoute(onUserDrag: () -> Unit) {
         }
         val last = segments.lastOrNull()?.lastOrNull()
         if (fit) {
-            // summary-screen/04: the whole route in view once; after that the user pans and zooms freely.
+            // The whole route in view once; after that the user pans and zooms freely.
             if (!fitDone) { fitAll(map); fitDone = true }
         } else if (follow && !followUser && last != null && last != route?.segments?.lastOrNull()?.lastOrNull()) center(map, next, animated = true)
         route = next

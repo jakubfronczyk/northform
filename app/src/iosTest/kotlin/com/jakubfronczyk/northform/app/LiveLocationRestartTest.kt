@@ -116,7 +116,7 @@ class LiveLocationRestartTest {
         assertEquals("location denied: no restart", log.last())
     }
 
-    // ── adapters/03: denied, restricted and re-granted mid-run ───────────────────────────────
+    // ── denied, restricted and re-granted mid-run ───────────────────────────────
 
     @Test
     fun does_not_restart_when_location_is_restricted() = runTest {
@@ -168,7 +168,7 @@ class LiveLocationRestartTest {
         assertEquals(before + 1, updates.starts, "nobody listens: no restart")
     }
 
-    // ── adapters/05: the adapter owns the keep-alive ─────────────────────────────────────────
+    // ── the adapter owns the keep-alive ─────────────────────────────────────────
 
     @Test
     fun holds_the_keep_alive_before_gps_starts_and_releases_it_after_gps_stops_when_the_collector_leaves() = runTest {

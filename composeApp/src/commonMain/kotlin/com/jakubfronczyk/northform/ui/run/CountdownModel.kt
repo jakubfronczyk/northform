@@ -9,7 +9,7 @@ import kotlin.math.ceil
 import kotlin.time.Instant
 
 /**
- * The Countdown artboard (`Countdown.dc.html`, run-flow-artboards) as one pure function of `RunPhase.Countdown.endsAt`,
+ * The Countdown artboard as one pure function of `RunPhase.Countdown.endsAt`,
  * the run's clock and the run's type: the seconds left, the ring and dots they drive, the chip and the copy. The screen
  * only lays it out; the rules are table-tested in `CountdownModelTest`.
  */

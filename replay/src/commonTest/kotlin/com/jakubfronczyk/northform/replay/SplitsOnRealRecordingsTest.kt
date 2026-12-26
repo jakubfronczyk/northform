@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 
-/** metrics/04 on the real recordings: the summary's split rows against the live run. */
+/** On the real recordings: the summary's split rows against the live run. */
 class SplitsOnRealRecordingsTest {
 
     private fun fmt(value: Double, decimals: Int): String {

@@ -32,7 +32,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** summary-screen/01: the Summary's lifecycle over the store, from `computing` to saved or deleted. */
+/** The Summary's lifecycle over the store, from `computing` to saved or deleted. */
 class SummarySessionTest {
     private val config = RunHarness.config
 
@@ -118,7 +118,7 @@ class SummarySessionSaveTest {
     }
 }
 
-/** summary-screen/02: Delete, the walk's null tag, and one write per Save however many taps. */
+/** Delete, the walk's null tag, and one write per Save however many taps. */
 class SummarySessionEditsTest {
     private val config = RunHarness.config
 
@@ -186,7 +186,7 @@ class SummarySessionEditsTest {
     }
 }
 
-/** summary-screen/04: accepting a higher HRmax recomputes this Summary; Save stores metrics carrying it; the app profile is untouched. */
+/** Accepting a higher HRmax recomputes this Summary; Save stores metrics carrying it; the app profile is untouched. */
 class SummarySessionHrMaxTest {
     private val config = RunHarness.config
 
@@ -233,7 +233,7 @@ class SummarySessionHrMaxTest {
     }
 }
 
-/** summary-screen/05: a recording that cannot be loaded or computed shows Failed, with Retry and Delete as the way out. */
+/** A recording that cannot be loaded or computed shows Failed, with Retry and Delete as the way out. */
 class SummarySessionFailedTest {
     private val config = RunHarness.config
 
@@ -356,7 +356,7 @@ class SummarySessionEditsFlowTest {
     }
 }
 
-/** today-screen/01: Save stores the headline numbers Today and History read back. */
+/** Save stores the headline numbers Today and History read back. */
 class SummarySessionHeadlineTest {
     private val config = RunHarness.config
 
@@ -403,7 +403,7 @@ class SummarySessionHeadlineTest {
     }
 }
 
-/** history-screen/03: a saved recording reopened in review, read-only but deletable. */
+/** A saved recording reopened in review, read-only but deletable. */
 class SummarySessionReviewTest {
     private val config = RunHarness.config
 

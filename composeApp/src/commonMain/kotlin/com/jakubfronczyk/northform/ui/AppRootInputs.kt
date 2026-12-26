@@ -28,7 +28,7 @@ class RunInputs(
 
 /** Today: what it shows and what its Run and Walk tiles and its recent recordings do. */
 class TodayInputs(
-    /** What Today shows (today-screen spec); the root builds it from the saved list and the sensor link. */
+    /** What Today shows; the root builds it from the saved list and the sensor link. */
     val model: TodayModel,
     /** The Run or Walk tile: starts a recording of that type. */
     val onStartRecording: (RecordingType) -> Unit,
@@ -38,7 +38,7 @@ class TodayInputs(
 
 /** History: what it shows under a filter, and what its Retry and a tapped recording do. */
 class HistoryInputs(
-    /** What History shows under a filter (history-screen spec), from the same saved list as Today. */
+    /** What History shows under a filter, from the same saved list as Today. */
     val model: (HistoryFilter) -> HistoryModel,
     /** Retry after a failed read. */
     val retry: () -> Unit,
@@ -48,15 +48,15 @@ class HistoryInputs(
 
 /** Settings and the two editors over it. */
 class SettingsInputs(
-    /** What Settings shows (profile-settings spec). */
+    /** What Settings shows. */
     val model: SettingsModel,
     /** Settings' Export backup. */
     val exportBackup: () -> Unit,
     /** Settings' Forget sensor, after its confirm sheet. */
     val forgetSensor: () -> Unit,
-    /** The profile editor over Settings (profile-settings/03); `close` after Save or Back. The root supplies the profile. */
+    /** The profile editor over Settings; `close` after Save or Back. The root supplies the profile. */
     val profileEditor: @Composable (close: () -> Unit) -> Unit,
-    /** The zone editor over Settings (profile-settings/04), like [profileEditor]. */
+    /** The zone editor over Settings, like [profileEditor]. */
     val zoneEditor: @Composable (close: () -> Unit) -> Unit,
 )
 

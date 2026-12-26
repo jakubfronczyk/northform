@@ -7,7 +7,7 @@ import com.jakubfronczyk.northform.core.RunTag
 import kotlin.time.Instant
 
 /**
- * History's filters (T1, history-screen/02): a type (null = All) and a run tag, combined with AND. Walks have no tag,
+ * History's filters: a type (null = All) and a run tag, combined with AND. Walks have no tag,
  * so picking Walk clears it; tapping the selected tag again clears it. Held by the root, reset when History opens.
  */
 data class HistoryFilter(val type: RecordingType? = null, val tag: RunTag? = null) {
@@ -21,7 +21,7 @@ data class HistoryFilter(val type: RecordingType? = null, val tag: RunTag? = nul
 }
 
 /**
- * Everything the History artboard (`Home.dc.html`) shows, as plain values (history-screen spec): one pure function of
+ * Everything the History artboard shows, as plain values: one pure function of
  * the app's [SavedList] and now, so the screen only lays out and the rules are table-tested without Compose.
  */
 sealed interface HistoryModel {
