@@ -20,6 +20,8 @@ rootProject.name = "northform"
 include(
     ":core",        // Model · Ports · Metrics · GATT parsers        (pure, jvm + ios)
     ":engine",      // reducer · session mailbox · SensorLink        (pure, jvm + ios)
+    ":gym",         // gym feature domain + its store port           (pure, jvm + ios; skeleton)
+    ":diet",        // diet feature domain + its store port          (pure, jvm + ios; skeleton)
     ":persistence", // SQLDelight store                              (skeleton until Phase 1)
     ":replay",      // fixture codec + in-memory store + bundled fixtures
     ":testSupport", // reducer harness + run helpers, used by :engine and :replay tests only

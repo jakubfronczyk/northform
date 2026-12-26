@@ -89,6 +89,8 @@ build file declares, so breaking the rule is a compile error rather than a revie
 |---|---|---|
 | `:core` | model, port interfaces, GATT parsers, metrics | nothing |
 | `:engine` | reducer, session mailbox, `SensorLink` | `:core` |
+| `:gym` | gym domain and its store port (empty skeleton) | `:core` |
+| `:diet` | diet domain and its store port (empty skeleton) | `:core` |
 | `:persistence` | SQLDelight store, schema migrations, backup codec | `:core` |
 | `:replay` | fixture codec, bundled fixtures, the real-recording tests | `:core`, `:engine`, `:persistence` |
 | `:testSupport` | reducer harness and run helpers, used by tests only | `:core`, `:engine` |

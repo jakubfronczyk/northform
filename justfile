@@ -11,7 +11,7 @@ bootstrap:
 
 # The green bar: pure-module tests on the JVM. Fast, no Xcode.
 test:
-    ./gradlew :core:jvmTest :engine:jvmTest :replay:jvmTest :persistence:jvmTest
+    ./gradlew :core:jvmTest :engine:jvmTest :gym:jvmTest :diet:jvmTest :replay:jvmTest :persistence:jvmTest
 
 # Kotlin/Native tests in the iOS simulator (the boot-order test lives here, D9).
 test-sim:
