@@ -49,5 +49,9 @@ logs:
 check-edges:
     ./gradlew checkModuleEdges
 
-# Every cheap structural rule in one go: the Swift seam, the one theme, and the module edges.
-check: check-seam check-style check-edges
+# Every module has a README saying what it owns, what it may import and where new code goes.
+check-modules:
+    tools/check-modules.sh
+
+# Every cheap structural rule in one go: the Swift seam, the one theme, the module edges and the module READMEs.
+check: check-seam check-style check-edges check-modules
