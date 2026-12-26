@@ -37,6 +37,10 @@ import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.nativeDriver
 import com.jakubfronczyk.northform.replay.RecordingTap
 import com.jakubfronczyk.northform.ui.AppRoot
+import com.jakubfronczyk.northform.ui.RunInputs
+import com.jakubfronczyk.northform.ui.SettingsInputs
+import com.jakubfronczyk.northform.ui.SetupInputs
+import com.jakubfronczyk.northform.ui.TodayAndHistoryInputs
 import com.jakubfronczyk.northform.ui.HistoryModel
 import com.jakubfronczyk.northform.ui.TodayModel
 import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
@@ -273,32 +277,40 @@ object NorthformApp {
         val export by model.export.collectAsState()
         val profileSaveError by model.profileSaveError.collectAsState()
         AppRoot(
-            activeRun = activeRun?.session,
-            today = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
-            history = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
-            retryHistory = model::refreshSaved,
-            openRecording = model::openRecording,
-            settings = SettingsModel.from(profile, deps.wallClock.now(), deps.tzOffset(), paired, gateSensor?.connected == true, gateSensor?.batteryPercent, firmware, export, appVersion(), profileSaveError),
-            exportBackup = model::exportBackup,
-            needsSetup = needsSetup,
-            setup = { finish -> Setup(if (needsSetup == true) null else profile, finish) },
-            zoneEditor = { close -> ZoneEditorScreen(profile, backLabel = "Back to Settings", onSave = { model.saveProfile(it); close() }, back = close) },
-            profileEditor = { close -> ProfileEditScreen(profile, deps.wallClock.now(), deps.tzOffset(), onSave = { model.saveProfile(it); close() }, back = close) },
-            forgetSensor = { scope.launch { runCatching { sensorDetails.forget() }.onFailure { DeviceLog.app.notice("forget failed: $it") } } },
-            onStartRun = model::startRun,
-            onCloseRun = model::closeRun,
-            map = { route -> RouteMap(route, showsUserLocation = live) },
+            run = RunInputs(
+                activeRun = activeRun?.session,
+                onClose = model::closeRun,
+                map = { route -> RouteMap(route, showsUserLocation = live) },
+                gate = GateContext(
+                    sensor = gateSensor,
+                    connectSensor = ::connectPairedSensor,
+                    // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
+                    location = if (live) locationAuth.asPermission() else null,
+                    openLocationSettings = ::openLocationSettings,
+                ),
+                crashPrompt = unfinished?.let { unfinishedRun -> { CrashPromptScreen(unfinishedRun.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
+                summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
+            ),
+            todayAndHistory = TodayAndHistoryInputs(
+                today = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
+                history = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
+                retryHistory = model::refreshSaved,
+                openRecording = model::openRecording,
+                onStartRun = model::startRun,
+            ),
+            settings = SettingsInputs(
+                model = SettingsModel.from(profile, deps.wallClock.now(), deps.tzOffset(), paired, gateSensor?.connected == true, gateSensor?.batteryPercent, firmware, export, appVersion(), profileSaveError),
+                exportBackup = model::exportBackup,
+                forgetSensor = { scope.launch { runCatching { sensorDetails.forget() }.onFailure { DeviceLog.app.notice("forget failed: $it") } } },
+                profileEditor = { close -> ProfileEditScreen(profile, deps.wallClock.now(), deps.tzOffset(), onSave = { model.saveProfile(it); close() }, back = close) },
+                zoneEditor = { close -> ZoneEditorScreen(profile, backLabel = "Back to Settings", onSave = { model.saveProfile(it); close() }, back = close) },
+            ),
+            setup = SetupInputs(
+                needsSetup = needsSetup,
+                content = { finish -> Setup(if (needsSetup == true) null else profile, finish) },
+            ),
             // One model per opening (SU10): its collectors and 30 s search live exactly as long as the screen.
             sensorScreen = { close -> SensorScreen(remember { pairingModel() }, onClose = close) },
-            gate = GateContext(
-                sensor = gateSensor,
-                connectSensor = ::connectPairedSensor,
-                // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
-                location = if (live) locationAuth.asPermission() else null,
-                openLocationSettings = ::openLocationSettings,
-            ),
-            crashPrompt = unfinished?.let { run -> { CrashPromptScreen(run.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
-            summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
         )
     }
 }
