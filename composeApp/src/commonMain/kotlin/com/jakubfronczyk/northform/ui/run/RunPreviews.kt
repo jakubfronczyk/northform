@@ -1,13 +1,13 @@
 package com.jakubfronczyk.northform.ui.run
 
 import androidx.compose.runtime.Composable
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.RunTag
-import com.jakubfronczyk.northform.engine.run.SummaryEdits
+import com.jakubfronczyk.northform.run.SummaryEdits
 import com.jakubfronczyk.northform.ui.SetupPermissions
-import com.jakubfronczyk.northform.engine.run.SummarySession
+import com.jakubfronczyk.northform.run.SummarySession
 import androidx.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds

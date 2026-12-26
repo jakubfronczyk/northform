@@ -18,7 +18,7 @@ value class GattUuid(val short: String) {
  * The "dumb hands" transport port. It carries NO policy: it is a thin, event-shaped mirror of
  * what a BLE central (CoreBluetooth on iOS, BluetoothGatt on Android) can be told and will report.
  * Every decision — what to do on a drop, when to back off, what "ready" means — is `SensorLink`
- * in :engine. An implementation must never call back into the app; it only emits [events].
+ * in :run. An implementation must never call back into the app; it only emits [events].
  */
 interface BleCentral {
     /** Every callback from the platform, in order, nothing dropped (the implementation uses an unbounded channel). */

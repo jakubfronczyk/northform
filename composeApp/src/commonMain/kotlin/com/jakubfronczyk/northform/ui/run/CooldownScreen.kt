@@ -31,8 +31,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.jakubfronczyk.northform.core.ports.WallClock
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.NfIcon
 import com.jakubfronczyk.northform.ui.NfIcons
 import com.jakubfronczyk.northform.ui.PinnedScreen

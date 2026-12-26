@@ -32,7 +32,7 @@ import com.jakubfronczyk.northform.adapters.location.openAppSettings
 import com.jakubfronczyk.northform.adapters.location.LocationUpdates
 import com.jakubfronczyk.northform.adapters.location.requestWhenInUseAuthorization
 import com.jakubfronczyk.northform.core.SensorState
-import com.jakubfronczyk.northform.engine.sensor.GattHeartRateSensor
+import com.jakubfronczyk.northform.run.sensor.GattHeartRateSensor
 import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.nativeDriver
 import com.jakubfronczyk.northform.replay.RecordingTap
@@ -44,7 +44,7 @@ import com.jakubfronczyk.northform.ui.SetupInputs
 import com.jakubfronczyk.northform.ui.TodayInputs
 import com.jakubfronczyk.northform.ui.HistoryModel
 import com.jakubfronczyk.northform.ui.TodayModel
-import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
+import com.jakubfronczyk.northform.run.store.StoredSavedRecordings
 import com.jakubfronczyk.northform.ui.run.SummaryScreen
 import com.jakubfronczyk.northform.ui.crash.CrashPromptScreen
 import com.jakubfronczyk.northform.ui.run.GateContext

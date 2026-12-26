@@ -14,9 +14,9 @@ import com.jakubfronczyk.northform.core.metrics.RecordingMetrics
 import com.jakubfronczyk.northform.core.ports.RecordingData
 import com.jakubfronczyk.northform.core.ports.RecordingStore
 import com.jakubfronczyk.northform.core.ports.SavedRows
-import com.jakubfronczyk.northform.engine.run.RunSummary
-import com.jakubfronczyk.northform.engine.run.saveRunSummary
-import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
+import com.jakubfronczyk.northform.run.RunSummary
+import com.jakubfronczyk.northform.run.saveRunSummary
+import com.jakubfronczyk.northform.run.store.StoredSavedRecordings
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull

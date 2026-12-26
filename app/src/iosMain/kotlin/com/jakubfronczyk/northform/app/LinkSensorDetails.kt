@@ -1,8 +1,8 @@
 package com.jakubfronczyk.northform.app
 
 import com.jakubfronczyk.northform.core.SensorId
-import com.jakubfronczyk.northform.engine.sensor.GattHeartRateSensor
-import com.jakubfronczyk.northform.engine.sensor.SensorLink
+import com.jakubfronczyk.northform.run.sensor.GattHeartRateSensor
+import com.jakubfronczyk.northform.run.sensor.SensorLink
 import com.jakubfronczyk.northform.ui.sensor.PairedSensorInfo
 import com.jakubfronczyk.northform.ui.sensor.SensorDetails
 import kotlinx.coroutines.CoroutineScope

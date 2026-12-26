@@ -86,17 +86,17 @@ build file declares, so breaking the rule is a compile error rather than a revie
 | Module | Holds | Depends on |
 |---|---|---|
 | `:core` | model, port interfaces, GATT parsers, metrics | nothing |
-| `:engine` | reducer, session mailbox, `SensorLink` | `:core` |
+| `:run` | reducer, session mailbox, `SensorLink` | `:core` |
 | `:gym` | gym domain and its store port (empty skeleton) | `:core` |
 | `:diet` | diet domain and its store port (empty skeleton) | `:core` |
 | `:persistence` | SQLDelight store, schema migrations, backup codec | `:core` |
-| `:replay` | fixture codec, bundled fixtures, the real-recording tests | `:core`, `:engine`, `:persistence` |
-| `:testSupport` | reducer harness and run helpers, used by tests only | `:core`, `:engine` |
-| `:adapters` | iOS CoreBluetooth, location, notifications, Live Activity bridge | `:core`, `:engine` |
-| `:composeApp` | Compose Multiplatform UI | `:core`, `:engine`, never `:adapters` |
+| `:replay` | fixture codec, bundled fixtures, the real-recording tests | `:core`, `:run`, `:persistence` |
+| `:testSupport` | reducer harness and run helpers, used by tests only | `:core`, `:run` |
+| `:adapters` | iOS CoreBluetooth, location, notifications, Live Activity bridge | `:core`, `:run` |
+| `:composeApp` | Compose Multiplatform UI | `:core`, `:run`, never `:adapters` |
 | `:app` | composition root, the dynamic framework Xcode embeds | every module it wires |
 
-`:core`, `:engine`, `:gym`, `:diet`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
+`:core`, `:run`, `:gym`, `:diet`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
 suite runs without Xcode.
 
 Adding a feature: [`docs/adding-a-feature.md`](docs/adding-a-feature.md).
@@ -110,19 +110,19 @@ feature's ports instead of the feature knowing about the platform.
 ```
    :core  (shared kernel: model, ports every feature shares, metrics)
      ▲        ▲          ▲
-  :engine   :gym       :diet      pure domain: rules + its own store port, no platform
-  (run)       │          │
-              └────┬─────┘
-                   │ ports are implemented by
-                   ▼
+  :run      :gym       :diet     pure domain: rules + its own store port, no platform
+    │         │          │
+    └─────────┼──────────┘
+              │ ports are implemented by
+              ▼
    :persistence (one database)  ·  :adapters (BLE, GPS, alerts)       platform code
-                   ▲
+              ▲
    :composeApp (screens, one package per feature)  ──▶  :app (composition root, wires the features)
 ```
 
 The run row is how it works today; gym and diet are the same shape, still empty.
 
-| | `:engine` (run) | `:gym` | `:diet` |
+| | `:run` | `:gym` | `:diet` |
 |---|---|---|---|
 | Owns | reducer, session, sensor link | gym session rules | diet rules |
 | Store port | declared in the module | declared in the module | declared in the module |
@@ -168,7 +168,7 @@ xcodegen).
 
 ```bash
 mise install          # the pinned JDK, Gradle, just and xcodegen
-just test             # :core :engine :replay :persistence on the JVM, no Xcode needed
+just test             # :core :run :replay :persistence on the JVM, no Xcode needed
 just test-all         # the full suite: the JVM tests plus :composeApp and :app in the iOS simulator
 just check-seam       # the Swift seam rule
 just check-style      # the one-theme rule

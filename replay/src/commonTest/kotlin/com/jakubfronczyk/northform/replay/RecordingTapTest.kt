@@ -5,9 +5,9 @@ import com.jakubfronczyk.northform.core.LocationFix
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.SensorState
 import com.jakubfronczyk.northform.core.Sex
-import com.jakubfronczyk.northform.engine.run.RecordingSession
-import com.jakubfronczyk.northform.engine.run.RunInput
-import com.jakubfronczyk.northform.engine.store.InMemoryRecordingStore
+import com.jakubfronczyk.northform.run.RecordingSession
+import com.jakubfronczyk.northform.run.RunInput
+import com.jakubfronczyk.northform.run.store.InMemoryRecordingStore
 import com.jakubfronczyk.northform.testing.RecordedAlerts
 import com.jakubfronczyk.northform.testing.RunHarness
 import com.jakubfronczyk.northform.testing.virtualWallClock

@@ -212,7 +212,7 @@ in the real implementation; tests plug in fakes or replay.
 
 **Feature**:
 A user-facing area of the app: run, gym, diet. Not a Gradle module: it is implemented by a domain
-module (for run, `:engine`), its screens and the adapters behind its ports.
+module (for run, `:run`), its screens and the adapters behind its ports.
 
 **Domain module**:
 A pure Kotlin module (`commonMain` only: no platform API, no I/O, no clock or dispatcher baked in)

@@ -40,9 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.metrics.Zone
 import com.jakubfronczyk.northform.core.ports.WallClock
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.BigButton
 import com.jakubfronczyk.northform.ui.RunFormat
 import com.jakubfronczyk.northform.ui.theme.Theme

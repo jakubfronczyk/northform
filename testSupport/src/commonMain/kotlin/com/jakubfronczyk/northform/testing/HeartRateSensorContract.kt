@@ -18,8 +18,8 @@ import kotlin.time.Instant
 
 /**
  * The `HeartRateSensor` port promises every state change, in order, none merged — written once here
- * and run against EVERY implementation: one subclass per implementation (Gatt in `:engine`, the replay
- * sensor in `:replay`, [ScriptedHeartRateSensor] in `:engine`). Each subclass says how its own source makes
+ * and run against EVERY implementation: one subclass per implementation (Gatt in `:run`, the replay
+ * sensor in `:replay`, [ScriptedHeartRateSensor] in `:run`). Each subclass says how its own source makes
  * the link drop, come back and lose the radio ([Driver]); the cases assert what a collector of `states()`
  * sees. A conflated `Lost → Connecting` zeroed the drop count once: that is the first case.
  *

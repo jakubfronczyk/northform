@@ -4,8 +4,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RoutePoint
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RoutePoint
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min

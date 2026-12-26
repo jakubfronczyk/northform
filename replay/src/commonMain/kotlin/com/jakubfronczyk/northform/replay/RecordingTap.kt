@@ -1,6 +1,6 @@
 package com.jakubfronczyk.northform.replay
 
-import com.jakubfronczyk.northform.engine.run.RunInput
+import com.jakubfronczyk.northform.run.RunInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration

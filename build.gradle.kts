@@ -7,7 +7,7 @@ plugins {
 }
 
 // Module edge check: a module may only depend on the project modules listed for it in tools/module-edges.txt.
-// Gradle already hides what a build file does not declare; this stops a NEW edge (say :engine -> :persistence) from
+// Gradle already hides what a build file does not declare; this stops a NEW edge (say :run -> :persistence) from
 // landing without the allow-list changing in the same PR. Main and test source sets are checked separately.
 abstract class CheckModuleEdges : DefaultTask() {
     /** project path -> "main=a,b;test=c", read from the configurations at configuration time (config-cache safe). */

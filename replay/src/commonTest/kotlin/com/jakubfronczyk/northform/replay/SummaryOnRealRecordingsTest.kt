@@ -4,8 +4,8 @@ import com.jakubfronczyk.northform.core.EventKind
 import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RunTag
 import com.jakubfronczyk.northform.core.metrics.RecordingMetrics
-import com.jakubfronczyk.northform.engine.run.RunSummary
-import com.jakubfronczyk.northform.engine.run.saveRunSummary
+import com.jakubfronczyk.northform.run.RunSummary
+import com.jakubfronczyk.northform.run.saveRunSummary
 import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.inMemoryDriver
 import com.jakubfronczyk.northform.testing.RunHarness

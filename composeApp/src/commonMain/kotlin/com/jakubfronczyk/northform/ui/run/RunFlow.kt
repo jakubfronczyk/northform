@@ -12,10 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.jakubfronczyk.northform.core.UserAction
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSessionHandle
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSessionHandle
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.theme.Theme
 import kotlinx.coroutines.launch
 

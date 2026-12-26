@@ -1,7 +1,7 @@
 package com.jakubfronczyk.northform.ui.run
 
-import com.jakubfronczyk.northform.engine.run.RunReducer
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunReducer
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.SetupPermissions
 
 /**

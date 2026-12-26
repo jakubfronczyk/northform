@@ -3,7 +3,7 @@ package com.jakubfronczyk.northform.testing
 import com.jakubfronczyk.northform.core.LocationFix
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.metrics.Geo
-import com.jakubfronczyk.northform.engine.run.RunInput
+import com.jakubfronczyk.northform.run.RunInput
 import kotlin.math.PI
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant

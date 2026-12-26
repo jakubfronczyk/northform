@@ -42,10 +42,10 @@ kotlin {
             baseName = "Northform"
             isStatic = false // dynamic: Gradle embeds the fresh dylib each build; a static one is invisible to Xcode's relink (project.yml)
             // Swift may see exactly these: NorthformApp (this module), LocationUpdates/LocationSink and
-            // LiveActivityBridge (adapters), LiveActivityContent (engine). Exporting the modules makes their
+            // LiveActivityBridge (adapters), LiveActivityContent (run). Exporting the modules makes their
             // public types appear under the `Northform` module name in Swift.
             export(project(":core"))
-            export(project(":engine"))
+            export(project(":run"))
             export(project(":adapters"))
         }
     }
@@ -53,7 +53,7 @@ kotlin {
     sourceSets {
         iosMain.dependencies {
             api(project(":core"))
-            api(project(":engine"))
+            api(project(":run"))
             api(project(":adapters"))
             implementation(project(":replay")) // simulator runs replay a bundled fixture (a runtime choice)
             implementation(project(":persistence")) // SqlRecordingStore + the native driver

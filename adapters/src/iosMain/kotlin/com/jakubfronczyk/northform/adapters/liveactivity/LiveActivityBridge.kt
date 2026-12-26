@@ -1,7 +1,7 @@
 package com.jakubfronczyk.northform.adapters.liveactivity
 
-import com.jakubfronczyk.northform.engine.run.LiveActivityContent
-import com.jakubfronczyk.northform.engine.run.LiveActivityEvent
+import com.jakubfronczyk.northform.run.LiveActivityContent
+import com.jakubfronczyk.northform.run.LiveActivityEvent
 
 /**
  * The Live Activity crossing: a hand-written callback, not a Flow. Kotlin `Flow` exports to

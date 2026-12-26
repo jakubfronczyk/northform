@@ -9,9 +9,9 @@ import com.jakubfronczyk.northform.core.ports.RecordingStore
 import com.jakubfronczyk.northform.core.ports.ReliabilityStore
 import com.jakubfronczyk.northform.core.ports.ProfileStore
 import com.jakubfronczyk.northform.core.ports.SavedRecordings
-import com.jakubfronczyk.northform.engine.store.InMemoryProfileStore
+import com.jakubfronczyk.northform.run.store.InMemoryProfileStore
 import com.jakubfronczyk.northform.core.ports.WallClock
-import com.jakubfronczyk.northform.engine.run.LiveActivityEvent
+import com.jakubfronczyk.northform.run.LiveActivityEvent
 import com.jakubfronczyk.northform.replay.RecordingTap
 import com.jakubfronczyk.northform.replay.ReplayLocation
 import com.jakubfronczyk.northform.replay.ReplayMeta

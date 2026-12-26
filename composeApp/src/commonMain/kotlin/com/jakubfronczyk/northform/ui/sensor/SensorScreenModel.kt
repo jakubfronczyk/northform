@@ -5,7 +5,7 @@ import com.jakubfronczyk.northform.core.DiscoveredSensor
 import com.jakubfronczyk.northform.core.SensorId
 import com.jakubfronczyk.northform.core.SensorState
 import com.jakubfronczyk.northform.core.ports.HeartRateSensor
-import com.jakubfronczyk.northform.engine.sensor.SensorLink
+import com.jakubfronczyk.northform.run.sensor.SensorLink
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

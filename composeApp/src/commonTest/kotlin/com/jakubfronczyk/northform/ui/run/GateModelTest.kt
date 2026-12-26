@@ -1,8 +1,8 @@
 package com.jakubfronczyk.northform.ui.run
 
 import com.jakubfronczyk.northform.core.RecordingType
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.SetupPermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals

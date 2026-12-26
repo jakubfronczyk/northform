@@ -11,7 +11,7 @@ import kotlin.time.Instant
  * the number is measured or absent, never estimated from a shorter window.
  */
 object HrRecovery {
-    /** The cool-down the reducer runs after hold-to-stop (`RunReducer.cooldown`), restated so `:core` stays below `:engine`. */
+    /** The cool-down the reducer runs after hold-to-stop (`RunReducer.cooldown`), restated so `:core` stays below `:run`. */
     val cooldown: Duration = 60.seconds
 
     /**

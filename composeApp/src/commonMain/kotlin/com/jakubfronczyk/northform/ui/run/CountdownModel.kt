@@ -3,7 +3,7 @@ package com.jakubfronczyk.northform.ui.run
 import androidx.compose.ui.graphics.Color
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.inSecondsDouble
-import com.jakubfronczyk.northform.engine.run.RunReducer
+import com.jakubfronczyk.northform.run.RunReducer
 import com.jakubfronczyk.northform.ui.theme.Theme
 import kotlin.math.ceil
 import kotlin.time.Instant

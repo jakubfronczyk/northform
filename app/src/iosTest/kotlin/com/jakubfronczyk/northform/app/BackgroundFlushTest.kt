@@ -3,8 +3,8 @@ package com.jakubfronczyk.northform.app
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.ports.FlushBatch
 import com.jakubfronczyk.northform.core.ports.RecordingStore
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.store.InMemoryRecordingStore
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.store.InMemoryRecordingStore
 import com.jakubfronczyk.northform.replay.Fixture
 import com.jakubfronczyk.northform.testing.RecordedAlerts
 import com.jakubfronczyk.northform.testing.tap

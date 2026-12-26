@@ -1,9 +1,9 @@
 package com.jakubfronczyk.northform.ui.run
 
 import com.jakubfronczyk.northform.core.metrics.Zone
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
-import com.jakubfronczyk.northform.engine.run.ShownPace
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
+import com.jakubfronczyk.northform.run.ShownPace
 import com.jakubfronczyk.northform.ui.RunFormat
 import kotlin.time.Duration
 import kotlin.time.Instant

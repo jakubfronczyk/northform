@@ -2,9 +2,9 @@ package com.jakubfronczyk.northform.ui.run
 
 import androidx.compose.ui.graphics.Color
 import com.jakubfronczyk.northform.core.inSecondsDouble
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunReducer
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunReducer
+import com.jakubfronczyk.northform.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.RunFormat
 import com.jakubfronczyk.northform.ui.theme.Theme
 import kotlin.math.ceil

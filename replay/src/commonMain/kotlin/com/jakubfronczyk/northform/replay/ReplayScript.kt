@@ -6,7 +6,7 @@ import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.SensorState
 import com.jakubfronczyk.northform.core.Sex
 import com.jakubfronczyk.northform.core.UserAction
-import com.jakubfronczyk.northform.engine.run.RunInput
+import com.jakubfronczyk.northform.run.RunInput
 import kotlin.time.Instant
 
 // Ported from the original Swift build.

@@ -20,7 +20,7 @@ data class HrInterval(val from: Instant, val duration: Duration, val bpm: Int) {
  * skipped"). The sum of the intervals is the recording's held HR time.
  */
 object HrStream {
-    /** The reducer's HR-lost rule: no sample for 5 s (`RunReducer.hrLostAfter`), restated here so `:core` stays below `:engine`. */
+    /** The reducer's HR-lost rule: no sample for 5 s (`RunReducer.hrLostAfter`), restated here so `:core` stays below `:run`. */
     val gap: Duration = 5.seconds
 
     /** [samples] in time order (the store and the fixtures guarantee it). */

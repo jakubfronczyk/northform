@@ -12,7 +12,7 @@ the domain module they implement for; `:composeApp` holds a feature's screens in
 `:app` wires everything. No feature depends on another feature. Anything two features share goes in
 `:core`, and only once two features already use it.
 
-Run is grandfathered: its domain is `:engine` (so `:adapters`, `:replay` and `:composeApp` depend on it today),
+Run was built first, before this ADR: its domain is `:run` (so `:adapters`, `:replay` and `:composeApp` depend on it today),
 its screens stay in `:composeApp`, and its frozen contracts (ports, fixture format, reducer inputs, effects and
 phases) are untouched. Gym is the first feature built to the shape, diet follows it, and run moves to it only when a
 change needs it.
@@ -23,7 +23,7 @@ same pull request.
 
 ## Considered options
 
-- **Layers by role only (the shape before this ADR):** `:core`, `:engine`, `:persistence`,
+- **Layers by role only (the shape before this ADR):** `:core`, `:run`, `:persistence`,
   `:composeApp`. Simple, but every new feature edits the same four modules, so parallel work collides
   in the same files.
 - **One module, a package per feature, rules enforced by an architecture test:** no extra Gradle

@@ -1,4 +1,4 @@
-// :composeApp — Compose Multiplatform UI. Sees :core and :engine, NEVER :adapters.
+// :composeApp — Compose Multiplatform UI. Sees :core and :run, NEVER :adapters.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.composeMultiplatform)
@@ -12,7 +12,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core"))
-            implementation(project(":engine"))
+            implementation(project(":run"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)

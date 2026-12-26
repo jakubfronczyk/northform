@@ -4,9 +4,9 @@ import com.jakubfronczyk.northform.core.HRZones
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.metrics.zone
 import com.jakubfronczyk.northform.core.ports.WallClock
-import com.jakubfronczyk.northform.engine.run.EndResult
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSessionHandle
+import com.jakubfronczyk.northform.run.EndResult
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSessionHandle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy

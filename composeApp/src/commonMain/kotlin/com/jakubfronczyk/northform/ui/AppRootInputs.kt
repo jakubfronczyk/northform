@@ -3,8 +3,8 @@ package com.jakubfronczyk.northform.ui
 import androidx.compose.runtime.Composable
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingType
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RunSessionHandle
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RunSessionHandle
 import com.jakubfronczyk.northform.ui.run.GateContext
 
 /**

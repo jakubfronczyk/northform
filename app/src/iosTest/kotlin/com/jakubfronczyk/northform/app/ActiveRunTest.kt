@@ -3,10 +3,10 @@ package com.jakubfronczyk.northform.app
 import com.jakubfronczyk.northform.core.LocationFix
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.ports.LocationProvider
-import com.jakubfronczyk.northform.engine.run.EndResult
-import com.jakubfronczyk.northform.engine.run.LiveActivityEvent
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.store.InMemoryRecordingStore
+import com.jakubfronczyk.northform.run.EndResult
+import com.jakubfronczyk.northform.run.LiveActivityEvent
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.store.InMemoryRecordingStore
 import com.jakubfronczyk.northform.replay.Fixture
 import com.jakubfronczyk.northform.replay.ReplayLocation
 import com.jakubfronczyk.northform.replay.ReplaySensor

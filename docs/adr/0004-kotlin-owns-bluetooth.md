@@ -9,7 +9,7 @@ The heart-rate sensor is read over the standard Bluetooth GATT services (Heart R
 Battery `0x180F`, Device Information `0x180A`), from Kotlin through `platform.CoreBluetooth`. The
 vendor's own SDK reads heart rate over the same standard service, so it adds nothing for live heart
 rate. Pure GATT parsers live in `:core`, the connection state machine (connect, reconnect with
-backoff, Bluetooth off versus drop, battery) in `:engine`, and a logic-free CoreBluetooth delegate in
+backoff, Bluetooth off versus drop, battery) in `:run`, and a logic-free CoreBluetooth delegate in
 `iosMain`. The same state machine will drive Android's `BluetoothGatt`.
 
 Setting the sensor's clock is the only feature that needs the vendor protocol, and a live recording

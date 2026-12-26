@@ -28,9 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.jakubfronczyk.northform.core.RecordingState
-import com.jakubfronczyk.northform.engine.run.CrashChoice
-import com.jakubfronczyk.northform.engine.run.CrashFacts
-import com.jakubfronczyk.northform.engine.run.CrashPrompt
+import com.jakubfronczyk.northform.run.CrashChoice
+import com.jakubfronczyk.northform.run.CrashFacts
+import com.jakubfronczyk.northform.run.CrashPrompt
 import com.jakubfronczyk.northform.ui.BigButton
 import com.jakubfronczyk.northform.ui.RunFormat
 import com.jakubfronczyk.northform.ui.theme.Theme

@@ -12,7 +12,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
-            api(project(":engine"))
+            api(project(":run"))
             implementation(libs.kotlinx.serialization.json) // JsonElement tree only; no @Serializable plugin needed
         }
         commonTest.dependencies {

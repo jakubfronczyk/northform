@@ -8,8 +8,8 @@ import com.jakubfronczyk.northform.core.metrics.Zone
 import com.jakubfronczyk.northform.core.metrics.all
 import com.jakubfronczyk.northform.core.inSecondsDouble
 import com.jakubfronczyk.northform.core.roundedHalfAwayFromZero
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RunSummary
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RunSummary
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import com.jakubfronczyk.northform.ui.RunFormat

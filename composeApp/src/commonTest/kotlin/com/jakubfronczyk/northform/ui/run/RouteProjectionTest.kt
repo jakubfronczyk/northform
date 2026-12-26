@@ -1,7 +1,7 @@
 package com.jakubfronczyk.northform.ui.run
 
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.RoutePoint
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.RoutePoint
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals

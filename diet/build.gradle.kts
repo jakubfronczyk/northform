@@ -1,5 +1,5 @@
 // :diet — the diet feature's domain: foods, meals, daily totals, and the store port it owns. Pure Kotlin over :core.
-// Same shape as :engine. A feature module depends on :core only; adapters (persistence) depend on it, never the reverse.
+// Same shape as :run. A feature module depends on :core only; adapters (persistence) depend on it, never the reverse.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }

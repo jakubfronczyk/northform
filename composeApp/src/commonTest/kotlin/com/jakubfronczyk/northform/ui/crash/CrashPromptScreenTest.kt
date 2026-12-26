@@ -1,9 +1,9 @@
 package com.jakubfronczyk.northform.ui.crash
 
 import com.jakubfronczyk.northform.core.RecordingState
-import com.jakubfronczyk.northform.engine.run.CrashChoice
-import com.jakubfronczyk.northform.engine.run.CrashFacts
-import com.jakubfronczyk.northform.engine.run.CrashPrompt
+import com.jakubfronczyk.northform.run.CrashChoice
+import com.jakubfronczyk.northform.run.CrashFacts
+import com.jakubfronczyk.northform.run.CrashPrompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours

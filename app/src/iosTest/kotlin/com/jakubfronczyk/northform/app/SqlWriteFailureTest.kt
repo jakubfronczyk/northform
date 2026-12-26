@@ -5,7 +5,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 import com.jakubfronczyk.northform.core.UserAction
-import com.jakubfronczyk.northform.engine.run.RunPhase
+import com.jakubfronczyk.northform.run.RunPhase
 import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.inMemoryDriver
 import com.jakubfronczyk.northform.replay.Fixture

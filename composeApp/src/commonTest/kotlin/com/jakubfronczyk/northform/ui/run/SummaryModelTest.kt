@@ -8,7 +8,7 @@ import com.jakubfronczyk.northform.core.RecordingEvent
 import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.ports.RecordingData
-import com.jakubfronczyk.northform.engine.run.RunSummary
+import com.jakubfronczyk.northform.run.RunSummary
 import com.jakubfronczyk.northform.testing.RunHarness
 import com.jakubfronczyk.northform.testing.at
 import com.jakubfronczyk.northform.testing.fix

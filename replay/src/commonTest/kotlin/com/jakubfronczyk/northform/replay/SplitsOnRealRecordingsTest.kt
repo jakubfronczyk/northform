@@ -5,8 +5,8 @@ import com.jakubfronczyk.northform.core.inSecondsDouble
 import com.jakubfronczyk.northform.core.metrics.Elevation
 import com.jakubfronczyk.northform.core.metrics.Pauses
 import com.jakubfronczyk.northform.core.metrics.Splits
-import com.jakubfronczyk.northform.engine.run.RunReducer
-import com.jakubfronczyk.northform.engine.run.rebuild
+import com.jakubfronczyk.northform.run.RunReducer
+import com.jakubfronczyk.northform.run.rebuild
 import com.jakubfronczyk.northform.testing.RunHarness
 import kotlin.math.abs
 import kotlin.math.round

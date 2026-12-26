@@ -34,9 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import com.jakubfronczyk.northform.core.RunTag
-import com.jakubfronczyk.northform.engine.run.Route
-import com.jakubfronczyk.northform.engine.run.SummaryEdits
-import com.jakubfronczyk.northform.engine.run.SummarySession
+import com.jakubfronczyk.northform.run.Route
+import com.jakubfronczyk.northform.run.SummaryEdits
+import com.jakubfronczyk.northform.run.SummarySession
 import com.jakubfronczyk.northform.ui.BigButton
 import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type

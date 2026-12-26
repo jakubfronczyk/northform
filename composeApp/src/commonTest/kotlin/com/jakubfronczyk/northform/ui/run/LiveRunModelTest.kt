@@ -2,8 +2,8 @@ package com.jakubfronczyk.northform.ui.run
 
 import com.jakubfronczyk.northform.core.HRZones
 import com.jakubfronczyk.northform.core.metrics.zone
-import com.jakubfronczyk.northform.engine.run.RunPhase
-import com.jakubfronczyk.northform.engine.run.RunSnapshot
+import com.jakubfronczyk.northform.run.RunPhase
+import com.jakubfronczyk.northform.run.RunSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

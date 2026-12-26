@@ -1,6 +1,6 @@
 package com.jakubfronczyk.northform.app
 
-import com.jakubfronczyk.northform.engine.store.InMemoryRecordingStore
+import com.jakubfronczyk.northform.run.store.InMemoryRecordingStore
 import com.jakubfronczyk.northform.core.EventKind
 import com.jakubfronczyk.northform.core.EventSource
 import com.jakubfronczyk.northform.core.HrSample
@@ -13,9 +13,9 @@ import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.UserAction
 import com.jakubfronczyk.northform.core.ports.FlushBatch
 import com.jakubfronczyk.northform.core.ports.RecordingStore
-import com.jakubfronczyk.northform.engine.run.CrashChoice
-import com.jakubfronczyk.northform.engine.run.CrashPrompt
-import com.jakubfronczyk.northform.engine.run.RunPhase
+import com.jakubfronczyk.northform.run.CrashChoice
+import com.jakubfronczyk.northform.run.CrashPrompt
+import com.jakubfronczyk.northform.run.RunPhase
 import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.inMemoryDriver
 import com.jakubfronczyk.northform.replay.Fixture

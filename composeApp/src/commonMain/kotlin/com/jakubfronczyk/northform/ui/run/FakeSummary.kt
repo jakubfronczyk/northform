@@ -13,7 +13,7 @@ import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.Sex
 import com.jakubfronczyk.northform.core.ports.RecordingData
-import com.jakubfronczyk.northform.engine.run.RunSummary
+import com.jakubfronczyk.northform.run.RunSummary
 import kotlin.math.sin
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds

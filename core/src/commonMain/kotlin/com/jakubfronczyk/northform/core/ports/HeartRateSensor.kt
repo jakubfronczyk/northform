@@ -8,7 +8,7 @@ import com.jakubfronczyk.northform.core.SensorStateChange
 
 /**
  * The heart-rate port (frozen contract restated in Kotlin; a plain
- * interface, injected). Implemented by `GattHeartRateSensor` (engine, over any `BleCentral`), by
+ * interface, injected). Implemented by `GattHeartRateSensor` (`:run`, over any `BleCentral`), by
  * the replay sensor and by the test fakes. The Kotlin idiom: cold [Flow]s are "a new stream per call".
  *
  * Contract:

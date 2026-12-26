@@ -1,6 +1,6 @@
 package com.jakubfronczyk.northform.ui
 
-import com.jakubfronczyk.northform.engine.saved.SavedList
+import com.jakubfronczyk.northform.run.saved.SavedList
 import com.jakubfronczyk.northform.core.Recording
 import com.jakubfronczyk.northform.core.RecordingId
 import com.jakubfronczyk.northform.core.RecordingState

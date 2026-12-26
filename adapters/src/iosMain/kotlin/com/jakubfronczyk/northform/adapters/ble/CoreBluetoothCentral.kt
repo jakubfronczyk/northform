@@ -50,7 +50,7 @@ import platform.posix.memcpy
  * exposes `events`
  * └─ Delegate : NSObject(), CB…DelegateProtocol Obj-C — forwards every delegate callback as ONE BleEvent
  *
- * Neither half decides anything; `SensorLink` (engine) is the brain.
+ * Neither half decides anything; `SensorLink` (`:run`) is the brain.
  *
  * Boot order (ADR 0005 amended 2026-10-28): construct this INSIDE `NorthformApp.boot()`, which
  * Swift calls first in `didFinishLaunching`. The `CBCentralManager` is created by [activate], with the
