@@ -45,7 +45,7 @@ fun AppRoot(
     // Setup, once started, stays up to its last step: step 1 saves the profile (so it is no longer *needed*), steps 2–4 follow.
     var inSetup by remember { mutableStateOf(false) }
     LaunchedEffect(needsSetup) { if (needsSetup == true) inSetup = true }
-    Box(Modifier.fillMaxSize().background(Theme.bg)) {
+    Box(Modifier.fillMaxSize().background(Theme.bg).clearFocusOnTap()) {
         when {
             needsSetup == null -> Unit // the launch read hasn't landed: never a flash of Today before Setup
             inSetup || needsSetup == true -> setup.content { inSetup = false }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.jakubfronczyk.northform.core.HRZones
@@ -188,11 +191,13 @@ private fun Input(
 
 /** One line of typed text, its [placeholder] in grey while empty. */
 @Composable
-private fun Field(value: String, label: String, style: TextStyle, placeholder: String?, keyboard: KeyboardType, modifier: Modifier, onChange: (String) -> Unit) =
+private fun Field(value: String, label: String, style: TextStyle, placeholder: String?, keyboard: KeyboardType, modifier: Modifier, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
     BasicTextField(
         value, onChange, singleLine = true, modifier = modifier.semantics { contentDescription = label },
         textStyle = style.copy(color = Theme.text), cursorBrush = SolidColor(Theme.accent),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         decorationBox = { field ->
             Box {
                 if (value.isEmpty() && placeholder != null) Text(placeholder, style = style, color = Theme.text3, maxLines = 1)
@@ -200,3 +205,4 @@ private fun Field(value: String, label: String, style: TextStyle, placeholder: S
             }
         },
     )
+}
