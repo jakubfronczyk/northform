@@ -28,7 +28,7 @@ class CrashRecovery(private val store: RecordingStore) {
         val recording = store.unfinished() ?: return null
         val data = store.load(recording.id) ?: return null
         // The profile stored with the recording's metrics, else the current one. The port hands back no
-        // metrics (`RecordingData` has none), so until a D# adds them the current profile is the one reachable branch.
+        // metrics (`RecordingData` has none), so until a later change adds them the current profile is the one reachable branch.
         val config = RunConfig(recording.id, recording.type, profile, recording.tzOffset)
         val rebuilt = RunReducer.rebuild(config, data)
         val savedUntil = data.lastPersistedAt ?: recording.startUtc
@@ -41,8 +41,26 @@ class CrashRecovery(private val store: RecordingStore) {
         return UnfinishedRun(data, rebuilt, facts)
     }
 
-    /** The recording's state as the store holds it now — not as it was at boot. */
-    suspend fun storedState(run: UnfinishedRun): RecordingState? = store.load(run.id)?.recording?.state
+    /** What a Continue came to. */
+    sealed interface ContinueOutcome {
+        /** The store still holds the recording as active: the caller resumes it. */
+        data object Resume : ContinueOutcome
+
+        /** The store holds it in another state ([stored]; null when it is gone): it was saved instead and there is nothing to resume. */
+        data class SavedInstead(val stored: RecordingState?) : ContinueOutcome
+    }
+
+    /**
+     * Continue, judged against the store as it is now, not as it was at boot: only a recording still `active` can be
+     * resumed. One already stopped (a crash after the stop, or a Save that got halfway) has nothing to resume, so the
+     * answer is saved instead.
+     */
+    suspend fun continueOrSave(run: UnfinishedRun, answer: CrashPrompt.Resolution.Continue): ContinueOutcome {
+        val stored = store.load(run.id)?.recording?.state
+        if (stored == RecordingState.Active) return ContinueOutcome.Resume
+        save(run, CrashPrompt.Resolution.Save(crashMark(answer.at), endAt = run.facts.savedUntil))
+        return ContinueOutcome.SavedInstead(stored)
+    }
 
     /**
      * Save: the recording ends at [answer]'s `endAt` (`savedUntil`, never at reopen) and goes to `computing`, where a

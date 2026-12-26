@@ -83,9 +83,32 @@ class CrashRecoveryTest {
     }
 
     @Test
-    fun stored_state_is_read_now_not_as_it_was_at_boot() = runTest {
+    fun continue_on_a_recording_the_store_still_holds_as_active_resumes_and_changes_nothing() = runTest {
         val run = crashedRun()
-        store.stop(run.id, at(62))
-        assertEquals(RecordingState.Stopping, recovery.storedState(run))
+        assertEquals(CrashRecovery.ContinueOutcome.Resume, recovery.continueOrSave(run, CrashPrompt.Resolution.Continue(at(362))))
+
+        val stored = store.load(run.id)!!
+        assertEquals(RecordingState.Active, stored.recording.state)
+        assertEquals(0, stored.events.count { it.kind == EventKind.CrashRecovered })
+    }
+
+    @Test
+    fun continue_on_a_recording_stopped_since_boot_saves_it_instead() = runTest {
+        val run = crashedRun() // the prompt was built while it was active
+        store.stop(run.id, at(62)) // a Save that got halfway
+
+        val outcome = recovery.continueOrSave(run, CrashPrompt.Resolution.Continue(at(362)))
+
+        assertEquals(CrashRecovery.ContinueOutcome.SavedInstead(RecordingState.Stopping), outcome)
+        assertEquals(RecordingState.Computing, store.load(run.id)!!.recording.state)
+    }
+
+    @Test
+    fun continue_on_a_recording_that_is_gone_saves_nothing_and_resumes_nothing() = runTest {
+        val run = crashedRun()
+        store.delete(run.id)
+
+        assertEquals(CrashRecovery.ContinueOutcome.SavedInstead(null), recovery.continueOrSave(run, CrashPrompt.Resolution.Continue(at(362))))
+        assertNull(store.load(run.id))
     }
 }

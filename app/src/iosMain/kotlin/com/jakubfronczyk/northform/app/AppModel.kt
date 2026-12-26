@@ -16,7 +16,6 @@ import com.jakubfronczyk.northform.run.EndResult
 import com.jakubfronczyk.northform.run.SummaryEdits
 import com.jakubfronczyk.northform.run.SummarySession
 import com.jakubfronczyk.northform.run.CrashPrompt
-import com.jakubfronczyk.northform.run.crashMark
 import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -136,20 +135,19 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         }
         if (!answering.compareAndSet(false, true)) return deps.log("run $id crash: $choice ignored (an answer is being settled)")
         when (resolution) {
-            // Continue only resumes a recording the store still holds as `active`: one already stopped (a crash after
-            // the stop, or a Save that got halfway) has nothing to resume, so the answer is saved instead.
             is CrashPrompt.Resolution.Continue -> {
                 val launched = openRun {
                     try {
-                        val stored = runCatching { recovery.storedState(run) }.getOrElse { deps.log("run $id crash: continue failed: $it"); return@openRun null }
-                        if (stored != RecordingState.Active) {
-                            deps.log("run $id crash: continue refused (stored $stored), saving")
-                            runCatching { recovery.save(run, CrashPrompt.Resolution.Save(crashMark(resolution.at), endAt = run.facts.savedUntil)) }
-                                .onSuccess { _unfinished.value = null; deps.log("run $id crash: saved → computing") }
-                                .onFailure { deps.log("run $id crash: save failed: $it") }
-                            return@openRun null
+                        when (val outcome = runCatching { recovery.continueOrSave(run, resolution) }
+                            .getOrElse { deps.log("run $id crash: continue failed: $it"); return@openRun null }) {
+                            is CrashRecovery.ContinueOutcome.SavedInstead -> {
+                                _unfinished.value = null
+                                deps.log("run $id crash: continue refused (stored ${outcome.stored}), saved → computing")
+                                null
+                            }
+                            CrashRecovery.ContinueOutcome.Resume ->
+                                ActiveRun.resume(deps, scope, run, resolution.at).also { _unfinished.value = null; deps.log("run $id crash: continued") }
                         }
-                        ActiveRun.resume(deps, scope, run, resolution.at).also { _unfinished.value = null; deps.log("run $id crash: continued") }
                     } finally {
                         answering.store(false)
                     }
