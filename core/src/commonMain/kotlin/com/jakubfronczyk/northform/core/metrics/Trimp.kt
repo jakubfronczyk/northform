@@ -34,7 +34,7 @@ object Trimp {
         }
     }
 
-    /** Session RPE load (Foster 2001): RPE 0–10 × active minutes. Shown next to TRIMP, never added to it (Q2). */
+    /** Session RPE load (Foster 2001): RPE 0–10 × active minutes. Shown next to TRIMP, never added to it. */
     fun sRpe(rpe: Int, active: Duration): Double {
         require(rpe in 0..10) { "rpe $rpe" }
         return rpe * active.toDouble(DurationUnit.MINUTES)

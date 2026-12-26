@@ -49,7 +49,7 @@ final class LiveActivityController: NSObject, LiveActivityListener {
             activity = started
             pending = Self.serve(started)
         } catch {
-            // On a free team a provisioning refusal shows up here (Q5). Goes to the app's one log, not a print.
+            // On a free team a provisioning refusal shows up here. Goes to the app's one log, not a print.
             LiveActivityBridge.shared.log(message: "liveactivity request failed: \(error)")
         }
     }

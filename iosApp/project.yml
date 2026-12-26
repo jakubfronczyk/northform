@@ -101,7 +101,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jakubfronczyk.northform.widget   # 2nd App ID: counts toward the free team's 10/7-day and 3-apps-per-device caps (Q5)
+        PRODUCT_BUNDLE_IDENTIFIER: com.jakubfronczyk.northform.widget   # 2nd App ID: counts toward the free team's 10/7-day and 3-apps-per-device caps
     configFiles:
       Debug: Configuration/Local.xcconfig
       Release: Configuration/Local.xcconfig

@@ -101,7 +101,7 @@ fun LiveRunScreen(
 }
 
 /**
- * Shown only after a drag took the map off the route end (U5): one tap puts the camera back to following.
+ * Shown only after a drag took the map off the route end: one tap puts the camera back to following.
  * Reads the shared [LocalMapCamera]; whatever draws the map reports the drag to the same camera.
  */
 @Composable
