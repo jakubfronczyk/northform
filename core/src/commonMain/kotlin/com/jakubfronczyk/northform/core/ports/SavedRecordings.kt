@@ -31,7 +31,7 @@ data class SavedRow(val recording: Recording, val metrics: List<MetricResult>)
 
 /**
  * What a store adds for [SavedRecordings], beside the frozen port like [ReliabilityStore]: the saved rows, newest
- * first. Turning them into headlines (and computing the ones saved before Save stored them) is the engine's.
+ * first. Turning them into headlines (and computing the ones saved before Save stored them) is the run's.
  */
 interface SavedRows {
     suspend fun savedNewestFirst(limit: Int): List<SavedRow>

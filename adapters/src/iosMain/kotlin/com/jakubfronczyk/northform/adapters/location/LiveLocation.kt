@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * GPS as the engine sees it. The brain for location: mapping, filtering and the restart.
+ * GPS as the run sees it. The brain for location: mapping, filtering and the restart.
  * The Swift forwarder only hands over `CLLocation + stationary`.
  *
  * When the updates end by themselves (error, lost signal) while `fixes()` still has a collector,

@@ -21,7 +21,7 @@ import kotlin.time.Instant
 
 /**
  * Previews only: a 52:40 run and a 40:00 walk as the store would hold them after the cool-down, run
- * through the real [RunSummary.compute] so every preview number is one the engine would show. The
+ * through the real [RunSummary.compute] so every preview number is one the run would show. The
  * run has one sensor drop (12 s) and a 10 s pause; the walk has no heart rate at all.
  */
 object FakeSummary {

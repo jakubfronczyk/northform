@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Instant
 
 /**
- * The `HeartRateSensor` fake engine and replay tests drive by hand: the test [set]s each state and emits
+ * The `HeartRateSensor` fake the run and replay tests drive by hand: the test [set]s each state and emits
  * samples on [hr]. It keeps the port's promise like the real sensor: every change reaches every
  * collector in order, two set at one instant included, through the same [SensorStateBroadcaster].
  * `connect`/`disconnect` answer at once ([clock] stamps them): there is no radio to wait for.

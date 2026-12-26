@@ -7,7 +7,7 @@ import kotlin.time.Instant
 // Swift `struct` wrappers → Kotlin `value class`; Swift string-raw-value enums → `enum class` with
 // a `wire` name (what the fixture format and the store write).
 
-/** A UUID string; the engine never mints one (the session does). */
+/** A UUID string; the run never mints one (the session does). */
 @JvmInline
 value class RecordingId(val value: String)
 

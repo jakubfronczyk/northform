@@ -19,7 +19,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * The run engine: a pure function of state and input. No clock, no I/O,
+ * The run reducer: a pure function of state and input. No clock, no I/O,
  * no randomness, so the same inputs always give the same run — in tests, in the app and on crash
  * resume. Its pace output on the two real recordings is pinned to the original (non-public) Swift
  * build's hash in `RealRecordingsTest`, so a behaviour change here fails that test.

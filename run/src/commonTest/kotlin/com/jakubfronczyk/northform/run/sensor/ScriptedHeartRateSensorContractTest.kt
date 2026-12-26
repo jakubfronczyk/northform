@@ -7,7 +7,7 @@ import com.jakubfronczyk.northform.testing.virtualWallClock
 import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
 
-/** On the hand-driven fake the engine and replay tests use: it must keep the port's promise too, or a test on it proves nothing. */
+/** On the hand-driven fake the run and replay tests use: it must keep the port's promise too, or a test on it proves nothing. */
 class ScriptedHeartRateSensorContractTest : HeartRateSensorContract() {
     // The shared cases, run on this implementation.
     @Test override fun a_drop_is_delivered_as_lost_then_connecting_at_one_instant_then_connected() = super.a_drop_is_delivered_as_lost_then_connecting_at_one_instant_then_connected()

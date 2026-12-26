@@ -1,10 +1,10 @@
 # Northform
 
 Run and walk recorder for iPhone in Kotlin Multiplatform: heart rate from a Polar Verity Sense
-over raw Bluetooth GATT, GPS, a pure recording engine that replays real runs bit for bit.
+over raw Bluetooth GATT, GPS, a pure run recorder that replays real runs bit for bit.
 
 **Two real recordings, a 4.8 km run and a 3.0 km walk of about 40 minutes each, replay through the
-engine and reproduce the pace series of the original Swift build tick for tick: 5,143 ticks, to
+run module and reproduce the pace series of the original Swift build tick for tick: 5,143 ticks, to
 0.001 s/km.** No phone or sensor needed.
 
 | Claim | Where it comes from |
@@ -15,7 +15,7 @@ engine and reproduce the pace series of the original Swift build tick for tick: 
 | state rebuilt from the database equals the live state at save checkpoints | `RealRecordingsTest.rebuild_matches_live_on_real_runs` |
 
 The Swift build this app was ported from is not public. Its output on both recordings was hashed
-before the port, and the hash is pinned in the test, so any change in the Kotlin engine's pace
+before the port, and the hash is pinned in the test, so any change in the Kotlin run module's pace
 values shows up as a failing test.
 
 ---
@@ -32,7 +32,7 @@ function, every input carries the time it was taken, and every real run can be s
 fed back through the same code in a unit test.
 
 ```
-  Verity Sense            engine (time the input was taken)     reliability log
+  Verity Sense            :run (time the input was taken)       reliability log
      │ HR samples ──────▶ │                                     │
      │ ✗ link lost        │ 60.2 s  sensorLost                  │ 1 drop
      │                    │ 65.0 s  hrLost   (5 s, no sample)   │ reconnect 15.0 s
@@ -181,7 +181,7 @@ example's placeholder is enough to build and run there.
 
 In Xcode pick the `Northform` scheme and any iPhone simulator, then ⌘R. The app detects the
 simulator and records from a bundled fixture instead of Bluetooth and GPS: tap Run, and
-`straight-run-3min` plays in real time through the live engine, store and Live Activity, with its
+`straight-run-3min` plays in real time through the live run module, store and Live Activity, with its
 sensor drop at 60 s and its pause. `NorthformApp.HARDCODED_PROFILE` (in
 `app/src/iosMain/.../NorthformApp.kt`) starts the install with a sample profile so it opens on Today;
 set it to `false` to go through first-launch Setup.

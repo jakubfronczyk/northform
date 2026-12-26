@@ -61,7 +61,7 @@ class SummaryModelTest {
     }
 }
 
-/** The preview fixture goes through the real engine: it must compute, and show the artboard's headline numbers. */
+/** The preview fixture goes through the real run summary: it must compute, and show the artboard's headline numbers. */
 class FakeSummaryTest {
     @Test
     fun the_run_fixture_shows_the_artboard_numbers() {

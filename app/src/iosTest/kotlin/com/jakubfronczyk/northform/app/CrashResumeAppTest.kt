@@ -167,7 +167,7 @@ class CrashResumeAppTest {
             model.resolveUnfinished(CrashChoice.Save); runCurrent()
             assertNull(model.unfinished.value)
             val saved = assertNotNull(store.load(seeded))
-            assertEquals(RecordingState.Computing, saved.recording.state, "where a normally closed run sits (engine/04 picks it up)")
+            assertEquals(RecordingState.Computing, saved.recording.state, "where a normally closed run sits (the app finds it at launch)")
             assertEquals(t0 + 30.seconds, saved.recording.endUtc, "the run ends where the store last heard from it, not at reopen")
             assertEquals(EventKind.Stop, saved.events.last().kind)
             assertEquals(30, saved.hr.size)

@@ -58,7 +58,7 @@ class LiveLocationMappingTest {
             timestamp = NSDate.dateWithTimeIntervalSince1970(at.epochSeconds.toDouble()),
         )
 
-    /** One update through the real adapter: the fix as the engine would receive it. */
+    /** One update through the real adapter: the fix as the run would receive it. */
     private fun TestScope.fixFrom(location: CLLocation, stationary: Boolean): LocationFix {
         val updates = FakeUpdates()
         val received = ArrayList<LocationFix>()

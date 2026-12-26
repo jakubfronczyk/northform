@@ -20,8 +20,8 @@ import kotlin.time.Instant
 /**
  * Recordings kept in memory with the same rules as the real store.
  * Synchronous and plain (no coroutines), so the reducer harness and the tests can drive it directly;
- * `:replay`'s `InMemoryRecordingStore` wraps it behind the suspend port. Lives in `:run` so the
- * engine's own tests can use it without depending on `:replay`.
+ * `:replay`'s `InMemoryRecordingStore` wraps it behind the suspend port. Lives in `:run` so its
+ * own tests can use it without depending on `:replay`.
  *
  * Swift's struct had value semantics (a copy per checkpoint); here [copy] does that explicitly.
  */
