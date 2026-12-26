@@ -30,7 +30,7 @@ object Type {
 
     /** The countdown's "Put your phone in your pocket". */
     val countdownHeadline = text(20, FontWeight.SemiBold)
-    /** The cool-down's "0:38" inside its ring (`Cooldown.dc.html`: 72 px, 800, 78 %, line-height 1). */
+    /** The cool-down's "0:38" inside its ring (72 px, 800, 78 %, line-height 1). */
     val cooldownLeft = number(72, FontWeight.ExtraBold, family = Fonts.narrowest).tight()
     /** The cool-down's "Now" heart rate (40 px, 700, 85 %, line-height 1). */
     val cooldownNow = number(40, FontWeight.Bold, family = Fonts.condensed).tight()
@@ -38,7 +38,7 @@ object Type {
     val lead = text(16).copy(lineHeight = 22.4.sp)
     /** " bpm" after a cool-down value (13 px, 500). */
     val smallUnit = text(13, FontWeight.Medium)
-    /** The countdown's number inside its ring (`Countdown.dc.html`: 190 px, 800, 78 %, line-height 1). */
+    /** The countdown's number inside its ring (190 px, 800, 78 %, line-height 1). */
     val countdown = number(190, FontWeight.ExtraBold, family = Fonts.narrowest).tight()
 
     // Hoisted once: these sit on the 1 Hz live screen.

@@ -9,10 +9,10 @@ import com.jakubfronczyk.northform.engine.run.compute
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * [SavedRecordings] over any store (today-screen spec): the headline is read from the stored metric rows; a recording
+ * [SavedRecordings] over any store: the headline is read from the stored metric rows; a recording
  * saved before Save stored them is computed from its streams on read and not written back (no backfill).
  *
- * history-screen/01: one recording whose numbers cannot be read or computed is left out and [log]ged, so a damaged
+ * One recording whose numbers cannot be read or computed is left out and [log]ged, so a damaged
  * recording never takes the whole list (History reads everything) down with it.
  */
 class StoredSavedRecordings(

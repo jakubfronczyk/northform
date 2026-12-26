@@ -54,7 +54,7 @@ class ZoneTest {
         assertEquals(listOf(0.5, 0.6, 0.7, 0.8, 0.9, null), all.map { it.upperFraction })
     }
 
-    /** SU2: boundaries are %HRR, so a new HRmax moves the bpm bounds and keeps the fractions. */
+    /** Boundaries are %HRR, so a new HRmax moves the bpm bounds and keeps the fractions. */
     @Test
     fun an_hrmax_change_keeps_the_percent_boundaries() {
         val edited = HRZones(listOf(0.55, 0.65, 0.72, 0.82, 0.92))

@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The `northform-backup` v1 file (persistence/04, D26): bit for bit both ways, readable, versioned. */
+/** The `northform-backup` v1 file: bit for bit both ways, readable, versioned. */
 class BackupCodecTest {
     private val t0 = Instant.parse("2026-10-10T06:00:00.123456789Z")
     private val exportedAt = Instant.parse("2026-10-11T12:00:00Z")

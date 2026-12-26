@@ -5,7 +5,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import com.jakubfronczyk.northform.ui.theme.Theme
 
-/** Formatting for run numbers (metric, D53). Pure string work, no locale. */
+/** Formatting for run numbers (metric). Pure string work, no locale. */
 object RunFormat {
     /** 5:12 style, or "–:––" when hidden. */
     fun pace(secondsPerKm: Double?): String {
@@ -36,7 +36,7 @@ object RunFormat {
         return "${(secondsOfDay / 3600).toInt().pad2()}:${(secondsOfDay / 60 % 60).toInt().pad2()}"
     }
 
-    /** "Tue 30 Sep" in a recording's own time zone (the Summary's date line, R27); [withYear] adds " 2024". */
+    /** "Tue 30 Sep" in a recording's own time zone (the Summary's date line); [withYear] adds " 2024". */
     fun date(instant: Instant, tzOffset: Int, withYear: Boolean = false): String {
         val d = civil(instant, tzOffset)
         return "${WEEKDAYS[d.weekday]} ${d.day} ${MONTHS[d.month - 1]}" + if (withYear) " ${d.year}" else ""

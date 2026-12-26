@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** engine/04: the summary built from the stored recording once the run is in `computing`. */
+/** The summary built from the stored recording once the run is in `computing`. */
 class RunSummaryTest {
     private val profile = RunHarness.config.profile
 
@@ -72,7 +72,7 @@ class RunSummaryTest {
         assertEquals(HrRecovery.Readings(atStop = 150, later = 180), summary.hrRecoveryReadings)
     }
 
-    /** summary-screen/04: the map's line is the counted route, broken at the pause (D40: a pause is a route break). */
+    /** The map's line is the counted route, broken at the pause (a pause is a route break). */
     @Test
     fun the_route_is_replayed_from_the_fixes_with_a_break_at_the_pause() {
         val summary = RunSummary.compute(played().stored, profile)
@@ -81,7 +81,7 @@ class RunSummaryTest {
         assertTrue(summary.route.segments.first().first().startsSegment)
     }
 
-    /** summary-screen/03: the chart's series stops at the stop, like the averages. */
+    /** The chart's series stops at the stop, like the averages. */
     @Test
     fun the_heart_rate_series_covers_the_effort_only() {
         val summary = RunSummary.compute(played().stored, profile)
@@ -97,7 +97,7 @@ class RunSummaryTest {
         assertEquals(55.seconds, summary.totalTime)
         assertEquals(10.seconds, summary.pausedTime)
         assertEquals(45.seconds, summary.activeTime)
-        assertEquals(run.state.snapshot.distance, summary.distance, "D111: the number the run screen showed")
+        assertEquals(run.state.snapshot.distance, summary.distance, "the number the run screen showed")
         assertTrue(summary.distance > 100, "${summary.distance} m")
         assertTrue(abs(summary.avgPace!! - 45.0 / summary.distance * 1000) < 1e-9)
         assertEquals(1, summary.splits.size)
@@ -111,7 +111,7 @@ class RunSummaryTest {
     fun the_distance_fold_counts_exactly_what_the_rebuild_counts() {
         for (run in listOf(played(), played(skipCooldown = true))) {
             val stored = run.stored
-            assertEquals(RunReducer.rebuild(RunHarness.config, stored).progress.distance, RunReducer.distance(stored), "D111, bit for bit")
+            assertEquals(RunReducer.rebuild(RunHarness.config, stored).progress.distance, RunReducer.distance(stored), "bit for bit")
         }
     }
 
@@ -153,7 +153,7 @@ class RunSummaryTest {
         assertEquals(emptyList(), store.records.metrics(data.recording.id))
     }
 
-    // ── The crash gap (R28 Continue, D40): a pause, left out like any other ──────────────────────
+    // ── The crash gap (Continue): a pause, left out like any other ──────────────────────
 
     /**
      * Active from 5 s, runs north 3 m/s with HR 150 (`lostFrom`: HR and GPS go silent from that second on, a
@@ -183,8 +183,8 @@ class RunSummaryTest {
     @Test
     fun a_continued_crash_is_a_pause_so_pace_is_the_real_pace_and_the_gap_distance_is_not_bridged() {
         val summary = RunSummary.compute(crashedAndContinued().stored, profile)
-        assertEquals(155.seconds, summary.totalTime, "total time keeps the gap (D28)")
-        assertEquals(40.seconds, summary.pausedTime, "the gap 60 → 100 s is a pause (D40)")
+        assertEquals(155.seconds, summary.totalTime, "total time keeps the gap")
+        assertEquals(40.seconds, summary.pausedTime, "the gap 60 → 100 s is a pause")
         assertEquals(115.seconds, summary.activeTime)
         // 5 → 60 s and 101 → 160 s at 3 m/s; the 60 → 101 s stretch (123 m) is a route break, not counted.
         assertEquals(3.0 * (55 + 59), summary.distance, 3.0)
@@ -215,7 +215,7 @@ class RunSummaryTest {
 
     @Test
     fun save_after_crash_counts_the_crash_in_the_summary() {
-        // D32/D40: the Save path writes CrashRecovered at the answer, after the run's end (savedUntil = stoppedAt, D30).
+        // The Save path writes CrashRecovered at the answer, after the run's end (savedUntil = stoppedAt).
         val data = played().stored
         val saved = data.copy(events = data.events + RecordingEvent(at(500), EventKind.CrashRecovered, EventSource.Auto))
         assertEquals(1, RunSummary.compute(saved, profile).quality.crashes, "a saved crashed run must not look like a normal finish")

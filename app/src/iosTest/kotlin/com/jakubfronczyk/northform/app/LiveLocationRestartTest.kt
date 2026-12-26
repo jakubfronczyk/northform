@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** D101 on a virtual clock: the forwarder ends by itself, Kotlin restarts it with 2 · 4 · 8 · 16 · 30 s. */
+/** On a virtual clock: the forwarder ends by itself, Kotlin restarts it with 2 · 4 · 8 · 16 · 30 s. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
 class LiveLocationRestartTest {
     private val start = Instant.parse("2026-10-08T10:00:00Z")
@@ -116,7 +116,7 @@ class LiveLocationRestartTest {
         assertEquals("location denied: no restart", log.last())
     }
 
-    // ── adapters/03: denied, restricted and re-granted mid-run ───────────────────────────────
+    // ── denied, restricted and re-granted mid-run ───────────────────────────────
 
     @Test
     fun does_not_restart_when_location_is_restricted() = runTest {
@@ -168,7 +168,7 @@ class LiveLocationRestartTest {
         assertEquals(before + 1, updates.starts, "nobody listens: no restart")
     }
 
-    // ── adapters/05: the adapter owns the keep-alive ─────────────────────────────────────────
+    // ── the adapter owns the keep-alive ─────────────────────────────────────────
 
     @Test
     fun holds_the_keep_alive_before_gps_starts_and_releases_it_after_gps_stops_when_the_collector_leaves() = runTest {
@@ -179,7 +179,7 @@ class LiveLocationRestartTest {
         assertEquals(listOf("hold", "start"), trace, "the session is held before the first fix can arrive")
 
         updates.end(); advanceTimeBy(2.seconds); runCurrent()
-        assertEquals(listOf("hold", "start", "start"), trace, "a D101 restart keeps the one hold")
+        assertEquals(listOf("hold", "start", "start"), trace, "a restart keeps the one hold")
 
         job.cancel(); runCurrent()
         assertEquals(listOf("hold", "start", "start", "stop", "release"), trace, "GPS stops, then the keep-alive goes, exactly once")

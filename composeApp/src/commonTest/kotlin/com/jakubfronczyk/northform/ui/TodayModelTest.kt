@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The Today artboard as a table over [TodayModel.from] (today-screen/01–03). */
+/** The Today artboard as a table over [TodayModel.from]. */
 class TodayModelTest {
     /** Wed 1 Oct 2025, 09:00 in UTC+2. */
     private val now = Instant.parse("2025-10-01T07:00:00Z")

@@ -40,10 +40,10 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The start gate (Gate artboard; R24, E1, E13): the map
+ * The start gate (Gate artboard): the map
  * with a back button and the type chip on top, a card with the heart-rate, GPS and battery rows,
- * the E1 warning, then Start (held until HR ✓ + GPS ✓) with "Start anyway" under it. Both send the
- * same `Start` (option A of engine/01). Every string comes from [GateModel].
+ * the warning, then Start (held until HR ✓ + GPS ✓) with "Start anyway" under it. Both send the
+ * same `Start` (option A). Every string comes from [GateModel].
  */
 @Composable
 fun GateScreen(
@@ -142,7 +142,7 @@ private fun ReadinessCard(model: GateModel, gate: GateContext) {
                 }
             }
         }
-        // run-flow-ui/07: the reason is the row's sub (13 regular, text2, as on SetupPermissions); Open Settings
+        // The reason is the row's sub (13 regular, text2, as on SetupPermissions); Open Settings
         // (outlined, as on Setup) on its own line below, only when the runner can change it.
         val openSettings = gate.openLocationSettings
         if (model.location?.openSettings == true && openSettings != null) {

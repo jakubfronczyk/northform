@@ -8,12 +8,12 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * engine/03 "done when": the bundled recordings replayed through the harness give the counts the log shows.
+ * "done when": the bundled recordings replayed through the harness give the counts the log shows.
  * Three fixtures script exactly one drop: run-1-park `lost` 1708.021 s → `connected` 1738.899 s (lines 3139 → 3171),
  * run-2-walk `lost` 1047.832 s → `connected` 1061.767 s (lines 2116 → 2135), straight-run-3min `lost` 60.2 s →
  * `connected` 75.2 s (lines 124 → 140). The lost seconds are pinned from the Kotlin replay (deterministic): the
  * reducer's 5 s HR rule covers each drop plus the quiet stretches of a real sensor; the real runs' GPS loss is
- * their stretches of fixes worse than 50 m or 10 s apart (R26), unrelated to the drop.
+ * their stretches of fixes worse than 50 m or 10 s apart, unrelated to the drop.
  */
 class ReliabilityPinTest {
 

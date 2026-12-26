@@ -22,7 +22,7 @@ data class Pan(val eastMetres: Double = 0.0, val northMetres: Double = 0.0) {
  * recomposes the re-center button and the canvas on each change; the rule itself is plain Kotlin.
  */
 class MapCamera(
-    /** The Summary's camera (summary-screen/04): the whole route in view once, then free pan/zoom; never follows, no re-center. */
+    /** The Summary's camera: the whole route in view once, then free pan/zoom; never follows, no re-center. */
     val fitted: Boolean = false,
 ) {
     var following by mutableStateOf(!fitted)
@@ -68,7 +68,7 @@ object RouteProjection {
     fun metresPerPixel(widthPx: Float, heightPx: Float): Double = SPAN_METRES / min(widthPx, heightPx).coerceAtLeast(1f)
 
     /**
-     * A fitted camera's window (summary-screen/04): the route's extent plus a margin on each side, never under
+     * A fitted camera's window: the route's extent plus a margin on each side, never under
      * [SPAN_METRES] / 3 so a short run is not a dot. The centre is the extent's middle, as a [Pan] from the route end.
      */
     data class Fit(val spanMetres: Double, val centre: Pan)

@@ -14,15 +14,15 @@ internal const val NO_VALUE = "—"
 /**
  * Everything the LiveDark artboard shows, as plain values: one pure function of the snapshot and the
  * moment it is drawn, so the screen only lays out and the rules are table-tested without Compose.
- * The live run's numbers, plus the design's paused pill, zone bar and Avg/Max row (H1).
+ * The live run's numbers, plus the design's paused pill, zone bar and Avg/Max row.
  */
 data class LiveRunModel(
     /** "Paused · 0:42" — how long the run has been paused; null while running. */
     val pausedFor: Duration?,
-    /** Current pace (D106), rounded to 5 s/km (D22); [NO_VALUE] while paused, under 20 m, or with GPS lost. */
+    /** Current pace, rounded to 5 s/km; [NO_VALUE] while paused, under 20 m, or with GPS lost. */
     val pace: String,
     val paceDimmed: Boolean,
-    /** Split pace of the current km; the secondary line (D106). */
+    /** Split pace of the current km; the secondary line. */
     val split: String,
     val hr: Hr,
     /** Running averages survive a sensor drop; [NO_VALUE] only before the first sample. */

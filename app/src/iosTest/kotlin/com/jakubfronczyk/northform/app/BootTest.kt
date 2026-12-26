@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 import kotlin.time.TimeSource
 
 /**
- * D9 enforcement, runs on `iosSimulatorArm64Test` (`just test-sim`). The simulator has no Bluetooth
+ * Enforcement, runs on `iosSimulatorArm64Test` (`just test-sim`). The simulator has no Bluetooth
  * radio, but constructing a `CBCentralManager` is legal there (state = unsupported), so "the central
  * exists when boot() returns" is checkable off-device. The ORDER proof (willRestoreState after boot)
  * is spike step 4b on the phone.

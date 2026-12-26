@@ -9,8 +9,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * R0 / D76 — the run tag suggested from the recording (spec 08 "Run tag suggestion", rules ◻),
- * first match wins: intervals · tempo · long · easy. A walk has no tag (D15). The user can
+ * The run tag suggested from the recording:
+ * first match wins: intervals · tempo · long · easy. A walk has no tag. The user can
  * change it on the summary; this only proposes.
  *
  * Intervals, made precise: the held HR intervals ([HrStream]) are classed *high* (≥ Z4), *low*
@@ -20,13 +20,13 @@ import kotlin.time.Duration.Companion.seconds
  * followed by a counting high; three swings need four counting highs around three lows.
  */
 object RunTagSuggestion {
-    /** ◻ Each leg of a swing must hold this long. */
+    /** Each leg of a swing must hold this long. */
     val swingHold: Duration = 30.seconds
     const val swings = 3
-    /** ◻ Tempo: this long in Z3–Z4. */
+    /** Tempo: this long in Z3–Z4. */
     val tempoTime: Duration = 20.minutes
     val tempoZones = 3..4
-    /** ◻ Long: by total time or by distance. */
+    /** Long: by total time or by distance. */
     val longTime: Duration = 75.minutes
     const val longDistance = 15_000.0
     const val highZone = 4
@@ -34,19 +34,19 @@ object RunTagSuggestion {
 
     /**
      * @param samples the recording's heart-rate samples up to the stop (cool-down excluded), in time order.
-     * @param totalTime stop − start, pauses included (spec 08 "Total time").
+     * @param totalTime stop − start, pauses included.
      * @param distance metres counted (the live distance).
      */
     fun suggest(type: RecordingType, samples: List<HrSample>, profile: Profile, totalTime: Duration, distance: Double): RunTag? =
         suggest(type, samples, profile, totalTime, distance) { TimeInZone.compute(samples, profile) }
 
-    /** [suggest] with H3 of [samples] already computed by the caller (the summary shows it too). */
+    /** [suggest] with of [samples] already computed by the caller (the summary shows it too). */
     fun suggest(
         type: RecordingType, samples: List<HrSample>, profile: Profile, totalTime: Duration, distance: Double,
         timeInZone: Map<Zone, Duration>,
     ): RunTag? = suggest(type, samples, profile, totalTime, distance) { timeInZone }
 
-    /** H3 is asked for lazily: only a run that is not intervals reads it. */
+    /** Is asked for lazily: only a run that is not intervals reads it. */
     private inline fun suggest(
         type: RecordingType, samples: List<HrSample>, profile: Profile, totalTime: Duration, distance: Double,
         timeInZone: () -> Map<Zone, Duration>,

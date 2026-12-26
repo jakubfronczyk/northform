@@ -35,7 +35,7 @@ object Theme {
     val inset = Color(0xFF1B1C1E)
     /** The red of a destructive word: the crash prompt's Delete run, Settings' Forget sensor. */
     val danger = Color(0xFFFF6961)
-    /** The filled confirm of the shared destructive sheet (`DeleteConfirm.dc.html`). */
+    /** The filled confirm of the shared destructive sheet. */
     val destructive = Color(0xFFB83A2E)
     /** The dim behind a bottom sheet: the shared confirm, the crash prompt (black at 60 %). */
     val scrim = Color(0x99000000)
@@ -64,7 +64,7 @@ object Theme {
     /** A recording type's colour (the gate chip, Today's dots and thumbnail): a run in the accent, a walk in grey. */
     fun of(type: RecordingType) = if (type == RecordingType.Run) accent else text2
 
-    /** Zone colours by number, Z0 first. The names live on `core` `Zone.name` (D29): one table. */
+    /** Zone colours by number, Z0 first. The names live on `core` `Zone.name`: one table. */
     val zoneColors = listOf(
         Color(0xFF6B6C70),
         Color(0xFF9CA3AF),
@@ -74,6 +74,6 @@ object Theme {
         Color(0xFFEF4444),
     )
 
-    /** Ink on a zone's colour (Setup's zone pills): light on Z0's grey, dark on the rest (`SetupZones.dc.html`). */
+    /** Ink on a zone's colour (Setup's zone pills): light on Z0's grey, dark on the rest. */
     fun onZone(zone: Int) = if (zone == 0) text else bg
 }

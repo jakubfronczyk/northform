@@ -89,12 +89,16 @@ build file declares, so breaking the rule is a compile error rather than a revie
 |---|---|---|
 | `:core` | model, port interfaces, GATT parsers, metrics | nothing |
 | `:engine` | reducer, session mailbox, `SensorLink` | `:core` |
+| `:gym` | gym domain and its store port (empty skeleton) | `:core` |
+| `:diet` | diet domain and its store port (empty skeleton) | `:core` |
 | `:persistence` | SQLDelight store, schema migrations, backup codec | `:core` |
 | `:replay` | fixture codec, bundled fixtures, the real-recording tests | `:core`, `:engine`, `:persistence` |
 | `:testSupport` | reducer harness and run helpers, used by tests only | `:core`, `:engine` |
 | `:adapters` | iOS CoreBluetooth, location, notifications, Live Activity bridge | `:core`, `:engine` |
 | `:composeApp` | Compose Multiplatform UI | `:core`, `:engine`, never `:adapters` |
 | `:app` | composition root, the dynamic framework Xcode embeds | all of the above |
+
+Adding a feature: [`docs/adding-a-feature.md`](docs/adding-a-feature.md).
 
 `:core`, `:engine`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
 suite runs without Xcode.

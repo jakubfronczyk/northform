@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** The zone editor's rules (`ZoneEditor.dc.html`) as a table over [ZoneEditor] (profile-settings/04). */
+/** The zone editor's rules as a table over [ZoneEditor]. */
 class ZoneEditorTest {
     private val profile = Profile(Instant.parse("1996-03-14T00:00:00Z"), Sex.Male, 78.0, 182.0, hrMax = 187, hrRest = 60)
     private val standard = ZoneEditor.of(profile)

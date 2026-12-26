@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Swift shell (D16): no logic, three Kotlin symbols. SwiftUI lifecycle is scene-based, which is
+/// The Swift shell: no logic, three Kotlin symbols. SwiftUI lifecycle is scene-based, which is
 /// why the BLE restore identifier is a Kotlin constant and never read from launchOptions (always nil
 /// for scene apps — Apple, CBCentralManagerOptionRestoreIdentifierKey).
 @main

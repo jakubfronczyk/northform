@@ -6,7 +6,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 
 /**
- * A schema version as it shipped, pinned (persistence/03): its DDL frozen here while `Recording.sq` moves on
+ * A schema version as it shipped, pinned: its DDL frozen here while `Recording.sq` moves on
  * with every `.sqm`, so a test can build the database a phone has today and migrate it forward on both
  * platforms. The JVM test checks each against its committed snapshot `databases/<version>.db` column for
  * column. Idiom: an `abstract class` implementing the generated schema's interface,

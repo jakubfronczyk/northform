@@ -1,4 +1,4 @@
-// :composeApp — Compose Multiplatform UI. Sees :core and :engine, NEVER :adapters (D15/D16).
+// :composeApp — Compose Multiplatform UI. Sees :core and :engine, NEVER :adapters.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.composeMultiplatform)
@@ -16,7 +16,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
-            implementation("org.jetbrains.compose.ui:ui-tooling-preview:1.12.1") // androidx @Preview on the fakes (D110)
+            implementation("org.jetbrains.compose.ui:ui-tooling-preview:1.12.1") // androidx @Preview on the fakes
             implementation(libs.kotlinx.coroutines.core)
         }
         // Screen models are pure functions (table tests); the scripted FakeRunSession runs on runTest's
@@ -25,7 +25,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
-            implementation(project(":testSupport")) // D36: the HeartRateSensor contract, run on FakeHeartRateSensor too
+            implementation(project(":testSupport")) // the HeartRateSensor contract, run on FakeHeartRateSensor too
         }
     }
 }

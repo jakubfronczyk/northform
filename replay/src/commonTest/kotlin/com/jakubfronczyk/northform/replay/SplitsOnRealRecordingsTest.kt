@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 
-/** metrics/04 on the real recordings: the summary's split rows against the live run (D111, D121). */
+/** On the real recordings: the summary's split rows against the live run. */
 class SplitsOnRealRecordingsTest {
 
     private fun fmt(value: Double, decimals: Int): String {
@@ -44,7 +44,7 @@ class SplitsOnRealRecordingsTest {
         return Played(run, rows, script.meta.start)
     }
 
-    /** Done when: the summary's rows end exactly where the live `Split` events were recorded (the D121 moments pinned in `RealRecordingsTest`). */
+    /** Done when: the summary's rows end exactly where the live `Split` events were recorded (the moments pinned in `RealRecordingsTest`). */
     @Test
     fun summary_splits_equal_the_live_split_events() {
         val pinned = mapOf(

@@ -6,7 +6,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * SU6 / E14 — a heart rate above the profile's HRmax held for at least 10 s (◻ spec 08 "Invalid HR")
+ * A heart rate above the profile's HRmax held for at least 10 s
  * means the HRmax is too low: the summary offers the observed value, and only an accepted suggestion
  * recomputes anything. The samples themselves are kept (they are valid, 30–230); a sample over 230
  * is dropped before this runs and can never become a suggestion.

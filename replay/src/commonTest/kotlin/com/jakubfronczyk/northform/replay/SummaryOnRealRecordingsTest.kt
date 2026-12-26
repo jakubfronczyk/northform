@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** engine/04 end to end on run-1-park: stop → cool-down → computing → summary → saved rows → deleted. */
+/** End to end on run-1-park: stop → cool-down → computing → summary → saved rows → deleted. */
 class SummaryOnRealRecordingsTest {
 
     private fun computed(name: String): Pair<RunHarness, RunSummary> {
@@ -33,11 +33,11 @@ class SummaryOnRealRecordingsTest {
     @Test
     fun run_one_summary_is_filled_from_the_store_and_agrees_with_the_live_run() {
         val (run, summary) = computed("run-1-park")
-        assertTrue(abs(summary.distance - 4829.7) < 0.5, "${summary.distance} m: the pinned live distance (D111)")
+        assertTrue(abs(summary.distance - 4829.7) < 0.5, "${summary.distance} m: the pinned live distance")
         assertEquals(run.state.snapshot.distance, summary.distance)
         assertEquals(run.stored.events.filter { it.kind is EventKind.Split }.map { it.t }, summary.splits.filter { !it.partial }.map { it.endAt }, "splits == live split events")
         assertEquals(run.state.snapshot.totalTime, summary.totalTime)
-        // The metrics/01 pins (308 954 ms of Z0 …) counted from the Start TAP; the store holds samples from the run's
+        // The pins (308 954 ms of Z0 …) counted from the Start TAP; the store holds samples from the run's
         // start (tap + 5 s countdown), so the summary's Z0 is those 5 s shorter. Z1–Z5 are the same to the millisecond.
         assertEquals(listOf<Long>(303_973, 278_106, 580_272, 1_086_670, 190_918, 0), summary.timeInZone.values.map { it.inWholeMilliseconds })
         assertEquals(RunTag.Tempo, summary.suggestedTag)

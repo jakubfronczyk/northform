@@ -7,7 +7,7 @@ import kotlin.time.Instant
 // Swift `struct` wrappers → Kotlin `value class`; Swift string-raw-value enums → `enum class` with
 // a `wire` name (what the fixture format and the store write).
 
-/** A UUID string; the engine never mints one (the session does, D94). */
+/** A UUID string; the engine never mints one (the session does). */
 @JvmInline
 value class RecordingId(val value: String)
 
@@ -54,7 +54,7 @@ enum class EventSource(val wire: String) { Auto("auto"), Manual("manual") }
 
 /**
  * V1.0 event kinds. `Split` carries its index, so the hierarchy is a
- * sealed interface (D4), not an enum class.
+ * sealed interface, not an enum class.
  */
 sealed interface EventKind {
     data object Pause : EventKind
@@ -71,7 +71,7 @@ sealed interface EventKind {
     data object SensorLost : EventKind
     data object SensorReconnected : EventKind
     /**
-     * The phone's Bluetooth radio was off while the run needed the sensor (D31): recorded INSTEAD of
+     * The phone's Bluetooth radio was off while the run needed the sensor: recorded INSTEAD of
      * [SensorLost], so the reliability log counts it apart from drops (a stored event is permanent: an
      * off radio recorded as a drop would overcount drops for good). The link coming back is a
      * [SensorReconnected] as after a drop.
@@ -82,7 +82,7 @@ sealed interface EventKind {
     /** End of the 60 s heart-rate cool-down, or the skip. */
     data object CooldownEnd : EventKind
     /**
-     * The app reopened after a crash (D32): written whatever the user chose (Continue or Save; Delete removes
+     * The app reopened after a crash: written whatever the user chose (Continue or Save; Delete removes
      * the run), so a run a crash interrupted never looks like a normal finish.
      */
     data object CrashRecovered : EventKind

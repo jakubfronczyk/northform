@@ -6,7 +6,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.jakubfronczyk.northform.core.RecordingType
 import com.jakubfronczyk.northform.core.RunTag
 
-// History (history-screen/01, 02) on Today's fake week.
+// History on Today's fake week.
 @Composable
 private fun previewHistory(saved: SavedList, filter: HistoryFilter = HistoryFilter()) =
     HistoryScreen(HistoryModel.from(saved, filter, previewNow), onFilter = {}, back = {}, retry = {}, openRecording = {})

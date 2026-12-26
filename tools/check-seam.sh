@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# D16: the Swift seam is "dumb hands". This script fails CI when iosApp/ grows a brain.
+# the Swift seam is "dumb hands". This script fails CI when iosApp/ grows a brain.
 #  1. Every Kotlin symbol used from Swift must be one of the three allowed surfaces.
 #  2. No Swift file may touch the APIs that belong to Kotlin iosMain (Bluetooth, notifications,
 #     CLLocationManager, timers, SQLite).
@@ -13,15 +13,15 @@ status=0
 #    other than the allow-list. The framework's module name is `Northform` (app/build.gradle.kts).
 allowed='NorthformApp|LocationUpdates|LocationSink|LiveActivityBridge|LiveActivityContent|LiveActivityListener|LiveActivityPhase|Cancellable'
 if grep -nE 'Northform\.[A-Z][A-Za-z]+' $swift_files | grep -vE "Northform\.(${allowed})\b" ; then
-    echo "check-seam: Swift references a Kotlin symbol outside the D16 allow-list" >&2
+    echo "check-seam: Swift references a Kotlin symbol outside the allow-list" >&2
     status=1
 fi
 
-# 2. Platform decision APIs that must live in Kotlin iosMain (D8, D9, D14).
+# 2. Platform decision APIs that must live in Kotlin iosMain.
 forbidden='CBCentralManager|CBPeripheral|UNUserNotificationCenter|CLLocationManager|Timer\.scheduled|DispatchSource\.makeTimerSource|sqlite3|UserDefaults'
 # Code only: `///` and `//` comment lines may name these APIs to explain why they are NOT here.
 if grep -nE "$forbidden" $swift_files | grep -vE '^[^:]+:[0-9]+:\s*//' ; then
-    echo "check-seam: Swift touches an API reserved for Kotlin (see D8/D9/D14)" >&2
+    echo "check-seam: Swift touches an API reserved for Kotlin" >&2
     status=1
 fi
 

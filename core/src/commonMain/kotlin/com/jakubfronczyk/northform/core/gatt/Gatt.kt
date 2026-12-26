@@ -3,7 +3,7 @@ package com.jakubfronczyk.northform.core.gatt
 import com.jakubfronczyk.northform.core.ports.GattUuid
 
 /**
- * The standard services the Verity Sense exposes and v1.0 reads (D8). Assigned numbers:
+ * The standard services the Verity Sense exposes and v1.0 reads. Assigned numbers:
  * https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers/uuids/service_uuids.yaml
  * https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers/uuids/characteristic_uuids.yaml
  * Polar's own SDK reads HR over exactly these (BleHrClient.swift: "180D"/"2a37"; BleBasClient.swift: "180F"/"2A19").

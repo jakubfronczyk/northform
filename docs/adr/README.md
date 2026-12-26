@@ -24,3 +24,5 @@ result of a real trade-off; anything less stays out. Numbered `NNNN-title.md`, a
 | [0007](0007-sqldelight-for-storage.md) | SQLDelight for storage | accepted |
 | [0008](0008-dynamic-kotlin-framework-embedded-by-xcode.md) | The Kotlin framework is dynamic and Xcode embeds and signs it | accepted |
 | [0009](0009-a-crash-gap-is-stored-as-a-pause.md) | A crash gap is stored as a pause | accepted |
+| [0010](0010-a-feature-is-a-pure-domain-module-and-adapters-implement-its-ports.md) | A feature is a pure domain module; adapters implement its ports | proposed |
+| [0011](0011-one-database-owned-by-persistence.md) | One database, owned by `:persistence` | proposed |

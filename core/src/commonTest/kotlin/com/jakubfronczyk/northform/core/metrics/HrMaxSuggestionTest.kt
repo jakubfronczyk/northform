@@ -70,7 +70,7 @@ class HrMaxSuggestionTest {
         assertEquals(null, HrMaxSuggestion.detect(emptyList(), profile))
     }
 
-    // ── profile snapshots (E15) ──────────────────────────────────────────────────────────────
+    // ── profile snapshots ──────────────────────────────────────────────────────────────
 
     private fun effort(): RecordingMetrics.Input {
         val samples = (0..600).map { hr(it.toDouble(), 150) } + (601..660).map { hr(it.toDouble(), 150 - (it - 600)) }
@@ -107,7 +107,7 @@ class HrMaxSuggestionTest {
         val ids = RecordingMetrics.compute(skipped, profile).map { it.metricId.value }
         assertTrue("hr_recovery" !in ids && "srpe" !in ids, "$ids")
         val walkOnly = RecordingMetrics.compute(effort().copy(recoveryApplies = false), profile).map { it.metricId.value }
-        assertTrue("hr_recovery" !in walkOnly, "D32: not for other recording types")
+        assertTrue("hr_recovery" !in walkOnly, "not for other recording types")
     }
 
     @Test

@@ -5,7 +5,7 @@ import com.jakubfronczyk.northform.core.RecordingEvent
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** One manual pause, `[from, until)` (D33). */
+/** One manual pause, `[from, until)`. */
 data class Pause(val from: Instant, val until: Instant) {
     val duration: Duration get() = until - from
 
@@ -14,9 +14,9 @@ data class Pause(val from: Instant, val until: Instant) {
 }
 
 /**
- * The pauses of a stored recording, and active time (total − paused, spec 08 "Active time") read
+ * The pauses of a stored recording, and active time (total − paused) read
  * from them: the summary's twin of the live `RunProgress.activeTime`, computed from the same
- * events the reducer recorded, so the two agree on every split (D121).
+ * events the reducer recorded, so the two agree on every split.
  */
 object Pauses {
     /** `Pause`/`Resume` events in order; a pause still open at [stoppedAt] ends there (hold-to-stop while paused closes it). */

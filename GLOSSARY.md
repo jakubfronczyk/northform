@@ -207,8 +207,32 @@ everything about a recording; the platform only carries out the effects (things 
 vibrate).
 
 **Port**:
-An interface the core defines (sensor, location, store, clock). Each platform plugs in the real
-implementation; tests plug in fakes or replay.
+An interface a domain module or the core defines (sensor, location, store, clock). Each platform plugs
+in the real implementation; tests plug in fakes or replay.
+
+**Feature**:
+A user-facing area of the app: run, gym, diet. Not a Gradle module: it is implemented by a domain
+module (for run, `:engine`), its screens and the adapters behind its ports.
+
+**Domain module**:
+A pure Kotlin module (`commonMain` only: no platform API, no I/O, no clock or dispatcher baked in)
+holding a feature's rules and the ports it owns. It depends on `:core` only.
+
+**Adapter module**:
+A module that implements ports for a store or a platform (`:persistence`, `:adapters`). It may depend
+on a domain module for a port that module owns; a domain module never depends on an adapter module.
+
+**Shell**:
+`:composeApp` and `:app`: the screens' host and the composition root. `:app` is the only module that
+sees every feature.
+
+**Shared kernel**:
+`:core`: the model and ports shared across features. Run's own parts that live there stay by history; a new
+type goes in only once two features use it.
+
+**Gym session**:
+One visit to train with weights, from starting it to finishing it. Not "workout".
+_Avoid_: workout
 
 **Gradle**:
 The build tool: compiles the Kotlin modules and runs the tests. `just` recipes call it.

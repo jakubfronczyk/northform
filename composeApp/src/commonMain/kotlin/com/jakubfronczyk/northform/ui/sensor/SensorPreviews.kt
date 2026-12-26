@@ -6,7 +6,7 @@ import com.jakubfronczyk.northform.core.DiscoveredSensor
 import com.jakubfronczyk.northform.core.SensorId
 import com.jakubfronczyk.northform.ui.sensor.SensorScreenModel.Mode
 
-// One preview per artboard variant (`Sensor.dc.html` modes + `oldFirmware`), from plain values.
+// One preview per artboard variant (the modes plus `oldFirmware`), from plain values.
 
 private val paired = FakeSensorDetails.sample
 private val connected = SensorScreenModel.Ui(Mode.Connected, paired, bpm = 74, battery = 82, firmware = "2.2.1")

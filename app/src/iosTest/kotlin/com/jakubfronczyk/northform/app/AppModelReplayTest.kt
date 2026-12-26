@@ -124,7 +124,7 @@ class AppModelReplayTest {
         assertTrue(phases.any { "→ gate" in it } && phases.any { "→ active" in it } && phases.any { "→ done" in it }, "lifecycle log: $phases")
     }
 
-    /** today-screen/04: the Walk tile's start records a walk, from the first row the store holds; the gate says so. */
+    /** The Walk tile's start records a walk, from the first row the store holds; the gate says so. */
     @Test
     fun the_walk_start_creates_a_recording_of_type_walk() = runTest {
         val store = InMemoryRecordingStore()
@@ -140,7 +140,7 @@ class AppModelReplayTest {
         assertEquals(RecordingType.Walk, assertNotNull(store.records.load(run.id)).recording.type)
     }
 
-    /** today-screen/01: Today reads the saved list at launch. */
+    /** Today reads the saved list at launch. */
     @Test
     fun the_saved_list_is_read_at_launch() = runTest {
         val store = InMemoryRecordingStore()
@@ -204,7 +204,7 @@ class AppModelReplayTest {
         backgroundScope,
     )
 
-    /** history-screen/01: one list for Today and History, so it holds every saved recording, not Today's three. */
+    /** One list for Today and History, so it holds every saved recording, not Today's three. */
     @Test
     fun the_saved_list_holds_every_saved_recording() = runTest {
         val five = (1..5).map { savedRun("r$it") }
@@ -225,7 +225,7 @@ class AppModelReplayTest {
         assertEquals(SavedList.Loading, model.saved.value)
     }
 
-    /** history-screen/01: a failed read is flagged for History and keeps the last list for Today. */
+    /** A failed read is flagged for History and keeps the last list for Today. */
     @Test
     fun a_failed_read_keeps_the_last_list_and_says_so() = runTest {
         var fail = false
@@ -253,7 +253,7 @@ class AppModelReplayTest {
         return run.id
     }
 
-    /** profile-settings/02: Export backup is busy while the file is written, then says where it went. */
+    /** Export backup is busy while the file is written, then says where it went. */
     @Test
     fun export_is_busy_while_writing_then_saved_and_a_second_tap_meanwhile_does_nothing() = runTest {
         val written = CompletableDeferred<String>()
@@ -281,7 +281,7 @@ class AppModelReplayTest {
         assertEquals(ExportState.Saved("b.json"), model.export.value)
     }
 
-    /** profile-settings/01: the stored profile, read at launch, is what a new run computes with. */
+    /** The stored profile, read at launch, is what a new run computes with. */
     @Test
     fun a_new_run_computes_with_the_stored_profile() = runTest {
         val store = InMemoryRecordingStore()
@@ -309,7 +309,7 @@ class AppModelReplayTest {
         assertEquals(mine, HardcodedProfile(stored, AppDeps.sampleProfile).profile())
     }
 
-    /** first-launch-setup/01: with no stored profile the app needs Setup, unknown until the launch read lands. */
+    /** With no stored profile the app needs Setup, unknown until the launch read lands. */
     @Test
     fun no_stored_profile_needs_setup_and_saving_step_one_ends_it() = runTest {
         val profiles = InMemoryProfileStore()
@@ -410,7 +410,7 @@ class AppModelReplayTest {
         assertEquals("disk full", model.profileSaveError.value)
     }
 
-    /** E15: an edit after a run was saved leaves its reopened Summary on the profile it was saved with. */
+    /** An edit after a run was saved leaves its reopened Summary on the profile it was saved with. */
     @Test
     fun a_profile_edit_leaves_a_reopened_saved_run_on_its_stored_profile() = runTest {
         val store = InMemoryRecordingStore()
@@ -424,7 +424,7 @@ class AppModelReplayTest {
         assertEquals(AppDeps.sampleProfile, assertIs<SummarySession.State.Ready>(assertNotNull(model.summary.value).state.value).summary.profile)
     }
 
-    /** profile-settings/03: Save in the profile editor stores it, and the next run computes with it. */
+    /** Save in the profile editor stores it, and the next run computes with it. */
     @Test
     fun a_saved_profile_reaches_the_store_and_the_next_run() = runTest {
         val store = InMemoryRecordingStore()
@@ -441,7 +441,7 @@ class AppModelReplayTest {
         assertTrue(store.records.metrics(id).all { it.profile == edited })
     }
 
-    /** profile-settings/01 (SU6): "Update" on the new-max card saves the new HRmax for the next runs. */
+    /** "Update" on the new-max card saves the new HRmax for the next runs. */
     @Test
     fun accepting_a_new_max_saves_it_to_the_profile() = runTest {
         val store = InMemoryRecordingStore()
@@ -462,7 +462,7 @@ class AppModelReplayTest {
         assertEquals(suggested, model.profile.value.hrMax)
     }
 
-    /** SU6 is not offered on a reopened run: Update there changes nothing. */
+    /** Is not offered on a reopened run: Update there changes nothing. */
     @Test
     fun update_on_a_reopened_run_saves_nothing() = runTest {
         val store = InMemoryRecordingStore()
@@ -477,7 +477,7 @@ class AppModelReplayTest {
         assertEquals(130, assertNotNull(profiles.profile()).hrMax)
     }
 
-    /** history-screen/03: a saved recording reopens read-only, computed with the profile it was saved with (D24). */
+    /** A saved recording reopens read-only, computed with the profile it was saved with. */
     @Test
     fun a_saved_recording_reopens_in_review_with_its_stored_profile_and_edits() = runTest {
         val store = InMemoryRecordingStore()
@@ -526,7 +526,7 @@ class AppModelReplayTest {
         assertEquals(emptyList(), model.saved.value.recordings)
     }
 
-    /** history-screen/03: the deleted row goes at once, so a re-read that fails cannot leave it on the list to tap. */
+    /** The deleted row goes at once, so a re-read that fails cannot leave it on the list to tap. */
     @Test
     fun a_deleted_recording_leaves_the_list_even_when_the_re_read_fails() = runTest {
         val store = InMemoryRecordingStore()
@@ -603,11 +603,11 @@ class AppModelReplayTest {
         val second = AppModel(replayDeps(script, store, RecordedAlerts()), backgroundScope)
         second.checkUnfinished(); runCurrent()
 
-        assertNotNull(second.unfinished.value, "the R28 prompt")
+        assertNotNull(second.unfinished.value, "the crash prompt")
         assertNull(second.summary.value)
     }
 
-    /** summary-screen/05: a recording a crash left in `computing` opens the Summary at launch, never the crash prompt. */
+    /** A recording a crash left in `computing` opens the Summary at launch, never the crash prompt. */
     @Test
     fun a_computing_recording_found_at_launch_opens_the_summary_not_the_crash_prompt() = runTest {
         val script = straightRun()
@@ -630,7 +630,7 @@ class AppModelReplayTest {
     }
 
     /**
-     * persistence/01: the same replay run on the store the phone boots with — `SqlRecordingStore` over
+     * The same replay run on the store the phone boots with — `SqlRecordingStore` over
      * the on-disk `nativeDriver()` (schema created on first open, synchronous=FULL), inside the
      * simulator sandbox. The file is deleted first, so a rerun never meets an old recording, and after.
      */
@@ -657,7 +657,7 @@ class AppModelReplayTest {
             val stored = assertNotNull(store.load(run.id), "the run is in SQLite")
             assertEquals(RecordingState.Computing, stored.recording.state)
             assertTrue(stored.hr.size > 100 && stored.fixes.size > 100, "${stored.hr.size} hr, ${stored.fixes.size} fixes")
-            assertEquals(stored.recording, store.unfinished(), "a crash here would find it (R28)")
+            assertEquals(stored.recording, store.unfinished(), "a crash here would find it")
             assertNotNull(store.reliability(run.id), "the reliability row is in SQLite too")
 
             assertNotNull(model.summary.value, "the Summary is up")

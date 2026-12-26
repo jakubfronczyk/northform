@@ -1,4 +1,4 @@
--- v3 → v4 (profile-settings/01): the runner's current profile. A new table, nothing existing changes; an existing
+-- v3 → v4: the runner's current profile. A new table, nothing existing changes; an existing
 -- install starts with no profile (the app falls back to the sample until one is saved). Must end at exactly what
 -- `Profile.sq` creates fresh. Never edit once shipped.
 CREATE TABLE profile (

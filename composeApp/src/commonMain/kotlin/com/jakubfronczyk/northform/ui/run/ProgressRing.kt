@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.Dp
 import com.jakubfronczyk.northform.ui.theme.Theme
 
 /**
- * The run flow's ring (`Countdown.dc.html`, `Cooldown.dc.html`): a [diameter] circle (measured on the stroke's centre
+ * The run flow's ring: a [diameter] circle (measured on the stroke's centre
  * line, the svg's `r`) in `Theme.track`, and over it the lit [fraction] in the accent, from 12 o'clock clockwise with
  * round ends. Nothing lit at 0.
  */

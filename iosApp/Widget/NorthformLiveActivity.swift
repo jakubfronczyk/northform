@@ -2,11 +2,11 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Render only (D11, R30: time, distance, the shown current pace (D38), HR, zone; no buttons). The clock is
+/// Render only (time, distance, the shown current pace, HR, zone; no buttons). The clock is
 /// `Text(timerInterval:)` so the lock screen ticks without updates from the app.
 ///
 /// DEV EXPLORATION (2026-10-18): a bold layout using the full 160 pt iOS allows, to see what the lock screen can
-/// carry. Not the LockScreen artboard (R30) — Jakub reviews all styling later; this is for building and testing.
+/// carry. Not the LockScreen artboard — Jakub reviews all styling later; this is for building and testing.
 @main
 struct NorthformWidgetBundle: WidgetBundle {
     var body: some Widget {
@@ -187,7 +187,7 @@ private struct Pill: View {
     }
 }
 
-// MARK: - Tokens (mirror `composeApp/.../ui/Theme.kt`; the widget links no Kotlin, D16)
+// MARK: - Tokens (mirror `composeApp/.../ui/Theme.kt`; the widget links no Kotlin)
 
 private enum Palette {
     static let bg = Color(red: 0x16 / 255, green: 0x17 / 255, blue: 0x18 / 255)

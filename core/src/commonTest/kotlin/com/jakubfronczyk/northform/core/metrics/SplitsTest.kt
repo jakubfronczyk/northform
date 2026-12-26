@@ -18,7 +18,7 @@ class SplitsTest {
     private fun event(s: Int, kind: EventKind, source: EventSource = EventSource.Auto) = RecordingEvent(at(s), kind, source)
     private fun fix(s: Int, altitude: Double) = LocationFix(at(s), 52.5, 13.4, horizontalAccuracy = 5.0, altitude = altitude)
 
-    // ── D121: the shared interpolation ────────────────────────────────────────────────────────
+    // ── the shared interpolation ────────────────────────────────────────────────────────
 
     @Test
     fun a_mark_inside_a_segment_is_reached_linearly_in_time() {
@@ -34,7 +34,7 @@ class SplitsTest {
     fun pace_is_seconds_per_km_from_50_m_and_the_mean_rounds_half_away_from_zero() {
         assertEquals(300.0, Splits.pace(150.seconds, 500.0))
         assertEquals(1000.0, Splits.pace(50.seconds, 50.0), "exactly the bar")
-        assertNull(Splits.pace(49.seconds, 49.9), "under the bar (D102)")
+        assertNull(Splits.pace(49.seconds, 49.9), "under the bar")
         assertEquals(145, HeartRate.mean(sum = 289, count = 2), "144.5 → 145")
         assertEquals(145, HeartRate.mean(listOf(HrSample(at(0), 140), HrSample(at(1), 149))))
         assertNull(HeartRate.mean(0, 0))
@@ -81,7 +81,7 @@ class SplitsTest {
     fun a_short_partial_km_has_no_pace_and_no_remainder_means_no_partial_row() {
         val rows = Splits.table(listOf(Splits.Mark(1, at(300))), at(0), at(310), totalDistance = 1040.0, pauses = emptyList(), hr = emptyList(), fixes = emptyList())
         assertEquals(2, rows.size)
-        assertNull(rows[1].pace, "40 m is under the 50 m bar (D102)")
+        assertNull(rows[1].pace, "40 m is under the 50 m bar")
         assertNull(rows[1].avgHr, "no samples")
         assertEquals(1, Splits.table(listOf(Splits.Mark(1, at(300))), at(0), at(300), totalDistance = 1000.0, pauses = emptyList(), hr = emptyList(), fixes = emptyList()).size)
     }

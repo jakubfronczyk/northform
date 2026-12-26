@@ -23,7 +23,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * today-screen/01 — what [StoredSavedRecordings] reads over every store: run once per adapter (in memory, SQLDelight)
+ * — what [StoredSavedRecordings] reads over every store: run once per adapter (in memory, SQLDelight)
  * with a fresh store per case, like [RecordingStoreContract].
  */
 class SavedRecordingsContract<S>(private val store: S) where S : RecordingStore, S : SavedRows {
@@ -76,7 +76,7 @@ class SavedRecordingsContract<S>(private val store: S) where S : RecordingStore,
         assertEquals(Headline(run.distance, 60.seconds, 50.seconds, 150), r.headline)
     }
 
-    /** history-screen/03 (D24): the profile the metrics were stored with, so a reopened Summary is computed as it was. */
+    /** The profile the metrics were stored with, so a reopened Summary is computed as it was. */
     suspend fun each_saved_recording_carries_the_profile_its_metrics_were_stored_with() {
         val stored = profile.copy(hrMax = 201)
         val data = data("run", 0)

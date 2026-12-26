@@ -22,7 +22,7 @@ class CrashPromptScreenTest {
         assertEquals(CrashChoice.Continue, early.main)
         assertEquals(CrashChoice.Save, late.main)
         assertEquals(listOf(CrashChoice.Continue, CrashChoice.Save, CrashChoice.Delete), early.inFixedOrder())
-        assertEquals(listOf(CrashChoice.Continue, CrashChoice.Save, CrashChoice.Delete), late.inFixedOrder(), "only the emphasis moves (D39)")
+        assertEquals(listOf(CrashChoice.Continue, CrashChoice.Save, CrashChoice.Delete), late.inFixedOrder(), "only the emphasis moves")
         assertEquals(listOf(CrashChoice.Save, CrashChoice.Delete), CrashPrompt.of(facts, savedUntil + 3.hours).inFixedOrder())
     }
 

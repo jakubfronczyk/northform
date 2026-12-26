@@ -9,25 +9,25 @@ import com.jakubfronczyk.northform.core.ports.RecordingData
 import com.jakubfronczyk.northform.core.ports.RecordingStore
 
 /**
- * A recording a crash left in `active`/`stopping`/`computing` (R28), as found at launch: its stored data,
+ * A recording a crash left in `active`/`stopping`/`computing`, as found at launch: its stored data,
  * the run rebuilt from it up to the last heartbeat, and the facts the prompt shows. Found and rebuilt
- * only: nothing runs until the user chooses (D9), and the rebuild is the same fold Continue starts from.
+ * only: nothing runs until the user chooses, and the rebuild is the same fold Continue starts from.
  */
 class UnfinishedRun(val data: RecordingData, val rebuilt: RunState, val facts: CrashFacts) {
     val id: RecordingId get() = data.recording.id
 }
 
-/** Finds and settles the recording a crash left behind: the store calls behind the R28 prompt's answers. */
+/** Finds and settles the recording a crash left behind: the store calls behind the prompt's answers. */
 class CrashRecovery(private val store: RecordingStore) {
 
     /**
-     * D9 step 4: `store.unfinished()`, then everything the prompt and a Continue need, read once.
-     * [profile] is the current one: a resumed run computes with it (D33).
+     * Step 4: `store.unfinished()`, then everything the prompt and a Continue need, read once.
+     * [profile] is the current one: a resumed run computes with it.
      */
     suspend fun find(profile: Profile): UnfinishedRun? {
         val recording = store.unfinished() ?: return null
         val data = store.load(recording.id) ?: return null
-        // D24: the profile stored with the recording's metrics, else the current one. The port hands back no
+        // The profile stored with the recording's metrics, else the current one. The port hands back no
         // metrics (`RecordingData` has none), so until a D# adds them the current profile is the one reachable branch.
         val config = RunConfig(recording.id, recording.type, profile, recording.tzOffset)
         val rebuilt = RunReducer.rebuild(config, data)
@@ -45,11 +45,11 @@ class CrashRecovery(private val store: RecordingStore) {
     suspend fun storedState(run: UnfinishedRun): RecordingState? = store.load(run.id)?.recording?.state
 
     /**
-     * Save: the recording ends at [answer]'s `endAt` (`savedUntil`, D30: never at reopen) and goes to `computing`, where a
+     * Save: the recording ends at [answer]'s `endAt` (`savedUntil`, never at reopen) and goes to `computing`, where a
      * normally closed run sits too; the summary path picks it up from there. Each attempt re-reads the
      * stored data and does only the steps left, so a retry after a half-done Save never repeats a step.
      *
-     * D32: while still `active`, the crash mark is flushed first, with the heartbeat it already has so "saved until" does
+     * While still `active`, the crash mark is flushed first, with the heartbeat it already has so "saved until" does
      * not move. It is stamped no earlier than that heartbeat (a wall clock moved backwards still lands it at or after it),
      * so a mark at or after `savedUntil` can only be this Save's own (a resumed run's mark is followed by its first flush's
      * later heartbeat): a retry finds it and skips it.

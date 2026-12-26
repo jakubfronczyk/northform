@@ -1,4 +1,4 @@
--- Schema v1 (D7/D12; the Swift D83 tables restated). From here on the schema changes only through .sqm
+-- Schema v1 (the Swift tables restated). From here on the schema changes only through.sqm
 -- migrations. Times are epoch NANOseconds (exactly what `Instant` carries, see Nanos.kt). Raw samples live in
 -- `stream_chunk` BLOBs, one chunk per kind per flush, encoded by `StreamCodec` (`codec` names the layout, so
 -- a v2 layout can coexist with v1 rows). Child rows belong to a recording by `recording_id`; foreign keys are
@@ -15,7 +15,7 @@ CREATE TABLE recording (
     end_utc INTEGER,                   -- epoch ns, written by stop
     rpe INTEGER,
     notes TEXT,
-    last_persisted_at INTEGER          -- epoch ns, the heartbeat (R28), written by flush
+    last_persisted_at INTEGER          -- epoch ns, the heartbeat, written by flush
 );
 
 CREATE TABLE event (

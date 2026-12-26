@@ -15,7 +15,7 @@ import kotlin.time.Instant
 private val cooldownSeconds = RunReducer.cooldown.inWholeSeconds.toInt()
 
 /**
- * The heart rate since the stop as the Cool-down screen saw it (run-flow-artboards): one point per whole second after
+ * The heart rate since the stop as the Cool-down screen saw it: one point per whole second after
  * the stop (`Cooldown.until` − `RunReducer.cooldown`), folded from the snapshots by [add]. A point is `hrNow`, or null
  * for a gap (the sensor lost, or a second the screen did not see). UI-side only: it lives as long as the screen, so a
  * rebuilt screen starts late with nulls before it and no [start]. The stored samples behind HR recovery are untouched.
@@ -38,7 +38,7 @@ data class CooldownTrace(val points: List<Int?> = emptyList()) {
 }
 
 /**
- * The Cool-down artboard (`Cooldown.dc.html`, run-flow-artboards) as one pure
+ * The Cool-down artboard as one pure
  * function of the snapshot at `RunPhase.Cooldown` (its `until`, `hrNow`, `hrLost`, the totals frozen at stop), the run's
  * clock and the screen's [CooldownTrace]. The screen only lays it out; table-tested in `CooldownModelTest`.
  */

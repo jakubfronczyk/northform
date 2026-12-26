@@ -7,8 +7,8 @@ name: Northform
 options:
   bundleIdPrefix: com.jakubfronczyk
   deploymentTarget:
-    iOS: "18.0"            # D15 said 17 for CBConnectPeripheralOptionEnableAutoReconnect / CLBackgroundActivitySession,
-                           # but `CLLocationUpdate.stationary` (D10's whole reason) is iOS 18+. The 16e ships iOS 18+. → amend D15 to 18.
+    iOS: "18.0"            # 17 would do for CBConnectPeripheralOptionEnableAutoReconnect / CLBackgroundActivitySession,
+                           # but `CLLocationUpdate.stationary` (the whole reason for the Swift GPS forwarder) is iOS 18+. The 16e ships iOS 18+.
   createIntermediateGroups: true
 configs:
   Debug: debug
@@ -37,7 +37,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: "Northform reads your heart rate from the Polar Verity Sense."
         NSLocationWhenInUseUsageDescription: "Northform records your route and distance while you run."
         NSSupportsLiveActivities: true
-        CADisableMinimumFrameDurationOnPhone: true   # D13: lets Compose vote for 120 Hz
+        CADisableMinimumFrameDurationOnPhone: true   # lets Compose vote for 120 Hz
         UIBackgroundModes: [bluetooth-central, location]
         # Documents/Recordings (debug run fixtures) shows up in the Files app under "Northform" and can be copied off.
         UIFileSharingEnabled: true
@@ -53,7 +53,7 @@ targets:
         # fail with "Cannot find type … in scope". Display/product name stays Northform.
         PRODUCT_NAME: Northform
         PRODUCT_MODULE_NAME: NorthformIOS
-        # Only the APP links the Kotlin framework; the widget must not (it's pure SwiftUI, D16).
+        # Only the APP links the Kotlin framework; the widget must not (it's pure SwiftUI).
         # The framework is DYNAMIC (app/build.gradle.kts) and Xcode embeds + signs it like any other
         # framework (`dependencies` below, via the stable `current` symlink the script maintains). The script
         # declares the framework as its output, so Xcode's copy + re-sign wait for it and run whenever the Kotlin

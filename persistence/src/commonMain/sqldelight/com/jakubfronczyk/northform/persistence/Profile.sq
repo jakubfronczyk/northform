@@ -1,4 +1,4 @@
--- Schema v4 (profile-settings/01): the runner's current profile, one row (`id = 1`). Columns as the metric rows'
+-- Schema v4: the runner's current profile, one row (`id = 1`). Columns as the metric rows'
 -- profile snapshot (Recording.sq), so the two read the same way. Created for an existing database by
 -- `migrations/3.sqm`; this file is the same table for a fresh install. Primary data, not a cache: a later migration
 -- must ALTER or copy it, never drop it.

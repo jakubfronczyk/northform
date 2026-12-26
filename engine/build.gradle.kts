@@ -1,4 +1,4 @@
-// :engine — reducer · session mailbox · SensorLink · GattHeartRateSensor. Pure Kotlin over :core (D15).
+// :engine — reducer · session mailbox · SensorLink · GattHeartRateSensor. Pure Kotlin over :core.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }

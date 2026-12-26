@@ -10,7 +10,7 @@ import com.jakubfronczyk.northform.core.RecordingState
 import com.jakubfronczyk.northform.core.RunTag
 import kotlin.time.Instant
 
-// Ported from the original Swift build (frozen contract, D92/D109 there).
+// Ported from the original Swift build (frozen contract there).
 
 /** Everything written in one flush (at most every 5 s), as one transaction. */
 data class FlushBatch(
@@ -18,7 +18,7 @@ data class FlushBatch(
     val hr: List<HrSample> = emptyList(),
     val fixes: List<LocationFix> = emptyList(),
     val events: List<RecordingEvent> = emptyList(),
-    /** Heartbeat: after a crash, everything after this counts as lost HR and GPS (R28). */
+    /** Heartbeat: after a crash, everything after this counts as lost HR and GPS. */
     val persistedAt: Instant,
 )
 
@@ -54,7 +54,7 @@ interface RecordingStore {
     /** Summary → Save; state → `saved`. */
     suspend fun saveSummary(id: RecordingId, tag: RunTag?, rpe: Int?, notes: String?, metrics: List<MetricResult>)
     suspend fun delete(id: RecordingId)
-    /** The recording a crash left in `active`, `stopping` or `computing`, if any (R28). */
+    /** The recording a crash left in `active`, `stopping` or `computing`, if any. */
     suspend fun unfinished(): Recording?
     suspend fun load(id: RecordingId): RecordingData?
 }

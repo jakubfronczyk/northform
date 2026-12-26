@@ -23,7 +23,7 @@ data class RunState(
 }
 
 /**
- * Everything that happened in the run. Rule (D94 of the Swift build): every
+ * Everything that happened in the run. Rule: every
  * field can be rebuilt from the persisted recording by `RunReducer.rebuild`.
  */
 data class RunProgress(
@@ -37,15 +37,15 @@ data class RunProgress(
     // Heart
     val lastHr: HrSample? = null,
     val hrLost: Boolean = false,
-    /** D35: the moment [hrLost] turned true (its `HrLost` event's time); null while it is false. */
+    /** The moment [hrLost] turned true (its `HrLost` event's time); null while it is false. */
     val hrLostSince: Instant? = null,
-    /** The alert for the current loss has played (D108). */
+    /** The alert for the current loss has played. */
     val hrLostAlerted: Boolean = false,
     val hrSum: Int = 0,
     val hrCount: Int = 0,
     val hrMax: Int? = null,
     val sensorLost: Boolean = false,
-    // Start gate (R24, D20): what the gate has seen BEFORE the run starts. Seen, not recorded: never
+    // Start gate: what the gate has seen BEFORE the run starts. Seen, not recorded: never
     // stored, never averaged, cleared by `begun`. The snapshot turns it into HR ✓ / GPS ✓.
     /** Latest valid sample before start: HR ✓ while it is younger than `RunReducer.hrLostAfter` (aged by the tick). */
     val gateHr: HrSample? = null,
@@ -57,12 +57,12 @@ data class RunProgress(
     /** Latest fix of any accuracy: for GPS-lost timing and out-of-order checks. */
     val lastFix: LocationFix? = null,
     val gpsLost: Boolean = false,
-    /** D42: the moment [gpsLost] turned true (its `GpsLost` event's time); null while it is false. */
+    /** The moment [gpsLost] turned true (its `GpsLost` event's time); null while it is false. */
     val gpsLostSince: Instant? = null,
-    /** GPS distance: smoothing, moving gate, bridging, route breaks (D107, D111). */
+    /** GPS distance: smoothing, moving gate, bridging, route breaks. */
     val tracker: DistanceTracker = DistanceTracker(),
     val distance: Double = 0.0,
-    /** How fast you run now (D106): fed the counted distance, cleared at pause and resume. */
+    /** How fast you run now: fed the counted distance, cleared at pause and resume. */
     val currentPace: CurrentPace = CurrentPace(),
     // Splits
     val splitIndex: Int = 0,
@@ -81,13 +81,13 @@ data class RunProgress(
     /**
      * The moment the countdown ends. The ONE start path: the live reducer's
      * `begin` and `rebuild` both go through here, so a resumed run starts from the same state as a
-     * live one (D94). What the gate saw ends here.
+     * live one. What the gate saw ends here.
      */
     fun begun(at: Instant): RunProgress =
         copy(phase = RunPhase.Active, startedAt = at, countdownTicksSent = 0, gateHr = null, gateGoodFixes = 0)
 
     /**
-     * R24 before the run starts (`Gate` and `Countdown`): HR ✓ = a valid sample in the last 5 s (the
+     * Before the run starts (`Gate` and `Countdown`): HR ✓ = a valid sample in the last 5 s (the
      * same 5 s as HR lost), GPS ✓ = 3 consecutive fixes ≤ 20 m. Aged by `lastTick`; a sample newer
      * than the last tick is fresh by definition.
      */
@@ -97,8 +97,8 @@ data class RunProgress(
 
     /**
      * Before start the snapshot carries the gate's readiness in the fields the
-     * screens already read: `hrLost`/`gpsLost` = not ready (R24), `hrNow` = the live bpm. After start
-     * they mean what they always meant (R25, R26).
+     * screens already read: `hrLost`/`gpsLost` = not ready, `hrNow` = the live bpm. After start
+     * they mean what they always meant.
      */
     fun snapshot(config: RunConfig): RunSnapshot {
         val profile = config.profile

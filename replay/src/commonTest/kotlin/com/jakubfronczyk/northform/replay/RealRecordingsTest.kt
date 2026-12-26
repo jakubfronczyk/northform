@@ -68,7 +68,7 @@ class RealRecordingsTest {
         return "${scaled / scale}.${(scaled % scale).toString().padStart(decimals, '0')}"
     }
 
-    // ── GPS distance: the pinned totals (D107 as built) ──────────────────────────
+    // ── GPS distance: the pinned totals (as built) ──────────────────────────
 
     @Test
     fun real_recording_totals_stay_put() {
@@ -185,7 +185,7 @@ class RealRecordingsTest {
         }
     }
 
-    /** D94: everything in RunProgress can be rebuilt from the store, compared at flushes. */
+    /** Everything in RunProgress can be rebuilt from the store, compared at flushes. */
     private fun checkRebuild(script: ReplayScript, name: String, tickOffset: Duration, confirmAfter: Int = 0, every: Int = 1, minimumFlushes: Int = 36) {
         val run = play(script, tickOffset = tickOffset, confirmAfter = confirmAfter)
         assertTrue(run.checkpoints.size >= minimumFlushes, "$name: ${run.checkpoints.size} flushes")
@@ -200,7 +200,7 @@ class RealRecordingsTest {
                 live.progress, rebuilt.progress,
                 "$name, ticks +$tickOffset, confirm after $confirmAfter: at ${(heartbeat - script.meta.start).inSecondsDouble} s",
             )
-            // D35: what the screen reads, the loss start and the type included.
+            // What the screen reads, the loss start and the type included.
             assertEquals(live.snapshot, rebuilt.snapshot, "$name snapshot at ${(heartbeat - script.meta.start).inSecondsDouble} s")
         }
     }
@@ -255,7 +255,7 @@ class RealRecordingsTest {
         assertTrue(abs(rebuilt.progress.distance - 60) < 0.5, "${rebuilt.progress.distance} m: the rebuild counts it too")
     }
 
-    /** D113: fixes to 60.0 s, the next at 70.5 s, live ticks at x.7 — a GPS gap is judged from the fixes alone. */
+    /** Fixes to 60.0 s, the next at 70.5 s, live ticks at x.7 — a GPS gap is judged from the fixes alone. */
     @Test
     fun rebuild_matches_live_across_a_gap_near_ten_seconds() {
         val inputs = ArrayList<ReplayInput>()
@@ -271,7 +271,7 @@ class RealRecordingsTest {
     }
 
     /**
-     * D31: Bluetooth switched off mid-run is stored as `BluetoothOff` (not a drop), and the rebuild replays it
+     * Bluetooth switched off mid-run is stored as `BluetoothOff` (not a drop), and the rebuild replays it
      * as the same sensor state, so live and rebuilt progress agree through the off → reconnect.
      */
     @Test
@@ -329,7 +329,7 @@ class RealRecordingsTest {
 
     private class Pinned(val ticks: Int, val swiftHash: ULong, val spots: Map<Int, String>, val splits: List<String>)
 
-    /** Pinned in Swift 2026-10-05 (aa1e554, then D121). The hash is of the whole "%.3f" series. */
+    /** Pinned in Swift 2026-10-05 (aa1e554, then). The hash is of the whole "%.3f" series. */
     private val pinned = mapOf(
         "run-1-park" to Pinned(
             ticks = 2613, swiftHash = 0xda5eb2d789651319uL,
@@ -354,7 +354,7 @@ class RealRecordingsTest {
         }
     }
 
-    // ── R24 start gate on the real recordings (run 1 started in a stairwell: run-start-flow/01) ─
+    // ── start gate on the real recordings (run 1 started in a stairwell: run-start-flow/01) ─
 
     /**
      * "HR ✓/✗ GPS ✓/✗" as the gate saw it the moment Start was tapped, and when GPS would have been ready
@@ -429,7 +429,7 @@ class RealRecordingsTest {
 
     private fun List<Double>.p95() = this[((size - 1) * 0.95).toInt()]
 
-    /** Run 1 (42 min in a park, real GPS): measured p95 7.1, max 36.8 s/km on D107 distance. */
+    /** Run 1 (42 min in a park, real GPS): measured p95 7.1, max 36.8 s/km on distance. */
     @Test
     fun run_one_current_pace_is_steady() {
         val changes = paceChanges(paceSeries(bundled("run-1-park")))
@@ -438,7 +438,7 @@ class RealRecordingsTest {
         assertTrue(changes.last() <= 45, "max ${changes.last()} s/km per tick")
     }
 
-    /** Run 2 (41 min steady walk): measured p95 25.8 s/km with D107, 34.7 with D102. */
+    /** Run 2 (41 min steady walk): measured p95 25.8 s/km with, 34.7 with. */
     @Test
     fun run_two_current_pace_is_steady_at_a_constant_walk() {
         val changes = paceChanges(paceSeries(bundled("run-2-walk")))
@@ -459,7 +459,7 @@ class RealRecordingsTest {
     }
 
     /**
-     * D22 (Swift D122): the SHOWN pace steps in 5 s/km, so it changes on far fewer ticks than the raw D106
+     * The SHOWN pace steps in 5 s/km, so it changes on far fewer ticks than the raw
      * pace behind it. Pinned on runs 1–2 (`ShownPace.step = 5`); the raw rate is pinned too, so a change in
      * either side of the rule is seen.
      */
@@ -483,7 +483,7 @@ class RealRecordingsTest {
 
     // ── HR lost alert — run 2 ─────────────────────────────────────────────────────
 
-    /** The sensor went quiet 5.6 s then delivered a burst; a tick landed in between (ticks at .93). One real loss buzzes. */
+    /** The sensor went quiet 5.6 s then delivered a burst; a tick landed in between (ticks at.93). One real loss buzzes. */
     @Test
     fun run_two_buzzes_for_the_real_loss_only() {
         val run = RunHarness(RunHarness.config)

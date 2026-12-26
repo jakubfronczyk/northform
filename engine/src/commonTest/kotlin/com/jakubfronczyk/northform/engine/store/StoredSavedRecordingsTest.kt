@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.coroutines.cancellation.CancellationException
 
-/** history-screen/01: one damaged recording never fails the list (History reads everything). */
+/** One damaged recording never fails the list (History reads everything). */
 class StoredSavedRecordingsTest {
     private fun data(id: String, startS: Int) = RecordingData(
         recording = Recording(id = RecordingId(id), type = RecordingType.Run, state = RecordingState.Computing, startUtc = at(startS), tzOffset = 0, endUtc = at(startS + 60)),

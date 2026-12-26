@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * R24 / D20 (run 1 started in a stairwell): before the run starts the reducer reports whether HR and GPS
+ * (run 1 started in a stairwell): before the run starts the reducer reports whether HR and GPS
  * are good enough to start. HR ✓ = a sample in the last 5 s · GPS ✓ = 3 consecutive fixes ≤ 20 m. The
  * gate screen reads it off the snapshot: at `Gate`/`Countdown`, `hrLost == false` is HR ✓, `gpsLost ==
  * false` is GPS ✓, `hrNow` is the live bpm. Readiness is derived state — reduced from `Hr`/`Fix`, aged by
@@ -72,7 +72,7 @@ class StartGateTest {
     @Test
     fun an_invalid_sample_does_not_count_at_the_gate_either() {
         val run = gate()
-        run.send(hr(1, 20)) // below 30 bpm (D119)
+        run.send(hr(1, 20)) // below 30 bpm
         assertTrue(run.state.snapshot.hrLost)
         assertNull(run.state.snapshot.hrNow)
     }
@@ -107,7 +107,7 @@ class StartGateTest {
         assertFalse(run.state.snapshot.hrLost)
     }
 
-    /** D20's other half: "Start anyway" is always allowed — today every Start opens the countdown (see the ticket's decision). */
+    /** The other half: "Start anyway" is always allowed — today every Start opens the countdown (see the ticket's decision). */
     @Test
     fun start_opens_the_countdown_whether_ready_or_not() {
         val run = gate()

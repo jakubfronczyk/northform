@@ -34,7 +34,7 @@ import kotlin.time.Instant
  *
  * Swift `Broadcaster.events()` (deliver to whoever listens now) → `MutableSharedFlow` with a buffer;
  * `Broadcaster.state()` (replay the latest) → [SensorStateBroadcaster], not a `StateFlow`: the port
- * promises every state change in order, none merged (D36), and a fixture's drop is `lost` and `connecting`
+ * promises every state change in order, none merged, and a fixture's drop is `lost` and `connecting`
  * at one instant — a conflating `StateFlow` handed collectors only the `connecting`.
  */
 class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
@@ -45,7 +45,7 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
     private val _userActions = MutableSharedFlow<ReplayInput.User>(extraBufferCapacity = 64)
     private val playing = Mutex()
 
-    /** Every sensor state change in order, starting with the current one (D36). */
+    /** Every sensor state change in order, starting with the current one. */
     val sensorStates: SharedFlow<SensorStateChange> = states.changes
     val heartRate = _heartRate.asSharedFlow()
     val fixes = _fixes.asSharedFlow()
@@ -80,12 +80,12 @@ class ReplayTimeline(val script: ReplayScript, val wallClock: WallClock) {
         }
     }
 
-    /** The fixture's user actions (pause, stop …). Test-only by design (replay/01): the app has no tapper to drive, so `RecordingSessionLiveTest` and the tap round trip feed these to `session.send`. */
+    /** The fixture's user actions (pause, stop …). Test-only by design: the app has no tapper to drive, so `RecordingSessionLiveTest` and the tap round trip feed these to `session.send`. */
     fun userActions(): Flow<ReplayInput.User> = _userActions
 
     internal fun setSensorState(state: SensorState) = publish(state, wallClock.now())
 
-    /** One change, never merged with the next (D36); the same state again is no change, whatever its time (D100). */
+    /** One change, never merged with the next; the same state again is no change, whatever its time. */
     private fun publish(state: SensorState, at: Instant) {
         states.publish(next(state, at, states.latest))
     }

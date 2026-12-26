@@ -20,7 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The runner's profile for this launch (profile-settings spec): the stored one once read, the fallback until one
+ * The runner's profile for this launch: the stored one once read, the fallback until one
  * is saved. Reads once at creation; every edit shows at once and is written behind it. Lock-free on the read path
  * (state flows written by compare-and-set), one mutex only around the store *writes*.
  */
@@ -58,7 +58,7 @@ class ProfileHolder(
 
     /**
      * The launch read of the stored profile, once, started with the holder. Everything that computes with the profile
-     * awaits it, so a run started as the app opens still uses the stored one: its metrics keep that profile for good (D24).
+     * awaits it, so a run started as the app opens still uses the stored one: its metrics keep that profile for good.
      */
     private val read: Deferred<Unit> = scope.async {
         try {

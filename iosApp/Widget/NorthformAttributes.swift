@@ -1,7 +1,7 @@
 import ActivityKit
 import Foundation
 
-/// Mirror of Kotlin's `LiveActivityContent` (D11). Compiled into BOTH the app and the widget extension
+/// Mirror of Kotlin's `LiveActivityContent`. Compiled into BOTH the app and the widget extension
 /// (project.yml) — ActivityKit requires the same type on both sides. Data only.
 struct NorthformAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
@@ -12,10 +12,10 @@ struct NorthformAttributes: ActivityAttributes {
         var hrBpm: Int?
         var hrLost: Bool
         var gpsLost: Bool
-        /// Zone 0–5 and its name (D23, D29); nil with `hrBpm`.
+        /// Zone 0–5 and its name; nil with `hrBpm`.
         var zoneNumber: Int?
         var zoneName: String?
-        /// "Run" / "Walk" (D35).
+        /// "Run" / "Walk".
         var typeName: String
         var paused: Bool
         var done: Bool

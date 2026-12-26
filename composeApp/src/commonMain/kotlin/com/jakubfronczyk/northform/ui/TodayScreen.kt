@@ -41,9 +41,9 @@ import com.jakubfronczyk.northform.ui.theme.Theme
 import com.jakubfronczyk.northform.ui.theme.Type
 
 /**
- * The Today artboard (`Today.dc.html`, today-screen spec): the date, the sensor card, the Run and Walk tiles, the
+ * The Today artboard: the date, the sensor card, the Run and Walk tiles, the
  * latest saved recording, Recent and "See all history". Lays out a [TodayModel]; decides nothing. The card, row and
- * history taps are History's (app-ui/02) and do nothing until it lands.
+ * history taps are History's and do nothing until it lands.
  */
 @Composable
 fun TodayScreen(
@@ -52,7 +52,7 @@ fun TodayScreen(
     openSensor: () -> Unit,
     openRecording: (RecordingId) -> Unit,
     openHistory: () -> Unit,
-    /** The gear, top right (profile-settings spec). */
+    /** The gear, top right. */
     openSettings: () -> Unit,
 ) {
     Column(

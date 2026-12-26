@@ -7,9 +7,9 @@ import com.jakubfronczyk.northform.ui.sensor.PairedSensorInfo
 import kotlin.time.Instant
 
 /**
- * Everything the Settings artboard (`Settings.dc.html`) shows, as plain values (profile-settings spec): one pure
+ * Everything the Settings artboard shows, as plain values: one pure
  * function of the profile, the paired sensor and the export, so the screen only lays out ([TodayModel]'s pattern).
- * Not shown, by the spec: Permissions and "max estimated" (first-launch Setup), "clock set" (D17), "Last export".
+ * Not shown: Permissions and "max estimated" (first-launch Setup), "clock set", "Last export".
  */
 data class SettingsModel(
     /** "30 · 78 kg · 182 cm". */
@@ -54,7 +54,7 @@ data class SettingsModel(
                     if (connected) Status("Connected", ok = true) else Status("Not connected", ok = false))
             },
             units = "Metric (km, kg, 24 h)",
-            // Backup v1 carries the runs and their streams, not the current profile (D26): the copy says what it holds.
+            // Backup v1 carries the runs and their streams, not the current profile: the copy says what it holds.
             backupDetail = "All runs and raw streams, saved to Files.",
             export = when (export) {
                 ExportState.Idle -> Export("Export backup", enabled = true, line = null)

@@ -15,7 +15,7 @@ value class GattUuid(val short: String) {
 }
 
 /**
- * The "dumb hands" transport port (D8). It carries NO policy: it is a thin, event-shaped mirror of
+ * The "dumb hands" transport port. It carries NO policy: it is a thin, event-shaped mirror of
  * what a BLE central (CoreBluetooth on iOS, BluetoothGatt on Android) can be told and will report.
  * Every decision — what to do on a drop, when to back off, what "ready" means — is `SensorLink`
  * in :engine. An implementation must never call back into the app; it only emits [events].
@@ -60,7 +60,7 @@ sealed interface BleEvent {
     /**
      * iOS relaunched the app in the background and handed back the peripherals that were connected
      * or had a pending connection (`CBCentralManagerRestoredStatePeripheralsKey`). The link machine
-     * adopts one as `wanted` (D9 step 4).
+     * adopts one as `wanted` (step 4).
      */
     data class Restored(val peripherals: List<RestoredPeripheral>) : BleEvent
     data class RestoredPeripheral(val id: SensorId, val name: String?, val connected: Boolean)
@@ -80,7 +80,7 @@ sealed interface BleEvent {
     data class Characteristic(val service: GattUuid, val uuid: GattUuid, val notify: Boolean, val read: Boolean)
 
     data class Value(val id: SensorId, val characteristic: GattUuid, val bytes: ByteArray) : BleEvent {
-        // ByteArray has referential equals; keep value semantics for tests (D4-style data class discipline).
+        // ByteArray has referential equals; keep value semantics for tests (data class discipline).
         override fun equals(other: Any?): Boolean =
             other is Value && id == other.id && characteristic == other.characteristic && bytes.contentEquals(other.bytes)
         override fun hashCode(): Int = (id.hashCode() * 31 + characteristic.hashCode()) * 31 + bytes.contentHashCode()

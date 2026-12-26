@@ -34,7 +34,7 @@ import com.jakubfronczyk.northform.core.ports.WallClock
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * `HeartRateSensor` over any `BleCentral` (D8). The same mailbox idiom as the run session (D5):
+ * `HeartRateSensor` over any `BleCentral`. The same mailbox idiom as the run session:
  * every producer — radio events, user intents, listener-count changes, the 1 Hz tick — sends a
  * `SensorLink.Input` into one unbounded channel; ONE coroutine owns the `SensorLink.State`, reduces,
  * and executes the commands. No lock, no shared mutable state.
@@ -47,7 +47,7 @@ class GattHeartRateSensor(
     private val central: BleCentral,
     private val wallClock: WallClock,
     private val tickEvery: kotlin.time.Duration = 1.seconds,
-    /** Where the link starts: the app seeds `paired`/`knownNames` from the pairing it stored (SU3, adapters/01). */
+    /** Where the link starts: the app seeds `paired`/`knownNames` from the pairing it stored. */
     private val initial: SensorLink.State = SensorLink.State(),
 ) : HeartRateSensor {
 
@@ -55,8 +55,8 @@ class GattHeartRateSensor(
     /**
      * Every state change, none skipped: a drop is `Disconnected(Lost)` immediately followed by `Connecting`
      * in ONE reduce, and a `StateFlow` (conflating by design) handed collectors only the `Connecting`, so
-     * the run never recorded `SensorLost` from the real sensor (adapters/02, R29). [SensorStateBroadcaster]
-     * keeps the rule (D36, and D100's "same state twice = one change").
+     * the run never recorded `SensorLost` from the real sensor. [SensorStateBroadcaster]
+     * keeps the rule (and the "same state twice = one change").
      */
     private val states = SensorStateBroadcaster(SensorStateChange(SensorState.Disconnected(DisconnectReason.User), wallClock.now()))
     /** Unbounded so a slow collector can never drop a sample (samples are persisted downstream). */
@@ -67,7 +67,7 @@ class GattHeartRateSensor(
     private val unauthorized = MutableStateFlow(false)
     /** The link's state after every reduce; `connect()` watches `connected` here, not the reported `SensorState`. */
     private val link = MutableStateFlow(initial)
-    /** Read-only view of the link for what the frozen port does not carry: firmware (E16), the pairing (persisted by the app from here). */
+    /** Read-only view of the link for what the frozen port does not carry: firmware, the pairing (persisted by the app from here). */
     val linkState: StateFlow<SensorLink.State> = link.asStateFlow()
 
     private var owner: Job? = null
@@ -77,7 +77,7 @@ class GattHeartRateSensor(
      */
     private var scanningFor: SensorId? = null
 
-    /** Called once from the composition root inside `boot()` (D9 step 3), before any radio event can arrive. */
+    /** Called once from the composition root inside `boot()` (step 3), before any radio event can arrive. */
     fun start(scope: CoroutineScope) {
         check(owner == null) { "GattHeartRateSensor already started" }
         owner = scope.launch {
@@ -106,7 +106,7 @@ class GattHeartRateSensor(
             is SensorLink.Command.SetNotify -> central.setNotify(c.id, c.characteristic, c.on)
             is SensorLink.Command.Read -> central.read(c.id, c.characteristic)
             is SensorLink.Command.Report -> {
-                // D100: the same state twice in a row is one change and keeps its first time.
+                // The same state twice in a row is one change and keeps its first time.
                 states.publish(SensorStateChange(c.state, c.at))
             }
             is SensorLink.Command.Emit -> check(samples.tryEmit(c.sample)) { "unbounded sample buffer refused an emit" }
@@ -167,7 +167,7 @@ class GattHeartRateSensor(
         inbox.send(SensorLink.Input.Disconnect(wallClock.now()))
     }
 
-    /** SU3 "forget": disconnects and drops the pairing (outside the frozen port, like [linkState]). */
+    /** "forget": disconnects and drops the pairing (outside the frozen port, like [linkState]). */
     suspend fun forget() {
         inbox.send(SensorLink.Input.Forget(wallClock.now()))
     }

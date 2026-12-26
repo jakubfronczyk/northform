@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** The one equal-time rule `rebuild` and the harness share (D94). */
+/** The one equal-time rule `rebuild` and the harness share. */
 class InputOrderTest {
     private val hr = RunInput.Hr(HrSample(at(10), 120))
     private val fixAt10 = RunInput.Fix(fix(10, north = 0.0))

@@ -28,7 +28,7 @@ import com.jakubfronczyk.northform.ui.ValueCell
 import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
-// The Summary's "Heart rate" card and "Splits" table (summary-screen/03), drawn from [SummaryModel] only.
+// The Summary's "Heart rate" card and "Splits" table, drawn from [SummaryModel] only.
 
 /** Average / Max / "1 min after stop", the line over the zone bands with its gap labels, "Total per zone". */
 @Composable
@@ -49,7 +49,7 @@ internal fun HeartRateCard(m: SummaryModel) {
 }
 
 /**
- * The line over the bands, on a plain Canvas (no chart library, D13's KoalaPlot left as the fallback): x is
+ * The line over the bands, on a plain Canvas (no chart library, the KoalaPlot left as the fallback): x is
  * seconds over the effort, y is bpm over [SummaryModel.bpmRange]; a gap breaks the line and is hatched.
  */
 @Composable

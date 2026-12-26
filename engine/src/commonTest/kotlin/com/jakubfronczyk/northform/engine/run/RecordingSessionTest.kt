@@ -36,7 +36,7 @@ import kotlin.time.Instant
 
 /**
  * ONE clock is both the coroutine scheduler (drives `delay`) and the `WallClock` (stamps inputs), so
- * `advanceTimeBy` moves both — the Kotlin form of the Swift tests' single `VirtualClock`.
+ * `advanceTimeBy` moves both — the Kotlin form tests' single `VirtualClock`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordingSessionTest {
@@ -49,7 +49,7 @@ class RecordingSessionTest {
     /** The in-memory store, with a switch to fail the next flush once (Kotlin interface delegation for the rest). */
     private class Store(val inner: InMemoryRecordingStore = InMemoryRecordingStore()) : RecordingStore by inner {
         var failNext = false
-        /** The first row cannot be written (persistence/02): every later flush fails too, there is no recording. */
+        /** The first row cannot be written: every later flush fails too, there is no recording. */
         var failCreate = false
         /** How many `stop` calls fail before one goes through. */
         var failStops = 0
@@ -93,7 +93,7 @@ class RecordingSessionTest {
         }
     }
 
-    /** Crash resume (R28): a session started from a rebuilt state is already active and keeps the old total time. */
+    /** Crash resume: a session started from a rebuilt state is already active and keeps the old total time. */
     @Test
     fun a_session_started_from_a_rebuilt_state_continues_the_run() = runTest {
         val sensor = ScriptedHeartRateSensor()
@@ -158,7 +158,7 @@ class RecordingSessionTest {
         job.cancel()
     }
 
-    /** persistence/02: the first row fails ⇒ "not saving" at once, and it stays, because every flush fails on a missing recording. */
+    /** The first row fails ⇒ "not saving" at once, and it stays, because every flush fails on a missing recording. */
     @Test
     fun a_failed_create_shows_not_saving_from_the_start() = runTest {
         val sensor = ScriptedHeartRateSensor()

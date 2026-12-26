@@ -54,7 +54,7 @@ import kotlin.time.Instant
 import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
-/** The hold-to-stop duration (R27). */
+/** The hold-to-stop duration. */
 internal const val HOLD_TO_STOP_MS = 1500
 
 /**
@@ -78,7 +78,7 @@ fun LiveRunScreen(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             map(route)
-            // D41: the map carries no status while all is well; a chip appears only when GPS is lost (HR loss lives in its cell).
+            // The map carries no status while all is well; a chip appears only when GPS is lost (HR loss lives in its cell).
             if (model.gpsLost) {
                 Box(Modifier.fillMaxWidth().padding(Dimens.gutter).padding(top = Dimens.screenTop - Dimens.gutter), contentAlignment = Alignment.TopEnd) { Chip("GPS lost", Theme.warn) }
             }
@@ -120,7 +120,7 @@ private fun RecenterButton(modifier: Modifier = Modifier) {
     }
 }
 
-/** Reads the run's clock once a second while shown, so "Paused · 0:42" counts on the run's own time (D100). */
+/** Reads the run's clock once a second while shown, so "Paused · 0:42" counts on the run's own time. */
 @Composable
 private fun PausedPill(since: Instant, wallClock: WallClock) {
     var now by remember { mutableStateOf(wallClock.now()) }
@@ -195,7 +195,7 @@ private fun ZoneBar(lit: Int?) {
     }
 }
 
-/** Split · Avg HR · Max HR — the H1 averages the Swift build never showed live. */
+/** Split · Avg HR · Max HR — the averages the Swift build never showed live. */
 @Composable
 private fun SmallRow(model: LiveRunModel) {
     val valueColor = if (model.valuesDimmed) Theme.dim else Theme.text
@@ -311,7 +311,7 @@ fun Chip(text: String, color: Color, background: Color = Theme.overlay) {
 /** "Z3 Moderate" in the zone colour; Z0 keeps light text on its grey. */
 @Composable
 fun ZonePill(zone: Zone) {
-    // D23 + D29: the zone value carries its number, label and name; Theme only colours it.
+    // + the zone value carries its number, label and name; Theme only colours it.
     val color = Theme.zoneColors[zone.number]
     Text(
         "${zone.label} ${zone.name}",

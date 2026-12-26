@@ -19,7 +19,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import com.jakubfronczyk.northform.ui.theme.Theme
 
-// The Today artboard's states on a fake list (today-screen spec): the 16e check is the visual test.
+// The Today artboard's states on a fake list: the 16e check is the visual test.
 
 internal val previewNow = Instant.parse("2025-10-01T07:00:00Z")
 internal const val PREVIEW_TZ = 7200

@@ -20,7 +20,7 @@ import com.jakubfronczyk.northform.engine.run.Route
 import com.jakubfronczyk.northform.ui.theme.Theme
 
 /**
- * The route drawn by Compose, no MapKit: the fallback behind D13's "fail ⇒ Compose-drawn route" and
+ * The route drawn by Compose, no MapKit: the fallback behind the "fail ⇒ Compose-drawn route" and
  * what previews and tests use (the platform map lives in `:app`). Reads [LocalMapCamera]: follows the
  * route end, a drag pans and stops following, `recenter()` snaps back. The route is projected to
  * metres and built into one path only when it changes; the view size and the pan are a draw-time

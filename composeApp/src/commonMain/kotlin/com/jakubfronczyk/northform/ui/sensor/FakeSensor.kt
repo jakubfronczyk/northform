@@ -22,7 +22,7 @@ import kotlin.time.Instant
  * link keeps trying until told to stop); a test answers it by setting [state] to `Connected`.
  */
 class FakeHeartRateSensor(initial: SensorState = SensorState.Disconnected(DisconnectReason.User)) : HeartRateSensor {
-    /** D36: every change in order, none merged, as the real sensors publish them (a `StateFlow` would conflate Lost → Connecting). */
+    /** Every change in order, none merged, as the real sensors publish them (a `StateFlow` would conflate Lost → Connecting). */
     private val broadcaster = SensorStateBroadcaster(SensorStateChange(initial, Instant.fromEpochSeconds(0)))
     val samples = MutableSharedFlow<HrSample>(extraBufferCapacity = 16)
     val adverts = MutableSharedFlow<DiscoveredSensor>(extraBufferCapacity = 16)

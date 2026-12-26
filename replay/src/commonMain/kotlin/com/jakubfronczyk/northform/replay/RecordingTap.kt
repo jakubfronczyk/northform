@@ -13,10 +13,10 @@ import kotlin.time.Instant
  * and testable; the app's `Documents.write` is the sink on iOS.
  *
  * - Inputs arrive slightly out of time order across streams (a fix's own timestamp can be older than
- *   the last heart-rate sample); the file is written sorted by time, stable for equal times, as the
- *   format requires. Inputs before `meta.start` are dropped.
+ * the last heart-rate sample); the file is written sorted by time, stable for equal times, as the
+ * format requires. Inputs before `meta.start` are dropped.
  * - The whole file is rewritten at most every [rewriteEvery] of run time and on [write], so a crash
- *   loses at most 30 s. A 2 h run is about 1.5 MB.
+ * loses at most 30 s. A 2 h run is about 1.5 MB.
  *
  * `record` is called from the session's mailbox coroutine and `write` from the app: the state is a
  * `MutableStateFlow` updated with compare-and-set, the dependency-free atomic in commonMain.
@@ -34,7 +34,7 @@ class RecordingTap(val meta: ReplayMeta, private val sink: (jsonl: String) -> Un
     /**
      * The session's observer (`RecordingSession(observer = tap::observe)`): everything the reducer saw,
      * as fixture lines. Ticks are not stored; they only drive the 30 s rewrite ([tick]). The one entry
-     * point the app calls, so the `RunInput` → fixture mapping never leaves `:replay` (replay/01).
+     * point the app calls, so the `RunInput` → fixture mapping never leaves `:replay`.
      */
     fun observe(input: RunInput) {
         if (input is RunInput.Tick) tick(input.t) else ReplayInput.from(input)?.let(::record)

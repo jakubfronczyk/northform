@@ -5,18 +5,18 @@ import com.jakubfronczyk.northform.core.LocationFix
 import kotlin.time.Instant
 
 /**
- * The byte layout of one `stream_chunk.payload` (D83: samples are chunked BLOBs inside SQLite, not
+ * The byte layout of one `stream_chunk.payload` (samples are chunked BLOBs inside SQLite, not
  * files). One chunk = one kind from one flush. Big-endian, fixed-width, no compression: a flush holds
  * a few seconds of samples, so a chunk is tens of bytes and the schema stays greppable with a hex dump.
  *
  * Every sample time is stored as a ns offset from the chunk's `t0` (the first sample), so a chunk can
  * be decoded on its own. Doubles are stored as their raw bits: what went in comes back bit for bit,
- * which the rebuild parity tests (D94) rely on.
+ * which the rebuild parity tests rely on.
  *
  * `hr.v1`  per sample: int64 Δt ns · uint16 bpm
  * `gps.v1` per fix:    int64 Δt ns · f64 lat · f64 lon · f64 horizontalAccuracy · uint8 mask · the f64s the mask marks present,
- *                      in this order: altitude, speed, speedAccuracy, course, courseAccuracy, verticalAccuracy.
- *                      mask bit 6 = stationary is known, bit 7 = stationary is true.
+ * in this order: altitude, speed, speedAccuracy, course, courseAccuracy, verticalAccuracy.
+ * mask bit 6 = stationary is known, bit 7 = stationary is true.
  */
 internal object StreamCodec {
     const val HR = "hr.v1"

@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * H4 — the heart-rate line the Summary draws over the zone bands: the effort's samples averaged into
+ * The heart-rate line the Summary draws over the zone bands: the effort's samples averaged into
  * [bucket]-long buckets from the start, and the **sensor gaps** (GLOSSARY) where the line breaks. A gap
  * is a stretch with no valid sample at least [HrStream.gap] long, the reducer's own HR-lost rule, so the
  * line breaks exactly where the data-quality line counted lost time. Offsets are from the start, so the

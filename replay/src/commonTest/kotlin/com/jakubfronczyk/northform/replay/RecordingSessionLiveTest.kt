@@ -98,7 +98,7 @@ class RecordingSessionLiveTest {
         assertEquals(harness.alerts, live.alerts.played)
     }
 
-    /** D94 through the live path: folding what the session persisted gives the state it showed. */
+    /** Through the live path: folding what the session persisted gives the state it showed. */
     @Test
     fun rebuild_from_what_the_live_session_persisted_matches_what_it_showed() = runTest {
         val live = LiveRun(this, straightRun())
@@ -112,7 +112,7 @@ class RecordingSessionLiveTest {
     }
 
     /**
-     * persistence/01: the real runs through the live session on SQLDelight. What the SQL store gives
+     * The real runs through the live session on SQLDelight. What the SQL store gives
      * back is exactly what the in-memory store holds after the same run (every sample, fix field and
      * event, with its time), and the rebuild from it shows what the session showed. Rebuild at every
      * flush is `RealRecordingsTest` on the harness; this closes the loop on the real adapter.
@@ -155,7 +155,7 @@ class RecordingSessionLiveTest {
         }
     }
 
-    // ── Session lifetime (D112) ──────────────────────────────────────────────────────────────
+    // ── Session lifetime ──────────────────────────────────────────────────────────────
 
     /** C1 (`:92`): Bluetooth permission withdrawn mid-run ends the HR stream, not the recording. */
     @Test
@@ -215,7 +215,7 @@ class RecordingSessionLiveTest {
         assertNull(live.stored())
     }
 
-    // ── Features seam (D110) ─────────────────────────────────────────────────────────────────
+    // ── Features seam ─────────────────────────────────────────────────────────────────
 
     /** `:175` — through `RunSessionHandle`: the current snapshot arrives first, and a tap keeps the time it was stamped with. */
     @Test
@@ -233,7 +233,7 @@ class RecordingSessionLiveTest {
         running.join()
     }
 
-    // ── Closing the run (D116) ───────────────────────────────────────────────────────────────
+    // ── Closing the run ───────────────────────────────────────────────────────────────
 
     /** `:195` — a session at the gate on a virtual clock, with no inputs; `body` drives it. `run()` must return by itself. */
     private suspend fun TestScope.atTheGate(body: suspend (RecordingSession) -> Unit): LiveRun {
@@ -255,7 +255,7 @@ class RecordingSessionLiveTest {
         assertNull(live.stored())
     }
 
-    /** `:229` — the race D116 closes: closing during the countdown, at the instant the tick that ends it fires. */
+    /** `:229` — the race closes: closing during the countdown, at the instant the tick that ends it fires. */
     @Test
     fun end_during_the_countdown_never_leaves_a_recording() = runTest {
         for (seconds in listOf(4.0, 4.999, 5.0)) {

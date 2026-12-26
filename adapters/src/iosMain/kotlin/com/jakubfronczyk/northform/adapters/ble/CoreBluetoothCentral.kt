@@ -43,16 +43,16 @@ import platform.darwin.dispatch_queue_create
 import platform.posix.memcpy
 
 /**
- * The CoreBluetooth "hands" (D8), in two halves because Kotlin/Native forbids mixing Kotlin and
+ * The CoreBluetooth "hands", in two halves because Kotlin/Native forbids mixing Kotlin and
  * Objective-C supertypes on one class ("Mixing Kotlin and Objective-C supertypes is not supported"):
  *
- *   CoreBluetoothCentral : BleCentral            Kotlin — owns the CBCentralManager, executes commands,
- *                                                 exposes `events`
- *   └─ Delegate : NSObject(), CB…DelegateProtocol Obj-C — forwards every delegate callback as ONE BleEvent
+ * CoreBluetoothCentral : BleCentral            Kotlin — owns the CBCentralManager, executes commands,
+ * exposes `events`
+ * └─ Delegate : NSObject(), CB…DelegateProtocol Obj-C — forwards every delegate callback as ONE BleEvent
  *
- * Neither half decides anything; `SensorLink` (:engine) is the brain.
+ * Neither half decides anything; `SensorLink` (engine) is the brain.
  *
- * Boot order (D9, ADR 0005 amended 2026-10-28): construct this INSIDE `NorthformApp.boot()`, which
+ * Boot order (ADR 0005 amended 2026-10-28): construct this INSIDE `NorthformApp.boot()`, which
  * Swift calls first in `didFinishLaunching`. The `CBCentralManager` is created by [activate], with the
  * delegate already alive: boot activates at once when iOS already has an answer about Bluetooth, so
  * when iOS relaunches the app for a Bluetooth event `centralManager(_:willRestoreState:)` — "the first

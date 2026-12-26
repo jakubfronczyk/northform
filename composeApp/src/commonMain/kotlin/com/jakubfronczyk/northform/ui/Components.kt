@@ -113,7 +113,7 @@ fun ValueCell(
 @Composable
 fun VDivider(modifier: Modifier) = Box(modifier.width(1.dp).background(Theme.line))
 
-/** The 1 dp solid rule between a card's groups (`SetupProfile.dc.html`). */
+/** The 1 dp solid rule between a card's groups. */
 @Composable
 fun HDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.line))
 
@@ -152,7 +152,7 @@ fun TextAction(text: String, onClick: () -> Unit, color: Color = Theme.text) {
     }
 }
 
-/** The turning three-quarter ring beside "Scanning…" (`SetupPair.dc.html`), in the accent. */
+/** The turning three-quarter ring beside "Scanning…", in the accent. */
 @Composable
 fun Spinner() {
     val turn by rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(SPIN_MILLIS, easing = LinearEasing)))
@@ -169,7 +169,7 @@ fun DashedLine() = Canvas(Modifier.fillMaxWidth().height(1.dp)) {
 }
 
 /**
- * The shared destructive confirm (`DeleteConfirm.dc.html`): a sheet over a dimmed screen with [title], [detail], the
+ * The shared destructive confirm: a sheet over a dimmed screen with [title], [detail], the
  * red [confirm] and an outlined [keep]. Tapping outside keeps. Summary's Delete and Settings' Forget sensor use it.
  */
 @Composable

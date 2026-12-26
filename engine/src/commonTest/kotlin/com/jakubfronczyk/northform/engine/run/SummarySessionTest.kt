@@ -32,7 +32,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** summary-screen/01: the Summary's lifecycle over the store, from `computing` to saved or deleted. */
+/** The Summary's lifecycle over the store, from `computing` to saved or deleted. */
 class SummarySessionTest {
     private val config = RunHarness.config
 
@@ -118,7 +118,7 @@ class SummarySessionSaveTest {
     }
 }
 
-/** summary-screen/02: Delete, the walk's null tag, and one write per Save however many taps. */
+/** Delete, the walk's null tag, and one write per Save however many taps. */
 class SummarySessionEditsTest {
     private val config = RunHarness.config
 
@@ -186,7 +186,7 @@ class SummarySessionEditsTest {
     }
 }
 
-/** summary-screen/04: accepting a higher HRmax recomputes this Summary; Save stores metrics carrying it; the app profile is untouched. */
+/** Accepting a higher HRmax recomputes this Summary; Save stores metrics carrying it; the app profile is untouched. */
 class SummarySessionHrMaxTest {
     private val config = RunHarness.config
 
@@ -217,7 +217,7 @@ class SummarySessionHrMaxTest {
         assertTrue(after.timeInZone != before.timeInZone, "the zones moved with the new reserve")
 
         session.edit(SummaryEdits(tag = null, rpe = null, notes = null)); session.save()
-        assertTrue(store.records.metrics(config.recordingId).all { it.profile.hrMax == 195 }, "D24: the metrics carry the profile they were computed with")
+        assertTrue(store.records.metrics(config.recordingId).all { it.profile.hrMax == 195 }, "the metrics carry the profile they were computed with")
         assertEquals(187, config.profile.hrMax, "the app's profile is not touched (Settings owns that)")
     }
 
@@ -233,7 +233,7 @@ class SummarySessionHrMaxTest {
     }
 }
 
-/** summary-screen/05: a recording that cannot be loaded or computed shows Failed, with Retry and Delete as the way out. */
+/** A recording that cannot be loaded or computed shows Failed, with Retry and Delete as the way out. */
 class SummarySessionFailedTest {
     private val config = RunHarness.config
 
@@ -335,7 +335,7 @@ class SummarySessionEditsFlowTest {
         val store = InMemoryRecordingStore()
         val tempo = RecordingData(
             recording = Recording(id = config.recordingId, type = config.type, state = RecordingState.Computing, startUtc = at(0), tzOffset = config.tzOffset, endUtc = at(1500)),
-            hr = (1..1500).map { HrSample(at(it), 168) }, // 85% HRR for 25 min: a Tempo by R0
+            hr = (1..1500).map { HrSample(at(it), 168) }, // 85% HRR for 25 min: a Tempo by
             fixes = (1..1500).map { fix(it, north = it * 4.0) },
             events = listOf(RecordingEvent(at(1500), EventKind.Stop, EventSource.Manual), RecordingEvent(at(1560), EventKind.CooldownEnd, EventSource.Auto)),
             lastPersistedAt = at(1560),
@@ -356,7 +356,7 @@ class SummarySessionEditsFlowTest {
     }
 }
 
-/** today-screen/01: Save stores the headline numbers Today and History read back. */
+/** Save stores the headline numbers Today and History read back. */
 class SummarySessionHeadlineTest {
     private val config = RunHarness.config
 
@@ -403,7 +403,7 @@ class SummarySessionHeadlineTest {
     }
 }
 
-/** history-screen/03: a saved recording reopened in review, read-only but deletable. */
+/** A saved recording reopened in review, read-only but deletable. */
 class SummarySessionReviewTest {
     private val config = RunHarness.config
 

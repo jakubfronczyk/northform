@@ -7,7 +7,7 @@ import com.jakubfronczyk.northform.core.ports.RecordingStore
  * Carries out ONE store effect against the [RecordingStore] and says what the reducer must hear back.
  * This is the production interpreter: [RecordingSession]'s writer
  * runs it for every effect in order, and the test harness runs the very same object, so a "rebuild =
- * live" test can never pass on two copies that merely agree (D94, D112).
+ * live" test can never pass on two copies that merely agree.
  *
  * The seam is the return value: a flush answers `Persisted(seq)` or `PersistFailed(seq)` — a failed
  * write is not an error here, it is the reducer's business (its data stays buffered and is retried).
@@ -31,7 +31,7 @@ class StoreEffectInterpreter(
     /** Something the reducer asked for is not durable yet and is still being retried. */
     val pending: Boolean get() = queue.isNotEmpty()
 
-    /** `when` as an expression over the sealed [RunEffect.Store]: a new store effect is a compile error (D4). */
+    /** `when` as an expression over the sealed [RunEffect.Store]: a new store effect is a compile error. */
     suspend fun perform(effect: RunEffect.Store): RunInput? {
         retryPending()
         return when (effect) {

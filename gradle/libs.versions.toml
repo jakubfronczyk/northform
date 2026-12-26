@@ -1,4 +1,4 @@
-# Version pins (D15). The Gradle twin of Package.resolved: one place for every version.
+# Version pins. The Gradle twin of Package.resolved: one place for every version.
 # Verified current 2026-10-06:
 #   Kotlin 2.4.20       https://kotlinlang.org/docs/releases.html
 #   Compose MP 1.12.1   https://github.com/JetBrains/compose-multiplatform/releases

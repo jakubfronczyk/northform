@@ -8,9 +8,9 @@ import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
 /**
- * H5 — training load of one recording (spec 08 "TRIMP", Banister 1991):
+ * Training load of one recording (Banister 1991):
  * `Σ Δt · ΔHR · k · e^(b·ΔHR)` with Δt in minutes and ΔHR the heart-rate reserve fraction
- * (`Profile.reserveFraction`). Pauses count (spec 04 "H5 covers total time"), HR gaps are skipped
+ * (`Profile.reserveFraction`). Pauses count (the load covers total time), HR gaps are skipped
  * ([HrStream]), and an interval below resting HR (ΔHR < 0) adds nothing rather than a negative load.
  * ΔHR is held from the earlier sample of each interval, like [TimeInZone].
  */
@@ -34,7 +34,7 @@ object Trimp {
         }
     }
 
-    /** Session RPE load (spec 08, Foster 2001): RPE 0–10 × active minutes. Shown next to TRIMP, never added to it (Q2). */
+    /** Session RPE load (Foster 2001): RPE 0–10 × active minutes. Shown next to TRIMP, never added to it (Q2). */
     fun sRpe(rpe: Int, active: Duration): Double {
         require(rpe in 0..10) { "rpe $rpe" }
         return rpe * active.toDouble(DurationUnit.MINUTES)

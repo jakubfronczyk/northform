@@ -4,7 +4,7 @@ import com.jakubfronczyk.northform.testing.SavedRecordingsContract
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
-/** today-screen/01: the saved-recordings read on the in-memory store, the cases the SQLDelight store passes. */
+/** The saved-recordings read on the in-memory store, the cases the SQLDelight store passes. */
 class InMemorySavedRecordingsContractTest {
     private fun contract(body: suspend SavedRecordingsContract<InMemoryRecordingStore>.() -> Unit) = runTest { SavedRecordingsContract(InMemoryRecordingStore()).body() }
 

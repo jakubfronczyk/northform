@@ -45,12 +45,12 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The R28 crash prompt (`design/canvas/project/CrashPrompt.dc.html`, `CrashPromptLate` = the same board
+ * The crash prompt (`CrashPromptLate` = the same board
  * past 10 minutes): a scrim over Today and a bottom sheet with what is saved and the three answers.
  * Which answers are offered and which one leads is [CrashPrompt.of]'s call, not the screen's: it is asked again
- * at every minute boundary from the wall clock [now] (D30, [untilNextMinute]), so a prompt left up past 10 min turns to
+ * at every minute boundary from the wall clock [now] ([untilNextMinute]), so a prompt left up past 10 min turns to
  * Save-first and past 2 h drops Continue while it is on screen; the tap itself is re-checked by `CrashPrompt.resolve`.
- * The buttons keep one order ([inFixedOrder]); only the filled one moves. Delete asks twice (R27), in place.
+ * The buttons keep one order ([inFixedOrder]); only the filled one moves. Delete asks twice, in place.
  */
 @Composable
 fun CrashPromptScreen(facts: CrashFacts, now: () -> Instant, onChoice: (CrashChoice) -> Unit) {
@@ -135,7 +135,7 @@ private val Continue = Theme.text to Theme.bg
 private val Save = Theme.primary to Theme.onPrimary
 
 /**
- * The offered answers in the one order the screen draws them (D39: Garmin and Strava never swap buttons under the finger):
+ * The offered answers in the one order the screen draws them (Garmin and Strava never swap buttons under the finger):
  * Continue (while offered) first, Save second, Delete last. Which one leads is shown by emphasis alone ([CrashPrompt.main]).
  */
 internal fun CrashPrompt.inFixedOrder(): List<CrashChoice> = FixedOrder.filter { it in choices }

@@ -11,9 +11,9 @@ bootstrap:
 
 # The green bar: pure-module tests on the JVM. Fast, no Xcode.
 test:
-    ./gradlew :core:jvmTest :engine:jvmTest :replay:jvmTest :persistence:jvmTest
+    ./gradlew :core:jvmTest :engine:jvmTest :gym:jvmTest :diet:jvmTest :replay:jvmTest :persistence:jvmTest
 
-# Kotlin/Native tests in the iOS simulator (the boot-order test lives here, D9).
+# Kotlin/Native tests in the iOS simulator (the boot-order test lives here).
 test-sim:
     ./gradlew :app:iosSimulatorArm64Test :replay:iosSimulatorArm64Test
 
@@ -25,7 +25,7 @@ test-all:
 link:
     ./gradlew :app:linkDebugFrameworkIosArm64
 
-# Regenerate the Xcode project from iosApp/project.yml (the .xcodeproj is gitignored).
+# Regenerate the Xcode project from iosApp/project.yml (the.xcodeproj is gitignored).
 project:
     cd iosApp && xcodegen generate
 
@@ -44,3 +44,14 @@ check-style:
 # Everything the phone has about the app (debug-build log file, runs, crash reports) in one folder.
 logs:
     tools/pull-device-logs.sh
+
+# Module rule: a module may depend only on the project modules listed for it in tools/module-edges.txt (new edges change that file in the same PR).
+check-edges:
+    ./gradlew checkModuleEdges
+
+# Every module has a README saying what it owns, what it may import and where new code goes.
+check-modules:
+    tools/check-modules.sh
+
+# Every cheap structural rule in one go: the Swift seam, the one theme, the module edges and the module READMEs.
+check: check-seam check-style check-edges check-modules

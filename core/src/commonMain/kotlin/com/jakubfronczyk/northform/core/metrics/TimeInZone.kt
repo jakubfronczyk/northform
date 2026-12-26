@@ -5,8 +5,8 @@ import com.jakubfronczyk.northform.core.Profile
 import kotlin.time.Duration
 
 /**
- * H3 — time in zone Z0–Z5 over a recording's heart-rate stream. Pauses count (spec 04 "H1, H3, H5
- * cover total time including pauses"; D33 excludes pauses only from distance and pace). HR gaps
+ * Time in zone Z0–Z5 over a recording's heart-rate stream. Pauses count (the
+ * "total time including pauses" rule excludes pauses only from distance and pace). HR gaps
  * are skipped ([HrStream]), so the six values sum to the held HR time, not the total time.
  */
 object TimeInZone {

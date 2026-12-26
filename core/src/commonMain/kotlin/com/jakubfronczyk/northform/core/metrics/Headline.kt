@@ -8,23 +8,23 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The numbers a saved recording is listed by (today-screen spec): stored as metric rows with Save, read back by
+ * The numbers a saved recording is listed by: stored as metric rows with Save, read back by
  * Today and History without decoding the streams. Average pace is derived, never stored.
  */
 data class Headline(
-    /** Metres counted (D111). */
+    /** Metres counted. */
     val distance: Double,
-    /** Stop − start, pauses included (D28). */
+    /** Stop − start, pauses included. */
     val totalTime: Duration,
     /** Total − paused. */
     val movingTime: Duration,
-    /** H1 over the effort; null when the sensor never delivered. */
+    /** Over the effort; null when the sensor never delivered. */
     val avgHr: Int?,
 ) {
     /** Seconds per km over [movingTime], the Summary's rule; null under `Splits.paceMinDistance`. */
     val avgPace: Double? get() = Splits.pace(movingTime, distance)
 
-    /** The rows Save stores (each with [profile], E15); no `avg_hr` row without heart rate. */
+    /** The rows Save stores (each with [profile]); no `avg_hr` row without heart rate. */
     fun metrics(profile: Profile): List<MetricResult> {
         fun result(id: MetricId, value: Double) = MetricResult(id, RecordingMetrics.version, value, profile)
         return listOfNotNull(

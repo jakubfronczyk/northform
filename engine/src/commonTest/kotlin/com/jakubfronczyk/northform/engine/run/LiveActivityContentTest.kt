@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** D38: the lock screen shows the run screen's big number, the shown current pace (D22, D28), never split pace. */
+/** The lock screen shows the run screen's big number, the shown current pace, never split pace. */
 class LiveActivityContentTest {
     private val startedAt = Instant.fromEpochSeconds(1_800_000_000)
 

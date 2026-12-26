@@ -7,23 +7,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Instant
 
 /**
- * (D110 of the Swift build): what the run screens need from a
+ * What the run screens need from a
  * recording session — follow what it shows, send the user's taps. Screens depend on this, not on
  * [RecordingSession], so previews and tests can use a fake.
  *
  * Swift `AsyncStream` per subscriber → Kotlin `StateFlow`: a new collector gets the current value
  * first, then every change (the Broadcaster's `.state` semantics).
  */
-/** What closing the run did (D116). */
+/** What closing the run did. */
 enum class EndResult {
     /** Nothing was recorded (gate or countdown): the run is dropped and the session returns. */
     Discarded,
-    /** The run started: it keeps going to its last write (cool-down, computing, D112). */
+    /** The run started: it keeps going to its last write (cool-down, computing). */
     Finishing,
 }
 
 interface RunSessionHandle {
-    /** The run's time source: taps are stamped with it before any hop (D91, D100). */
+    /** The run's time source: taps are stamped with it before any hop. */
     val wallClock: WallClock
     /** Every change of what the run screen shows. */
     val snapshots: StateFlow<RunSnapshot>
@@ -31,18 +31,18 @@ interface RunSessionHandle {
     val routes: StateFlow<Route>
     /** A tap, with the time the user made it. */
     suspend fun send(action: UserAction, at: Instant)
-    /** The run screen closed; the session decides what that means (D116). Idempotent. */
+    /** The run screen closed; the session decides what that means. Idempotent. */
     suspend fun end(): EndResult
     /**
-     * The app went to the background at `at`: save what is buffered now (D94). Returns once the store
+     * The app went to the background at `at`: save what is buffered now. Returns once the store
      * answered that batch (confirmed or failed), or at once when there is nothing to save; never hangs
-     * past the session's end. Callers hold an iOS background task across it (persistence/02).
+     * past the session's end. Callers hold an iOS background task across it.
      */
     suspend fun backgrounded(at: Instant)
     /**
      * True while the last store write failed — the first row, a flush, the stop or the computing step
-     * — so the screen can say "not saving" (persistence/02); false again once a flush lands (the
-     * reducer retries by seq, D94). A default so fakes and previews need nothing: never failing.
+     * — so the screen can say "not saving"; false again once a flush lands (the
+     * reducer retries by seq). A default so fakes and previews need nothing: never failing.
      */
     val notSaving: StateFlow<Boolean> get() = NeverNotSaving
 }

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Where Export backup is (profile-settings/02): the app model holds it, Settings draws it. */
+/** Where Export backup is: the app model holds it, Settings draws it. */
 sealed interface ExportState {
     data object Idle : ExportState
     data object Busy : ExportState

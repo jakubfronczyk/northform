@@ -29,13 +29,13 @@ import kotlin.time.Instant
  * Runs one recording live: feeds sensor, GPS, ticks and taps into
  * [RunReducer] and carries out its effects.
  *
- * The Swift `actor` becomes a **single-owner mailbox** (D5): every producer — the HR flow, the
+ * The Swift `actor` becomes a **single-owner mailbox** every producer — the HR flow, the
  * location flow, sensor states, the 1 Hz tick, taps, `backgrounded`, and the writer's own
  * `Persisted`/`PersistFailed` — sends into ONE unbounded `Channel`; one coroutine receives, reduces
  * and routes the effects. Because that coroutine also sees the writer's answers, it is the one that
- * knows when the batch a `backgrounded` asked for is durable (persistence/02). The writer reporting back is just another send, so there is no
- * reentrancy and nothing to lock (the reason D5 rejected a `Mutex`). `end()` is a mail too, so the
- * answer is decided in the same coroutine that runs the countdown tick and cannot race it (D116).
+ * knows when the batch a `backgrounded` asked for is durable. The writer reporting back is just another send, so there is no
+ * reentrancy and nothing to lock (the reason rejected a `Mutex`). `end()` is a mail too, so the
+ * answer is decided in the same coroutine that runs the countdown tick and cannot race it.
  *
  * Store effects go to one writer coroutine that runs them strictly in order (create before any
  * flush, stop before the final batch); alerts have their own queue so a vibration never waits
@@ -53,7 +53,7 @@ class RecordingSession(
     private val inputObserver: ((RunInput) -> Unit)? = null,
     /**
      * Where the run starts: a fresh gate by default, or a state rebuilt from the store (crash resume,
-     * R28). The reducer never knows the difference; `config` must be `initial.config`.
+     * The reducer never knows the difference; `config` must be `initial.config`.
      */
     private val initial: RunState = RunState(config),
 ) : RunSessionHandle {
@@ -72,9 +72,9 @@ class RecordingSession(
     private val alertQueue = Channel<Alert>(Channel.UNLIMITED)
     private val _snapshots = MutableStateFlow(initial.snapshot)
     private val _routes = MutableStateFlow(Route())
-    /** `run()` is single-shot (D112): the first caller takes this and never gives it back. */
+    /** `run()` is single-shot: the first caller takes this and never gives it back. */
     private val runOnce = Mutex()
-    /** Written only by the writer, which hears every store outcome first-hand (persistence/02). */
+    /** Written only by the writer, which hears every store outcome first-hand. */
     private val _notSaving = MutableStateFlow(false)
     /**
      * The one store-effect interpreter (also what the test harness runs). A failed create/stop/computing
@@ -88,13 +88,13 @@ class RecordingSession(
     /** The drawn route: only fixes that counted, with breaks. */
     override val routes: StateFlow<Route> = _routes.asStateFlow()
     val snapshot: RunSnapshot get() = _snapshots.value
-    /** persistence/02: the last store write failed, or a create/stop/computing is still being retried; cleared by the next confirmed flush once none is. */
+    /** The last store write failed, or a create/stop/computing is still being retried; cleared by the next confirmed flush once none is. */
     override val notSaving: StateFlow<Boolean> = _notSaving.asStateFlow()
 
     /** Set by the first `end()`; atomic because `end()` may read it from another coroutine. */
     private val ended = MutableStateFlow<EndResult?>(null)
 
-    /** A tap, with the time the user made it: stamped by the caller, not on arrival (D91, D100). */
+    /** A tap, with the time the user made it: stamped by the caller, not on arrival. */
     override suspend fun send(action: UserAction, at: Instant) = receive(RunInput.User(action, at))
 
     /**
@@ -128,7 +128,7 @@ class RecordingSession(
 
     /**
      * Runs until the run is done and handed to computing, or until
-     * cancelled (D112). Only the writer ends it: an input flow ending (HR `Unauthorized`, GPS,
+     * cancelled. Only the writer ends it: an input flow ending (HR `Unauthorized`, GPS,
      * sensor states) does not. On cancel the writer finishes the effect it is on and returns.
      * Single-shot: a second call returns at once. Structured: every loop is a child of this scope.
      */
@@ -248,12 +248,12 @@ class RecordingSession(
     private suspend fun writeLoop() {
         for (effect in writes) {
             if (!currentCoroutineContext().isActive) return
-            // "On cancel the writer finishes the effect it is on and returns" (D112): the store call
+            // "On cancel the writer finishes the effect it is on and returns": the store call
             // itself is not interruptible; the check above is where cancellation takes effect.
-            // The writer reporting back (`Persisted`/`PersistFailed`) is just another mail (D5). It is
+            // The writer reporting back (`Persisted`/`PersistFailed`) is just another mail. It is
             // also the one place the store's health is written: a failed flush marks it failed, and so
             // does a create/stop/computing the interpreter is still retrying; only a confirmed flush with
-            // nothing pending clears it (persistence/02).
+            // nothing pending clears it.
             withContext(NonCancellable) {
                 val answer = storeEffects.perform(effect)
                 _notSaving.value = when (answer) {
@@ -284,7 +284,7 @@ class RecordingSession(
         try {
             sensor.heartRate().collect { receive(RunInput.Hr(it)) }
         } catch (e: SensorError) {
-            // Only `Unauthorized` ends the stream; the run continues without HR (D112).
+            // Only `Unauthorized` ends the stream; the run continues without HR.
         }
     }
 

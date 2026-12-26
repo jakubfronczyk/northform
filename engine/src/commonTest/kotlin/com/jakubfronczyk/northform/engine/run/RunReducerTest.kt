@@ -52,7 +52,7 @@ class RunReducerTest {
         run.send(RunInput.Fix(fix(5, north = 0.0)))
         run.send(tick(5.0))
         walk(run, from = 6, to = 25, startNorth = 0.0) // 60 m
-        run.send(user(UserAction.Pause, 25.0)) // flushes the smoothing lag (D107)
+        run.send(user(UserAction.Pause, 25.0)) // flushes the smoothing lag
         assertTrue(abs(run.state.snapshot.distance - 60) < 0.5, "counted from the countdown's last fix")
         assertEquals(at(5), run.stored.fixes.first().t, "stored, so a rebuild starts from it too")
     }
@@ -255,7 +255,7 @@ class RunReducerTest {
         assertEquals(150, run.state.snapshot.hrMax)
     }
 
-    /** D35: the snapshot carries when the current loss began, cleared when heart rate is back, set anew on the next loss. */
+    /** The snapshot carries when the current loss began, cleared when heart rate is back, set anew on the next loss. */
     @Test
     fun hr_lost_since_is_the_moment_each_loss_began() {
         val run = activeRun() // started at 5 s
@@ -278,7 +278,7 @@ class RunReducerTest {
     }
 
     /**
-     * D42, the 2026-10-18 walk at 15:46: iOS held a fix while the phone was locked and handed it over after the
+     * The 2026-10-18 walk at 15:46: iOS held a fix while the phone was locked and handed it over after the
      * tick had called GPS lost. A fix that old would not have prevented the loss, so it must not end it.
      */
     @Test
@@ -294,7 +294,7 @@ class RunReducerTest {
         assertEquals(listOf(EventKind.GpsLost to at(16.013), EventKind.GpsBack to at(16.5)), gps.map { it.kind to it.t })
     }
 
-    /** D42, the walk at 14:47: the fix that ends a loss was taken 28 ms before the tick saw it; Back is never before Lost. */
+    /** The walk at 14:47: the fix that ends a loss was taken 28 ms before the tick saw it; Back is never before Lost. */
     @Test
     fun a_fix_taken_just_before_the_loss_ends_it_at_the_loss_not_before() {
         val run = activeRun()
@@ -306,7 +306,7 @@ class RunReducerTest {
         assertEquals(listOf(EventKind.GpsLost to at(16.5), EventKind.GpsBack to at(16.5)), gps.map { it.kind to it.t })
     }
 
-    /** D42 for heart rate: the same two rules as GPS. */
+    /** For heart rate: the same two rules as GPS. */
     @Test
     fun a_late_heart_rate_sample_ends_a_loss_only_if_it_would_have_prevented_it() {
         val run = activeRun() // started at 5 s
@@ -331,7 +331,7 @@ class RunReducerTest {
         assertEquals(RecordingType.Run, activeRun().state.snapshot.type)
     }
 
-    /** D31: Bluetooth off is recorded as `BluetoothOff`, never as a drop; a drop while it is off adds nothing. */
+    /** Bluetooth off is recorded as `BluetoothOff`, never as a drop; a drop while it is off adds nothing. */
     @Test
     fun bluetooth_off_is_recorded_as_bluetooth_off_not_as_a_drop() {
         val run = activeRun()
@@ -343,7 +343,7 @@ class RunReducerTest {
         assertEquals(listOf(EventKind.BluetoothOff to at(7), EventKind.SensorReconnected to at(20), EventKind.SensorLost to at(30)), sensor.map { it.kind to it.t })
     }
 
-    /** D117: a pause tapped at 10.25 s arriving after a fix stamped 11.0 s is saved with a heartbeat ≥ 11.0 s. */
+    /** A pause tapped at 10.25 s arriving after a fix stamped 11.0 s is saved with a heartbeat ≥ 11.0 s. */
     @Test
     fun heartbeat_covers_data_newer_than_the_tap() {
         val run = activeRun()
@@ -356,7 +356,7 @@ class RunReducerTest {
         assertTrue(assertNotNull(stored.lastPersistedAt) >= at(11))
     }
 
-    /** D121: a segment crossing one km mark part-way times the split at the crossing, not at the fix that ended it. */
+    /** A segment crossing one km mark part-way times the split at the crossing, not at the fix that ended it. */
     @Test
     fun split_is_timed_where_the_km_mark_was_reached() {
         val run = activeRun(standingFix = true)
@@ -374,7 +374,7 @@ class RunReducerTest {
         assertEquals(Alert.Split, run.alerts.last(), "the alert plays when the fix arrives")
     }
 
-    /** D121: each km mark inside one segment keeps its own moment. */
+    /** Each km mark inside one segment keeps its own moment. */
     @Test
     fun each_km_mark_in_one_segment_keeps_its_own_moment() {
         val run = activeRun(standingFix = true)

@@ -32,23 +32,23 @@ object RunReducer {
     val cooldown: Duration = 60.seconds
     val persistEvery: Duration = 5.seconds
     val hrLostAfter: Duration = 5.seconds
-    /** A sample outside this is invalid and dropped before anything reads it (spec 08, D119): the ONE range `:core` metrics also read (metrics/06). */
+    /** A sample outside this is invalid and dropped before anything reads it: the ONE range `:core` metrics also read. */
     val validHeartRate: IntRange = HeartRate.valid
-    /** The HR-lost alert waits until the loss has lasted this long, once per loss (D108). */
+    /** The HR-lost alert waits until the loss has lasted this long, once per loss. */
     val hrLostAlertAfter: Duration = 10.seconds
     val gpsLostAfter: Duration = 10.seconds
     /** A fix worse than this means GPS is lost. */
     const val gpsLostAccuracy = 50.0
-    /** D22, one definition shared with the summary table (`Splits`). */
+    /** One definition shared with the summary table (`Splits`). */
     const val splitDistance = Splits.distance
-    /** R24: GPS ✓ at the start gate = this many consecutive fixes within [gateFixAccuracy]. */
+    /** GPS ✓ at the start gate = this many consecutive fixes within [gateFixAccuracy]. */
     const val gateFixes = 3
-    /** R24: the accuracy a gate fix must have — the same 20 m a fix needs to count for distance (D107). */
+    /** The accuracy a gate fix must have — the same 20 m a fix needs to count for distance. */
     const val gateFixAccuracy = DistanceTracker.distanceAccuracy
 
     data class Reduced(val state: RunState, val effects: List<RunEffect>)
 
-    /** `when` as an expression: a new input case is a compile error (D4). */
+    /** `when` as an expression: a new input case is a compile error. */
     fun reduce(state: RunState, input: RunInput): Reduced {
         val d = Draft(state)
         val handled: Unit = when (input) {
@@ -112,7 +112,7 @@ object RunReducer {
             b.lastPersistAt?.let { if (t - it >= persistEvery) requestPersist(t) }
         }
 
-        /** Silence from the sensor: the loss starts at this tick (D35), and alerts once it has lasted long enough. */
+        /** Silence from the sensor: the loss starts at this tick, and alerts once it has lasted long enough. */
         private fun detectHrLoss(t: Instant) {
             // The sensor is optional: until a first sample has arrived in this run there is nothing to lose (a GPS-only run).
             // Judged from the run's own samples only, so a rebuilt run matches the live one.
@@ -127,19 +127,19 @@ object RunReducer {
             }
         }
 
-        /** Silence from GPS. After a stationary fix it is not a loss: iOS pauses updates while still (D102). */
+        /** Silence from GPS. After a stationary fix it is not a loss: iOS pauses updates while still. */
         private fun detectGpsLoss(t: Instant, startedAt: Instant) {
             val lastFixTime = p.lastFix?.t ?: startedAt
             val stillAtLastFix = p.lastFix?.stationary == true
             if (!p.gpsLost && !stillAtLastFix && t - lastFixTime >= gpsLostAfter) {
-                p = p.copy(gpsLost = true, gpsLostSince = t) // the screen's GPS lost; distance judges gaps itself (D113)
+                p = p.copy(gpsLost = true, gpsLostSince = t) // the screen's GPS lost; distance judges gaps itself
                 record(EventKind.GpsLost, t)
             }
         }
 
         fun heartRate(sample: HrSample) {
-            if (sample.bpm !in validHeartRate) return // invalid: as if it never came (D119)
-            if (p.startedAt == null) { // the start gate (R24): seen, not recorded
+            if (sample.bpm !in validHeartRate) return // invalid: as if it never came
+            if (p.startedAt == null) { // the start gate: seen, not recorded
                 p.gateHr?.let { if (sample.t < it.t) return }
                 p = p.copy(gateHr = sample)
                 return
@@ -184,16 +184,16 @@ object RunReducer {
         }
 
         /**
-         * D42: iOS can hand over a sample after the tick has called its signal lost (a fix held while the
+         * IOS can hand over a sample after the tick has called its signal lost (a fix held while the
          * phone is locked). It ends the loss only if, delivered on time, it would have prevented it.
          */
         fun endsLoss(sampleAt: Instant, lostSince: Instant, lostAfter: Duration) = sampleAt > lostSince - lostAfter
 
-        /** D42: a Back is never stamped before its Lost, so the event log stays in time order. */
+        /** A Back is never stamped before its Lost, so the event log stays in time order. */
         fun backAt(sampleAt: Instant, lostSince: Instant?) = if (lostSince != null && lostSince > sampleAt) lostSince else sampleAt
 
         /**
-         * R24 before the run starts: GPS ✓ after [gateFixes] consecutive fixes within [gateFixAccuracy]; a
+         * Before the run starts: GPS ✓ after [gateFixes] consecutive fixes within [gateFixAccuracy]; a
          * poorer one starts the count over. During the countdown the latest good fix is also the
          * starting point: the runner stands at the start line.
          */
@@ -203,7 +203,7 @@ object RunReducer {
             if (good && p.phase is RunPhase.Countdown) p = p.copy(startFix = fix)
         }
 
-        /** Distance from every fix, with the same GPS-loss thresholds as the screen (D113, D116). */
+        /** Distance from every fix, with the same GPS-loss thresholds as the screen. */
         private fun trackDistance(fix: LocationFix, counting: Boolean): DistanceTracker.CountedSegment? =
             apply(p.tracker.add(fix, counting, lostAfter = gpsLostAfter, lostAccuracy = gpsLostAccuracy))
 
@@ -219,7 +219,7 @@ object RunReducer {
             if (p.startedAt == null || p.phase == RunPhase.Done) return
             when (state) {
                 is SensorState.Disconnected -> if (state.reason == DisconnectReason.Lost) lost(t)
-                SensorState.BluetoothOff -> lost(t, EventKind.BluetoothOff) // D31: not a drop
+                SensorState.BluetoothOff -> lost(t, EventKind.BluetoothOff) // not a drop
                 is SensorState.Connected -> if (p.sensorLost) {
                     p = p.copy(sensorLost = false)
                     record(EventKind.SensorReconnected, t)
@@ -230,7 +230,7 @@ object RunReducer {
 
         /**
          * The link is gone: one event per loss, whichever cause came first ([EventKind.SensorLost] for a drop,
-         * [EventKind.BluetoothOff] for the radio, D31); the next `Connected` records the reconnect either way.
+         * [EventKind.BluetoothOff] for the radio); the next `Connected` records the reconnect either way.
          */
         private fun lost(t: Instant, kind: EventKind = EventKind.SensorLost) {
             if (!p.sensorLost) {
@@ -249,7 +249,7 @@ object RunReducer {
                 }
                 action == UserAction.Pause && phase is RunPhase.Active -> {
                     count(flushLag())
-                    p = p.copy(phase = RunPhase.Paused(since = t), currentPace = p.currentPace.clear()) // paused time never enters current pace (D106)
+                    p = p.copy(phase = RunPhase.Paused(since = t), currentPace = p.currentPace.clear()) // paused time never enters current pace
                     record(EventKind.Pause, t, EventSource.Manual)
                     requestPersist(t)
                 }
@@ -332,7 +332,7 @@ object RunReducer {
         /**
          * A km mark inside the segment is reached at the moment read off the
          * segment, linear in time (`Splits.markReachedAt`, the ONE interpolation the summary's rows
-         * also stand on, D121); the next split starts there. The alert plays now.
+         * also stand on); the next split starts there. The alert plays now.
          */
         private fun addDistance(metres: Double, from: Instant, to: Instant) {
             val before = p.distance
@@ -367,7 +367,7 @@ object RunReducer {
                 return
             }
             val seq = b.nextSeq
-            // The heartbeat is never older than the data saved with it (ADR 0006, D117).
+            // The heartbeat is never older than the data saved with it (ADR 0006).
             val newest = listOfNotNull(p.lastTick, b.hr.lastOrNull()?.t, b.fixes.lastOrNull()?.t, b.events.maxByOrNull { it.t }?.t).maxOrNull()
             val heartbeat = maxOf(t, newest ?: t)
             b = b.copy(

@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** D23: the snapshot's zone is the `Zone` value of the run's profile, not a bare number. */
+/** The snapshot's zone is the `Zone` value of the run's profile, not a bare number. */
 class SnapshotZoneTest {
     @Test
     fun snapshot_zone_is_the_profile_zone_value_of_the_live_heart_rate() {

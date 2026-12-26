@@ -15,7 +15,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 // Ported from the original Swift build. Every Swift enum with associated values is a
-// `sealed interface` with `data class`/`data object` members (D4); payload-free ones stay enums.
+// `sealed interface` with `data class`/`data object` members; payload-free ones stay enums.
 
 /** Fixed for the whole run, decided once by the session. */
 data class RunConfig(
@@ -109,21 +109,21 @@ data class RunSnapshot(
     val distance: Double = 0.0,
     /** Seconds per km for the current km so far. */
     val splitPace: Double? = null,
-    /** How fast you run now, seconds per km (D106). null while paused, after 15 s without counted distance, or under 20 m. */
+    /** How fast you run now, seconds per km. null while paused, after 15 s without counted distance, or under 20 m. */
     val currentPace: Double? = null,
     /** null while heart rate is lost: never show a stale value. */
     val hrNow: Int? = null,
     val hrAvg: Int? = null,
     val hrMax: Int? = null,
-    /** The zone of `hrNow` under the run's profile (D23): number, name and %HRR range in one value; null with `hrNow`. */
+    /** The zone of `hrNow` under the run's profile: number, name and %HRR range in one value; null with `hrNow`. */
     val zone: Zone? = null,
     val hrLost: Boolean = false,
     val gpsLost: Boolean = false,
     /**
-     * D35: when the current heart-rate loss began (the `HrLost` event's moment), so the run screen can show
+     * When the current heart-rate loss began (the `HrLost` event's moment), so the run screen can show
      * "Sensor lost · 0:12" and keep it across recreation; null while heart rate is fine and at the gate.
      */
     val hrLostSince: Instant? = null,
-    /** D35: the run's type (`RunConfig.type`), for the Run/Walk chip and nouns. */
+    /** The run's type (`RunConfig.type`), for the Run/Walk chip and nouns. */
     val type: RecordingType = RecordingType.Run,
 )

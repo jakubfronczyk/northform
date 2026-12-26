@@ -7,11 +7,11 @@ import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import co.touchlab.sqliter.SynchronousFlag
 
 /**
- * The on-disk driver the composition root uses (D3: a leaf factory, not a port). D12:
- *  - WAL: SQLiter's default `journalMode`
- *  - file protection: iOS default for a file created without an explicit class is
- *    `completeUntilFirstUserAuthentication` (Apple, "Encrypting Your App's Files") — the class GRDB set
- *  - synchronous=FULL: the ONE thing set by hand, via `onConfiguration`
+ * The on-disk driver the composition root uses (a leaf factory, not a port). :
+ * - WAL: SQLiter's default `journalMode`
+ * - file protection: iOS default for a file created without an explicit class is
+ * `completeUntilFirstUserAuthentication` (Apple, "Encrypting Your App's Files") — the class GRDB set
+ * - synchronous=FULL: the ONE thing set by hand, via `onConfiguration`
  * The file lands in Application Support (SQLiter's default base path). The schema is created on first
  * open and migrated by version from then on (SQLDelight `.sqm`, lane C).
  */

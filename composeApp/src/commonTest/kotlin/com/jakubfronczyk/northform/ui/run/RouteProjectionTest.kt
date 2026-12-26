@@ -76,7 +76,7 @@ class RouteProjectionTest {
     }
 }
 
-/** summary-screen/04: the fitted camera's window around the whole route. */
+/** The fitted camera's window around the whole route. */
 class RouteFitTest {
     @Test
     fun the_fit_spans_the_route_with_a_margin_and_centres_on_its_middle() {

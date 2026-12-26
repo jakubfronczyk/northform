@@ -50,7 +50,7 @@ sealed interface RunSource {
 
     class Live(
         val sensor: HeartRateSensor,
-        /** Holds the keep-alive itself while its fixes are collected (`LiveLocation`, D14). */
+        /** Holds the keep-alive itself while its fixes are collected (`LiveLocation`). */
         val location: LocationProvider,
         /** Asks for the permissions a live run needs before the run screen opens. */
         val requestPermissions: suspend () -> Unit,
@@ -85,9 +85,9 @@ sealed interface RunSource {
 class AppDeps(
     val source: RunSource,
     val store: RecordingStore,
-    /** Where the Summary caches a recording's reliability log (R29); the same SQL store on the phone. */
+    /** Where the Summary caches a recording's reliability log; the same SQL store on the phone. */
     val reliability: ReliabilityStore,
-    /** What Today lists (today-screen spec): `StoredSavedRecordings` over the same SQL store on the phone. */
+    /** What Today lists: `StoredSavedRecordings` over the same SQL store on the phone. */
     val saved: SavedRecordings = SavedRecordings.None,
     val wallClock: WallClock,
     val alerts: AlertPlayer,
@@ -96,15 +96,15 @@ class AppDeps(
     /** Debug builds: the tap that writes the run as a replay fixture; null in release. */
     val makeTap: (meta: ReplayMeta, fileName: String) -> RecordingTap? = { _, _ -> null },
     val log: (String) -> Unit = {},
-    /** Holds the process alive for the background flush (persistence/02): `UIApplication` on the phone, none in tests. */
+    /** Holds the process alive for the background flush: `UIApplication` on the phone, none in tests. */
     val backgroundTasks: BackgroundTasks = BackgroundTasks.None,
-    /** The lock screen (D11): `LiveActivityBridge::publish` on the phone, a recorder in tests, nothing in the simulator. */
+    /** The lock screen: `LiveActivityBridge::publish` on the phone, a recorder in tests, nothing in the simulator. */
     val liveActivity: (LiveActivityEvent) -> Unit = {},
-    /** The profile until the runner saves one (profile-settings spec; first-launch Setup will replace this fallback). */
+    /** The profile until the runner saves one (first-launch Setup will replace this fallback). */
     val fallbackProfile: Profile = sampleProfile,
     /** Where the runner's profile is kept: the SQL store on the phone. */
     val profileStore: ProfileStore = InMemoryProfileStore(),
-    /** Settings' Export backup (profile-settings/02, D26): writes every run to a file in Files and returns its name; throws on failure. */
+    /** Settings' Export backup: writes every run to a file in Files and returns its name; throws on failure. */
     val exportBackup: suspend () -> String = { error("no backup in this wiring") },
     val newRecordingId: () -> String = { NSUUID().UUIDString },
     val tzOffset: () -> Int = { NSTimeZone.localTimeZone.secondsFromGMT.toInt() },

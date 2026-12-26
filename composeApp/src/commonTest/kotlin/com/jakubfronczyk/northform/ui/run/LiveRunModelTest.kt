@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The LiveDark artboard's rules as a table over [LiveRunModel.from] (H1, D106, D22). */
+/** The LiveDark artboard's rules as a table over [LiveRunModel.from]. */
 class LiveRunModelTest {
 
     private val t0 = Instant.fromEpochSeconds(1_700_000_000)
@@ -27,7 +27,7 @@ class LiveRunModelTest {
         assertEquals(LiveRunModel.Hr.Reading("152", HRZones.standard.zone(3)), m.hr)
         assertEquals("148", m.hrAvg)
         assertEquals("171", m.hrMax)
-        assertEquals("5:05", m.pace, "current pace 304 rounds to 5:05 (D22)")
+        assertEquals("5:05", m.pace, "current pace 304 rounds to 5:05")
         assertEquals("5:12", m.split)
         assertEquals("6.42", m.distance)
         assertEquals("34:18", m.time)

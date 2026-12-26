@@ -1,0 +1,14 @@
+# :gym
+
+The gym feature's domain and the store port it owns.
+Pure Kotlin (`commonMain` only): no platform API, no I/O, no clock or dispatcher baked in. Empty skeleton: the
+domain arrives with its own spec.
+
+- **Will own (nothing yet):** the `gym/` model and rules and the store port they need: an interface, never
+  `expect/actual` (ADR 0002).
+- **May import:** `:core` only. Never another feature, never an adapter module.
+- **Adapters implement its ports:** the SQL store lives in `:persistence`, the screens in `:composeApp` under their
+  own `ui/gym/` package.
+- **Never:** Compose, SQLDelight, platform APIs, a store with an in-memory default in production wiring.
+
+Allowed edges are in `tools/module-edges.txt` and checked by `just check`.

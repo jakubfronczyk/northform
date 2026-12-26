@@ -28,14 +28,14 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * R27 — what the Summary screen shows after the cool-down (engine/04), computed once from the stored
+ * What the Summary screen shows after the cool-down, computed once from the stored
  * recording in the `computing` state. A pure value: `compute` reads [RecordingData] and the profile
- * (D24: the profile the run was computed with), nothing else, so the screen, a replay test and a later
- * "recompute with the new HRmax" (SU6) all get the same numbers from the same function.
+ * (the profile the run was computed with), nothing else, so the screen, a replay test and a later
+ * "recompute with the new HRmax" all get the same numbers from the same function.
  *
  * Every number comes from the stored streams, not the live snapshot: average and maximum heart rate
  * read samples up to the stop, so the cool-down never enters them (the live `hrAvg` kept counting
- * through it), and distance is the reducer's own count rebuilt from the fixes (D111), the number the
+ * through it), and distance is the reducer's own count rebuilt from the fixes, the number the
  * run screen showed.
  */
 data class RunSummary(
@@ -43,41 +43,41 @@ data class RunSummary(
     val profile: Profile,
     /** Hold-to-stop (`Recording.endUtc`). */
     val stoppedAt: Instant,
-    /** Stop − start, pauses included: the main time (D28). */
+    /** Stop − start, pauses included: the main time. */
     val totalTime: Duration,
     val pausedTime: Duration,
-    /** Total − paused (spec 08). */
+    /** Total − paused. */
     val activeTime: Duration,
-    /** Metres counted (D111). */
+    /** Metres counted. */
     val distance: Double,
     /** The line the run screen drew, replayed from the stored fixes (the Summary's map). */
     val route: Route,
     /**
      * Seconds per km over [activeTime]; null under `Splits.paceMinDistance`. A continued crash is a stored
-     * pause (D40, `RunReducer.resumed`), so its gap is out of active time and out of distance alike.
+     * pause (`RunReducer.resumed`), so its gap is out of active time and out of distance alike.
      */
     val avgPace: Double?,
-    /** H1 over the effort (samples ≤ stop, valid only); null when the sensor never delivered. */
+    /** Average heart rate over the effort (samples ≤ stop, valid only); null when the sensor never delivered. */
     val hrAvg: Int?,
     val hrMax: Int?,
-    /** H3, every zone a key (Z0 → Z5). */
+    /** Time in each zone, every zone a key (Z0 → Z5). */
     val timeInZone: Map<Zone, Duration>,
-    /** H5. */
+    /** Training load of the recording. */
     val trimp: Double,
-    /** H7: bpm at stop − bpm 60 s later; null when skipped or not measured. */
+    /** Heart-rate recovery: bpm at stop − bpm 60 s later; null when skipped or not measured. */
     val hrRecovery: Int?,
     /** The two readings behind [hrRecovery] ("172 → 141"); null exactly when it is. */
     val hrRecoveryReadings: HrRecovery.Readings?,
-    /** H4: the line the Summary draws, 5 s buckets over the effort with its sensor gaps (summary-screen/03). */
+    /** The line the Summary draws, 5 s buckets over the effort with its sensor gaps. */
     val hrSeries: HrSeries,
-    /** R6. */
+    /** The per-km split rows. */
     val splits: List<Splits.Row>,
-    /** R7 (D25). */
+    /** Elevation gained, in metres. */
     val ascent: Double,
     val descent: Double,
-    /** R0 / D76; null for a walk. */
+    /** The run tag suggested from the recording; null for a walk. */
     val suggestedTag: RunTag?,
-    /** SU6: a higher HRmax seen for 10 s, to offer; null when none. */
+    /** A higher HRmax seen for 10 s, to offer; null when none. */
     val hrMaxSuggestion: Int?,
     val quality: DataQuality,
     /** The samples the catalogue runs on (cool-down included), kept so [metrics] needs nothing else ([timeInZone] and [trimp] are reused). */
@@ -92,18 +92,18 @@ data class RunSummary(
         val hrGap: Duration,
         /** `GpsLost` events. */
         val gpsLosses: Int,
-        /** `CrashRecovered` events: every crash the run went through (D32). */
+        /** `CrashRecovered` events: every crash the run went through. */
         val crashes: Int,
     )
 
-    /** What Today and History list this recording by (today-screen spec). */
+    /** What Today and History list this recording by. */
     val headline: Headline get() = Headline(distance, totalTime, activeTime, hrAvg)
 
-    /** The metric rows to store with Save (E15: each carries [profile]); `rpe` adds the sRPE row; the [headline] rows close the list. */
+    /** The metric rows to store with Save (each carries [profile]); `rpe` adds the sRPE row; the [headline] rows close the list. */
     fun metrics(rpe: Int?): List<MetricResult> = RecordingMetrics.compute(
         RecordingMetrics.Input(
             samples = samples, stoppedAt = stoppedAt, cooldownEndedAt = cooldownEndedAt, activeTime = activeTime, rpe = rpe,
-            recoveryApplies = recording.type == RecordingType.Run || recording.type == RecordingType.Walk, // D32
+            recoveryApplies = recording.type == RecordingType.Run || recording.type == RecordingType.Walk,
         ),
         profile, timeInZone, trimp,
     ) + headline.metrics(profile)
@@ -111,7 +111,7 @@ data class RunSummary(
     companion object {
         /**
          * @param data the recording as the store holds it after the cool-down; `recording.endUtc` must be set (stopped).
-         * @param profile the profile to compute with: the current one, or the one stored with earlier metrics (D24).
+         * @param profile the profile to compute with: the current one, or the one stored with earlier metrics.
          */
         fun compute(data: RecordingData, profile: Profile): RunSummary {
             val recording = data.recording
@@ -147,7 +147,7 @@ data class RunSummary(
             )
         }
 
-        /** The reliability log's counts (R29), with an HR loss still open at the stop closed there. */
+        /** The reliability log's counts, with an HR loss still open at the stop closed there. */
         private fun quality(data: RecordingData, stoppedAt: Instant): DataQuality {
             val log = ReliabilityRecord.of(data, closeAt = stoppedAt)
             return DataQuality(
@@ -161,16 +161,16 @@ data class RunSummary(
 }
 
 /**
- * Summary → Save (R27): one call, state `computing` → `saved`, the metric rows of [RunSummary.metrics]
+ * Summary → Save: one call, state `computing` → `saved`, the metric rows of [RunSummary.metrics]
  * stored with the tag, RPE and notes the user chose. Delete is `store.delete(id)` as it was; the two
- * confirmations are the screen's (run-flow-ui/02).
+ * confirmations are the screen's.
  */
 suspend fun RecordingStore.saveRunSummary(summary: RunSummary, tag: RunTag?, rpe: Int?, notes: String?) =
     saveSummary(summary.recording.id, tag, rpe, notes, summary.metrics(rpe))
 
 /**
  * The [Headline] from the streams alone, by [RunSummary.compute]'s rules (same distance, times and effort average):
- * for a recording saved before Save stored its headline rows (today-screen spec). No profile needed.
+ * for a recording saved before Save stored its headline rows. No profile needed.
  */
 fun Headline.Companion.compute(data: RecordingData): Headline {
     val b = Basis.of(data)
@@ -181,10 +181,10 @@ fun Headline.Companion.compute(data: RecordingData): Headline {
 private data class Basis(
     val stoppedAt: Instant,
     val pauses: List<Pause>,
-    /** Stop − start, pauses included (D28). */
+    /** Stop − start, pauses included. */
     val totalTime: Duration,
     val pausedTime: Duration,
-    /** D111: the same tracker the live run counted with, replayed over the stored fixes; the route comes with it. */
+    /** The same tracker the live run counted with, replayed over the stored fixes; the route comes with it. */
     val replayed: Replayed,
     /** Valid heart-rate samples up to the stop: the cool-down never enters the effort. */
     val effort: List<HrSample>,

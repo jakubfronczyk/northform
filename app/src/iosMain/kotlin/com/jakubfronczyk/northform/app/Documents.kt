@@ -13,7 +13,7 @@ import platform.Foundation.writeToFile
 /**
  * The app's Documents directory, visible in the Files app under "Northform" because `Info.plist`
  * sets `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` (project.yml). Debug builds
- * write each run there as `Recordings/<start>-<type>.jsonl` (D103 of the Swift build); copying one
+ * write each run there as `Recordings/<start>-<type>.jsonl`; copying one
  * off the phone into `Fixtures/private/` is the step-7 flow.
  */
 @OptIn(ExperimentalForeignApi::class)
@@ -34,7 +34,7 @@ object Documents {
         return dir.URLByAppendingPathComponent("app.log")!!.path!!
     }
 
-    /** A file at the top of Documents, where the Files app shows it (the backup, D26). */
+    /** A file at the top of Documents, where the Files app shows it (the backup). */
     fun topLevelPath(fileName: String): String = root.URLByAppendingPathComponent(fileName)!!.path!!
 
     /** Whole-file atomic write, as the Swift `write(to:atomically:)`; false when it could not be written. */
@@ -43,9 +43,9 @@ object Documents {
 }
 
 /**
- * The paired sensor, remembered so the app reconnects at launch (SU3, D52:
- * one sensor). Seeds the link at boot; written only by `LinkSensorDetails`' one collector on the link's
- * pairing (adapters/01), never by a screen. The name is kept so the Sensor screen can say "Polar Verity Sense · A1B2C3D4" before it is seen again.
+ * The paired sensor, remembered so the app reconnects at launch
+ * (one sensor). Seeds the link at boot; written only by `LinkSensorDetails`' one collector on the link's
+ * pairing, never by a screen. The name is kept so the Sensor screen can say "Polar Verity Sense · A1B2C3D4" before it is seen again.
  */
 object PairedSensor {
     private const val KEY = "pairedSensorID"

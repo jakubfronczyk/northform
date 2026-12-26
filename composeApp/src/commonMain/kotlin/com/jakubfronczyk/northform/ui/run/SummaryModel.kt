@@ -17,7 +17,7 @@ import com.jakubfronczyk.northform.ui.RunFormat
 /**
  * Everything the SummaryDark artboard shows, as plain values: one pure function of the
  * [RunSummary], so the screen only lays out and the rules are table-tested without Compose (the
- * [LiveRunModel] pattern). The summary reads only `RunSummary` (engine/04).
+ * [LiveRunModel] pattern). The summary reads only `RunSummary`.
  */
 data class SummaryModel(
     /** The type pill: "Run" / "Walk". */
@@ -25,7 +25,7 @@ data class SummaryModel(
     /** "Tue 30 Sep · 07:12", in the recording's own zone. */
     val dateLine: String,
     val distance: String,
-    /** Stop − start, pauses included (D28). */
+    /** Stop − start, pauses included. */
     val totalTime: String,
     /** "moving m:ss": the active time. */
     val movingLine: String,
@@ -36,18 +36,18 @@ data class SummaryModel(
     val dataQuality: String,
     /** "Your run" / "Your walk": the edits block's title. */
     val yourLabel: String,
-    /** The tag chips: a run only (R0); a walk stores no tag. */
+    /** The tag chips: a run only; a walk stores no tag. */
     val showsTags: Boolean,
-    /** Preselected chip (D76); null for a walk or when nothing fits. */
+    /** Preselected chip; null for a walk or when nothing fits. */
     val suggestedTag: RunTag?,
-    /** SU6: "New max heart rate: 191" / "Higher than your 187. Update zones?"; null hides the card. */
+    /** "New max heart rate: 191" / "Higher than your 187. Update zones?"; null hides the card. */
     val hrMaxSuggestion: String?,
     val hrMaxCurrent: String,
     /** The map's line (the platform map slot draws it). */
     val route: Route,
-    // ── The "Heart rate" card (H1, H3, H4, H7); Average is [avgHr] again ──
+    // ── The "Heart rate" card; Average is [avgHr] again ──
     val hrMax: String,
-    /** "−31": the change a minute after the stop (the artboard's sign; H7's metric stores stop − later = +31). [NO_VALUE] when not measured. */
+    /** "−31": the change a minute after the stop (the artboard's sign; the metric stores stop − later = +31). [NO_VALUE] when not measured. */
     val recovery: String,
     /** "172 → 141" under the number, or "skipped". */
     val recoveryDetail: String,
@@ -61,16 +61,16 @@ data class SummaryModel(
     val gapLabels: List<GapLabel>,
     /** "Total per zone": Z0 → Z5, bar length as a fraction of the longest. */
     val zones: List<ZoneRow>,
-    // ── Splits (R6, R7) ──
+    // ── Splits ──
     val splits: List<SplitRow>,
 ) {
-    /** One 5 s bucket of the line (H4): seconds from the start, mean bpm. */
+    /** One 5 s bucket of the line: seconds from the start, mean bpm. */
     data class LinePoint(val seconds: Double, val bpm: Int)
-    /** One zone band behind the line (H3): the zone number and its bpm bounds. */
+    /** One zone band behind the line: the zone number and its bpm bounds. */
     data class Band(val zone: Int, val lowBpm: Int, val highBpm: Int)
     /** A sensor gap (GLOSSARY) as the line shows it; [label] null under 10 s. */
     data class GapLabel(val fromSeconds: Double, val untilSeconds: Double, val label: String?)
-    /** One "Total per zone" row (H3): "Z3", its time, the bar as a fraction of the longest zone. */
+    /** One "Total per zone" row: "Z3", its time, the bar as a fraction of the longest zone. */
     data class ZoneRow(val label: String, val time: String, val fraction: Float, val zone: Int)
     /** One km; [paceFraction] is the pace bar (the fastest km fills it); [elev] "+12 / −4" m. */
     data class SplitRow(val km: String, val pace: String, val paceFraction: Float, val hr: String, val elev: String, val partial: Boolean)

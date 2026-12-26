@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The Sensor screen's `SensorDetails` over the real link: the pairing the link decided (adapters/01)
+ * The Sensor screen's `SensorDetails` over the real link: the pairing the link decided
  * and the firmware it read — both one field of `linkState`. Built in `boot()`, which also persists
  * the pairing to [PairedSensor] here, from the one collector on [paired].
  */
@@ -26,7 +26,7 @@ class LinkSensorDetails(private val sensor: GattHeartRateSensor, scope: Coroutin
     override val firmware: StateFlow<String?> = sensor.linkState.map { it.firmware }.stateIn(scope, SharingStarted.Eagerly, null)
 
     init {
-        // The one place the pairing is written down: every change, as the link decided it (SU3).
+        // The one place the pairing is written down: every change, as the link decided it.
         scope.launch {
             paired.collect {
                 PairedSensor.id = it?.id?.value

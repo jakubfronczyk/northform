@@ -14,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Hand-written GPS distance and drift cases (D107/D102).
+ * Hand-written GPS distance and drift cases.
  * The pinned real-recording totals live in :replay (`RealRecordingsTest`), where the fixtures are.
  */
 class GpsDistanceTest {

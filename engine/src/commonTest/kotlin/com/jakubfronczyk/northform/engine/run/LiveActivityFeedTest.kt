@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** D11: ≤ 1 update per 5 s, immediate on a phase change, one Start, one End, nothing after. */
+/** ≤ 1 update per 5 s, immediate on a phase change, one Start, one End, nothing after. */
 class LiveActivityFeedTest {
     private val t0 = Instant.fromEpochSeconds(1_800_000_000)
     private fun active(sec: Int, distance: Double = sec * 3.0) =

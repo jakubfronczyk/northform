@@ -1,4 +1,4 @@
--- v2 → v3 (D31, D32): the reliability log learns `bluetooth_off`, and `recoveries` becomes `crashes`.
+-- v2 → v3: the reliability log learns `bluetooth_off`, and `recoveries` becomes `crashes`.
 -- The table is a cache of `ReliabilityRecord.of(load(id))`
 -- and `ReliabilityRecord.version` was bumped with the rule, so every v2 row would be read as stale anyway: the
 -- table is recreated empty rather than altered (no DEFAULT to carry into the fresh `.sq`); the next read

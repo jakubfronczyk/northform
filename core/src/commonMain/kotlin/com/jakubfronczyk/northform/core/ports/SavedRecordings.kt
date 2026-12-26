@@ -7,12 +7,12 @@ import com.jakubfronczyk.northform.core.metrics.Headline
 
 /**
  * A saved recording as Today and History list it: type, tag and start from [recording], the numbers from [headline].
- * [profile] is the one its metrics were stored with (D24), for reopening it as it was computed; null with no metric rows.
+ * [profile] is the one its metrics were stored with, for reopening it as it was computed; null with no metric rows.
  */
 data class SavedRecording(val recording: Recording, val headline: Headline, val profile: Profile? = null)
 
 /**
- * The read side of saved recordings (today-screen, history-screen specs): the app reads every one into one list that
+ * The read side of saved recordings: the app reads every one into one list that
  * Today and History share. Read-only; the
  * frozen [RecordingStore] is untouched. Computing, failed or crash-left recordings never appear.
  */

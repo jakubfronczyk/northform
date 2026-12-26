@@ -46,7 +46,7 @@ import com.jakubfronczyk.northform.ui.theme.Type
 import kotlin.time.Instant
 
 /**
- * The profile editor (`SetupProfile.dc.html` in its edit context, profile-settings/03): every field required and checked
+ * The profile editor, in its edit context: every field required and checked
  * as typed by [ProfileForm], its message under it; Save only when all are valid; Back discards. The zones are kept.
  */
 @Composable
@@ -60,7 +60,7 @@ fun ProfileEditScreen(initial: Profile, now: Instant, tzOffset: Int, onSave: (Pr
     }
 
 /**
- * The same form as Setup's first step, "About you" (`SetupProfile.dc.html`, first-launch-setup/01): [initial] is blank on a
+ * The same form as Setup's first step, "About you": [initial] is blank on a
  * fresh install, the saved profile when the runner comes back to it; a blank max or resting is filled in
  * ([Blanks.Filled]); Continue submits. [header] is Setup's progress.
  */

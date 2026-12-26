@@ -42,8 +42,8 @@ class ActiveRun private constructor(
     private val release: () -> Unit,
 ) {
     /**
-     * The app went to the background: save what is buffered (D94) and flush the
-     * tap. The save runs inside a background task (persistence/02) held for as long as the session's
+     * The app went to the background: save what is buffered and flush the
+     * tap. The save runs inside a background task held for as long as the session's
      * `backgrounded` waits for the store to answer the batch — or until iOS expires the task. When
      * there is nothing to save (before start, after the run's last write) that is no time at all.
      */
@@ -58,7 +58,7 @@ class ActiveRun private constructor(
     fun holdFlushTask(): HeldTask = tasks.hold(FLUSH_TASK)
 
     /**
-     * The run screen closed. The session decides what that means (D116): before
+     * The run screen closed. The session decides what that means: before
      * start the run is dropped, after start it keeps going until its last write. Returns when it is over.
      */
     suspend fun close(): EndResult {
@@ -71,8 +71,8 @@ class ActiveRun private constructor(
 
     companion object {
         /**
-         * A new recording of [type] (today-screen/04: the Run or Walk tile): a fresh gate, a new id, the debug tap. [profile] is
-         * the runner's current one, captured here: an edit during the run changes nothing live (profile-settings spec).
+         * A new recording of [type] (the Run or Walk tile): a fresh gate, a new id, the debug tap. [profile] is
+         * the runner's current one, captured here: an edit during the run changes nothing live.
          */
         suspend fun open(deps: AppDeps, scope: CoroutineScope, type: RecordingType = RecordingType.Run, profile: Profile = deps.fallbackProfile): ActiveRun {
             val config = RunConfig(RecordingId(deps.newRecordingId()), type, profile, deps.tzOffset())
@@ -85,7 +85,7 @@ class ActiveRun private constructor(
         }
 
         /**
-         * R28 "Continue": the same run, started where the store left it plus the gap until now
+         * "Continue": the same run, started where the store left it plus the gap until now
          * (`RunReducer.resumed`), through the same session. No tap: a fixture of a run's tail has no
          * start to replay from, and the original file already holds the part before the crash.
          */
@@ -95,13 +95,13 @@ class ActiveRun private constructor(
         /** Opens the source, starts the session from [initial] and the trace, then lets the source go (`onRunning`). */
         private suspend fun start(deps: AppDeps, scope: CoroutineScope, initial: RunState, tap: RecordingTap?): ActiveRun {
             val config = initial.config
-            val observer: ((RunInput) -> Unit)? = tap?.let { it::observe } // bound reference: the tap owns the RunInput → fixture mapping (replay/01)
+            val observer: ((RunInput) -> Unit)? = tap?.let { it::observe } // bound reference: the tap owns the RunInput → fixture mapping
             val inputs = deps.source.open(deps.wallClock, scope)
             val session = RecordingSession(config, inputs.sensor, inputs.location, deps.store, deps.alerts, deps.wallClock, observer, initial = initial)
-            deps.log("session start ${config.type.wire}" + if (initial.progress.startedAt != null) " (resumed, R28)" else "")
+            deps.log("session start ${config.type.wire}" + if (initial.progress.startedAt != null) " (resumed)" else "")
             val runJob = scope.launch { session.run() }
             val logJob = scope.launch { logProgress(config.recordingId, session, deps.log) }
-            // D11: the lock screen follows the same snapshots as the run screen, at the feed's cadence.
+            // The lock screen follows the same snapshots as the run screen, at the feed's cadence.
             val feed = LiveActivityFeed()
             val liveActivityJob = scope.launch {
                 session.snapshots.collect { s -> feed.on(s, deps.wallClock.now())?.let(deps.liveActivity) }
@@ -110,7 +110,7 @@ class ActiveRun private constructor(
             return ActiveRun(config.recordingId, session, runJob, tap, deps.backgroundTasks) {
                 logJob.cancel()
                 liveActivityJob.cancel()
-                feed.close()?.let(deps.liveActivity) // a run closed mid-way (D116) must not leave the lock screen counting
+                feed.close()?.let(deps.liveActivity) // a run closed mid-way must not leave the lock screen counting
                 inputs.release()
             }
         }

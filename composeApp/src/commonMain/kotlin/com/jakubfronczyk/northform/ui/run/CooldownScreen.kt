@@ -47,7 +47,7 @@ import com.jakubfronczyk.northform.ui.theme.Type
 import kotlinx.coroutines.delay
 
 /**
- * The cool-down (`Cooldown.dc.html`, run-flow-artboards). Reads the run's clock
+ * The cool-down screen. Reads the run's clock
  * as each second turns ([untilNextSecond]) and folds what it sees into a [CooldownTrace] that lives as long as this screen; the layout is
  * [CooldownContent]. [skip] sends the existing `SkipCooldown`.
  */
@@ -145,7 +145,7 @@ private fun DashedRule() = Canvas(Modifier.width(1.dp).fillMaxHeight()) {
 }
 
 /**
- * The heart rate since the stop (`Cooldown.dc.html`'s svg): a dashed line at the start's level, the trace below it
+ * The heart rate since the stop (the trace's svg): a dashed line at the start's level, the trace below it
  * (broken at a gap), a dot on the last reading, and a dotted line from there to the minute's end — grey while
  * measuring, warn once the sensor is lost.
  */

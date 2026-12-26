@@ -11,9 +11,9 @@ import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
 
 /**
- * Run alerts by app state (D14/D105): on screen the system
+ * Run alerts by app state: on screen the system
  * vibration; in the background (locked) local notifications, repeated so they are felt in a pocket
- * (split ×2, HR lost ×3, D123). The decision is the reducer's; this only fires.
+ * (split ×2, HR lost ×3). The decision is the reducer's; this only fires.
  */
 class RunAlertPlayer(private val notifications: NotificationAlertPlayer, private val log: (String) -> Unit = {}) : AlertPlayer {
 

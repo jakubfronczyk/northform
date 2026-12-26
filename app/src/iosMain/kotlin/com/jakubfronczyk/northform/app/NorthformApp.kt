@@ -37,6 +37,11 @@ import com.jakubfronczyk.northform.persistence.SqlRecordingStore
 import com.jakubfronczyk.northform.persistence.nativeDriver
 import com.jakubfronczyk.northform.replay.RecordingTap
 import com.jakubfronczyk.northform.ui.AppRoot
+import com.jakubfronczyk.northform.ui.HistoryInputs
+import com.jakubfronczyk.northform.ui.RunInputs
+import com.jakubfronczyk.northform.ui.SettingsInputs
+import com.jakubfronczyk.northform.ui.SetupInputs
+import com.jakubfronczyk.northform.ui.TodayInputs
 import com.jakubfronczyk.northform.ui.HistoryModel
 import com.jakubfronczyk.northform.ui.TodayModel
 import com.jakubfronczyk.northform.engine.store.StoredSavedRecordings
@@ -67,13 +72,13 @@ import kotlin.time.TimeSource
 
 /**
  * The composition root and the ONLY Kotlin entry point Swift may call besides the two seam protocols
- * (D16). `boot()` is the bootstrap contract (D9): Swift calls it as the first statement of
+ * `boot()` is the bootstrap contract: Swift calls it as the first statement of
  * `application(_:didFinishLaunchingWithOptions:)`, synchronously, before any UI.
  *
  * Exposed to Swift as `NorthformApp.shared` (a Kotlin `object`).
  */
 object NorthformApp {
-    /** D9: a compile-time constant, identical across executions; never read from launchOptions. */
+    /** A compile-time constant, identical across executions; never read from launchOptions. */
     const val BLE_RESTORE_ID = "com.jakubfronczyk.northform.ble"
 
     /**
@@ -105,7 +110,7 @@ object NorthformApp {
     private var live = false
 
     /**
-     * D9 steps 1–5. Synchronous; no I/O awaited. Target < 100 ms (the `boot() end` line carries the wall time).
+     * Steps 1–5. Synchronous; no I/O awaited. Target < 100 ms (the `boot() end` line carries the wall time).
      * Idempotent: a second call is a no-op (iOS calls didFinishLaunching once per process; tests may call twice).
      */
     @OptIn(ExperimentalNativeApi::class)
@@ -115,7 +120,7 @@ object NorthformApp {
         deviceTestLog.start() // "launch", then scene phases, memory warnings, power mode, location authorization
         DeviceLog.app.notice("boot() start")
 
-        // 1  graph — no I/O awaited. Opening the database is the one file touch (schema v1 is created on the first launch; D7/D12).
+        // 1  graph — no I/O awaited. Opening the database is the one file touch (schema v1 is created on the first launch).
         val wallClock = IosWallClock
         LiveActivityBridge.logSink = DeviceLog.run::notice
         alerts = NotificationAlertPlayer(scope, DeviceLog.run::notice)
@@ -123,16 +128,16 @@ object NorthformApp {
         location = LiveLocation(locationUpdates, wallClock, locationAuthorization.state, BackgroundActivityKeepAlive(DeviceLog.location::notice), DeviceLog.location::notice)
 
         // 2  the central manager is created HERE, so willRestoreState lands in a live Kotlin delegate — once iOS has an
-        //    answer about Bluetooth (ADR 0005, amended). Undetermined means a fresh install: no sensor can be paired, so
-        //    nothing can be restored, and creating it would put iOS's prompt over Setup. Setup's Allow creates it then.
+        // answer about Bluetooth (ADR 0005, amended). Undetermined means a fresh install: no sensor can be paired, so
+        // nothing can be restored, and creating it would put iOS's prompt over Setup. Setup's Allow creates it then.
         central = CoreBluetoothCentral(BLE_RESTORE_ID, DeviceLog.polar::notice)
         val bluetooth = BluetoothAuthorization.current()
         central.activateAtBoot(bluetooth)
         DeviceLog.app.notice("Bluetooth authorization $bluetooth: CBCentralManager ${if (central.isActive) "created (restore id = $BLE_RESTORE_ID)" else "waits for Setup's Allow"}")
 
         // 3  the sensor mailbox is alive before any radio event can be delivered (delegate callbacks are
-        //    dispatched on the BLE queue only after CBCentralManager's init returns)
-        // SU3: the link decides when a sensor counts as paired (adapters/01); the app seeds it from what it
+        // dispatched on the BLE queue only after CBCentralManager's init returns)
+        // The link decides when a sensor counts as paired; the app seeds it from what it
         // stored, and only persists and shows it.
         sensor = GattHeartRateSensor(central, wallClock, initial = LinkSensorDetails.storedLinkState())
         sensorDetails = LinkSensorDetails(sensor, scope)
@@ -158,11 +163,11 @@ object NorthformApp {
             makeTap = { meta, name -> if (Platform.isDebugBinary) RecordingTap(meta) { Documents.write(Documents.recordingPath(name), it) } else null },
             log = DeviceLog::runTrace,
             backgroundTasks = UiBackgroundTasks(DeviceLog.app::notice),
-            liveActivity = LiveActivityBridge::publish, // D11: phone and simulator alike (the simulator renders Live Activities too)
+            liveActivity = LiveActivityBridge::publish, // phone and simulator alike (the simulator renders Live Activities too)
         )
         model = AppModel(deps, scope)
-        model.checkUnfinished() // 4  store.unfinished()? → remembered for the R28 prompt; nothing resumes on its own (D9)
-        // Background: save what the run has buffered now (D94). Observed from Kotlin — an Obj-C API, no Swift needed.
+        model.checkUnfinished() // 4 store.unfinished()? → remembered for the prompt; nothing resumes on its own
+        // Background: save what the run has buffered now. Observed from Kotlin — an Obj-C API, no Swift needed.
         NSNotificationCenter.defaultCenter.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) {
             model.appWentToBackground()
         }
@@ -174,9 +179,9 @@ object NorthformApp {
     }
 
     /**
-     * Asked before the run screen opens, location first (SU4 order): the keep-alive
+     * Asked before the run screen opens, location first: the keep-alive
      * `LiveLocation` holds once the run collects GPS only becomes active with location authorization. Locked-screen alerts are notifications
-     * (D105): iOS asks once, the answer never blocks a run.
+     * iOS asks once, the answer never blocks a run.
      */
     private suspend fun requestRunPermissions() {
         DeviceLog.app.notice("location authorization answered: ${requestWhenInUseAuthorization()}")
@@ -184,7 +189,7 @@ object NorthformApp {
     }
 
     /**
-     * adapters/03, for the gate (run-flow-ui/07): mapped by `asPermission()` into the gate's model, which says why GPS is ✗
+     * For the gate: mapped by `asPermission()` into the gate's model, which says why GPS is ✗
      * while location is denied or restricted. Changes live as the person flips the switch in Settings.
      */
     fun locationAuthorizationState(): StateFlow<LocationAuthorization> = locationAuthorization.state
@@ -193,7 +198,7 @@ object NorthformApp {
     fun openLocationSettings() = openAppSettings()
 
     /**
-     * Settings' Export backup (D26): every run and its raw streams as one JSON file at the top of Documents, visible in
+     * Settings' Export backup: every run and its raw streams as one JSON file at the top of Documents, visible in
      * the Files app (`UIFileSharingEnabled`). Returns the file name; throws when it cannot be written.
      */
     private suspend fun exportBackup(store: SqlRecordingStore, now: Instant): String {
@@ -249,7 +254,7 @@ object NorthformApp {
         scope.launch { runCatching { sensor.connect(id) } }
     }
 
-    /** E1: what the gate shows about the sensor. Replay has no link, so it says nothing (null = unknown). */
+    /** What the gate shows about the sensor. Replay has no link, so it says nothing (null = unknown). */
     private fun gateSensorStates(): Flow<GateSensor?> =
         if (!live) flowOf(null)
         else combine(sensor.states(), sensorDetails.paired) { change, paired ->
@@ -273,32 +278,43 @@ object NorthformApp {
         val export by model.export.collectAsState()
         val profileSaveError by model.profileSaveError.collectAsState()
         AppRoot(
-            activeRun = activeRun?.session,
-            today = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
-            history = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
-            retryHistory = model::refreshSaved,
-            openRecording = model::openRecording,
-            settings = SettingsModel.from(profile, deps.wallClock.now(), deps.tzOffset(), paired, gateSensor?.connected == true, gateSensor?.batteryPercent, firmware, export, appVersion(), profileSaveError),
-            exportBackup = model::exportBackup,
-            needsSetup = needsSetup,
-            setup = { finish -> Setup(if (needsSetup == true) null else profile, finish) },
-            zoneEditor = { close -> ZoneEditorScreen(profile, backLabel = "Back to Settings", onSave = { model.saveProfile(it); close() }, back = close) },
-            profileEditor = { close -> ProfileEditScreen(profile, deps.wallClock.now(), deps.tzOffset(), onSave = { model.saveProfile(it); close() }, back = close) },
-            forgetSensor = { scope.launch { runCatching { sensorDetails.forget() }.onFailure { DeviceLog.app.notice("forget failed: $it") } } },
-            onStartRun = model::startRun,
-            onCloseRun = model::closeRun,
-            map = { route -> RouteMap(route, showsUserLocation = live) },
-            // One model per opening (SU10): its collectors and 30 s search live exactly as long as the screen.
-            sensorScreen = { close -> SensorScreen(remember { pairingModel() }, onClose = close) },
-            gate = GateContext(
-                sensor = gateSensor,
-                connectSensor = ::connectPairedSensor,
-                // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
-                location = if (live) locationAuth.asPermission() else null,
-                openLocationSettings = ::openLocationSettings,
+            run = RunInputs(
+                activeRun = activeRun?.session,
+                onClose = model::closeRun,
+                map = { route -> RouteMap(route, showsUserLocation = live) },
+                gate = GateContext(
+                    sensor = gateSensor,
+                    connectSensor = ::connectPairedSensor,
+                    // Replay feeds its own fixes whatever iOS says, so the gate has no location reason there (null = unknown).
+                    location = if (live) locationAuth.asPermission() else null,
+                    openLocationSettings = ::openLocationSettings,
+                ),
+                crashPrompt = unfinished?.let { unfinishedRun -> { CrashPromptScreen(unfinishedRun.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
+                summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
             ),
-            crashPrompt = unfinished?.let { run -> { CrashPromptScreen(run.facts, now = IosWallClock::now, onChoice = model::resolveUnfinished) } },
-            summary = summary?.let { session -> { SummaryScreen(session.state.collectAsState().value, edits = session.edits.collectAsState().value, onEdit = model::editSummary, onSave = model::saveSummary, onDelete = model::deleteSummary, onAcceptHrMax = model::acceptHrMax, onRetry = model::retrySummary, map = { route -> RouteMap(route, showsUserLocation = false) }, review = session.review, onBack = model::closeSummary) } },
+            today = TodayInputs(
+                model = TodayModel.from(saved.recordings, gateSensor, sensorName, deps.wallClock.now(), deps.tzOffset()),
+                onStartRecording = model::startRun,
+                openRecording = model::openRecording,
+            ),
+            history = HistoryInputs(
+                model = { filter -> HistoryModel.from(saved, filter, deps.wallClock.now()) },
+                retry = model::refreshSaved,
+                openRecording = model::openRecording,
+            ),
+            settings = SettingsInputs(
+                model = SettingsModel.from(profile, deps.wallClock.now(), deps.tzOffset(), paired, gateSensor?.connected == true, gateSensor?.batteryPercent, firmware, export, appVersion(), profileSaveError),
+                exportBackup = model::exportBackup,
+                forgetSensor = { scope.launch { runCatching { sensorDetails.forget() }.onFailure { DeviceLog.app.notice("forget failed: $it") } } },
+                profileEditor = { close -> ProfileEditScreen(profile, deps.wallClock.now(), deps.tzOffset(), onSave = { model.saveProfile(it); close() }, back = close) },
+                zoneEditor = { close -> ZoneEditorScreen(profile, backLabel = "Back to Settings", onSave = { model.saveProfile(it); close() }, back = close) },
+            ),
+            setup = SetupInputs(
+                needsSetup = needsSetup,
+                content = { finish -> Setup(if (needsSetup == true) null else profile, finish) },
+            ),
+            // One model per opening: its collectors and 30 s search live exactly as long as the screen.
+            sensorScreen = { close -> SensorScreen(remember { pairingModel() }, onClose = close) },
         )
     }
 }
