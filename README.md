@@ -5,7 +5,7 @@ over raw Bluetooth GATT, GPS, a pure recording engine that replays real runs bit
 
 **Two real recordings, a 4.8 km run and a 3.0 km walk of about 40 minutes each, replay through the
 engine and reproduce the pace series of the original Swift build tick for tick: 5,143 ticks, to
-0.001 s/km.** 701 tests, no phone or sensor needed.
+0.001 s/km.** No phone or sensor needed.
 
 | Claim | Where it comes from |
 |---|---|
@@ -13,8 +13,6 @@ engine and reproduce the pace series of the original Swift build tick for tick: 
 | 4,829.7 m and 2,987.5 m, ±0.5 m | `RealRecordingsTest.real_recording_totals_stay_put` |
 | the one sensor drop each fixture contains: 1 drop, 1 reconnect, its duration, 0 crashes | `ReliabilityPinTest` |
 | state rebuilt from the database equals the live state at save checkpoints | `RealRecordingsTest.rebuild_matches_live_on_real_runs` |
-| 701 tests: 402 on the JVM, 299 in the iOS simulator | `just test-all`, then the count command under [Run it](#run-it-without-a-phone) |
-| 15,136 lines of Kotlin (tests excluded), 430 of Swift | `git ls-files '*.kt' \| grep -vE '/src/[a-zA-Z]*Test/' \| xargs cat \| wc -l`, same for `'*.swift'` |
 
 The Swift build this app was ported from is not public. Its output on both recordings was hashed
 before the port, and the hash is pinned in the test, so any change in the Kotlin engine's pace
@@ -96,23 +94,55 @@ build file declares, so breaking the rule is a compile error rather than a revie
 | `:testSupport` | reducer harness and run helpers, used by tests only | `:core`, `:engine` |
 | `:adapters` | iOS CoreBluetooth, location, notifications, Live Activity bridge | `:core`, `:engine` |
 | `:composeApp` | Compose Multiplatform UI | `:core`, `:engine`, never `:adapters` |
-| `:app` | composition root, the dynamic framework Xcode embeds | all of the above |
+| `:app` | composition root, the dynamic framework Xcode embeds | every module it wires |
+
+`:core`, `:engine`, `:gym`, `:diet`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
+suite runs without Xcode.
 
 Adding a feature: [`docs/adding-a-feature.md`](docs/adding-a-feature.md).
 
-`:core`, `:engine`, `:persistence` and `:replay` also compile for the JVM, which is why most of the
-suite runs without Xcode.
+### Features are modules
+
+Run, gym and diet change for different reasons and are built by different agents at the same time, so
+each feature is its own domain module over the shared kernel, and the platform code implements the
+feature's ports instead of the feature knowing about the platform.
+
+```
+   :core  (shared kernel: model, ports every feature shares, metrics)
+     ▲        ▲          ▲
+  :engine   :gym       :diet      pure domain: rules + its own store port, no platform
+  (run)       │          │
+              └────┬─────┘
+                   │ ports are implemented by
+                   ▼
+   :persistence (one database)  ·  :adapters (BLE, GPS, alerts)       platform code
+                   ▲
+   :composeApp (screens, one package per feature)  ──▶  :app (composition root, wires the features)
+```
+
+The run row is how it works today; gym and diet are the same shape, still empty.
+
+| | `:engine` (run) | `:gym` | `:diet` |
+|---|---|---|---|
+| Owns | reducer, session, sensor link | gym session rules | diet rules |
+| Store port | declared in the module | declared in the module | declared in the module |
+| Sees | `:core` | `:core` | `:core`, never another feature |
+| State today | built | empty skeleton | empty skeleton |
+
+`tools/module-edges.txt` lists the project dependencies each module may have, and `just check` fails
+when a build file adds one that is not listed. Why: [ADR 0010](docs/adr/0010-a-feature-is-a-pure-domain-module-and-adapters-implement-its-ports.md) (a feature is a
+pure domain module, still `proposed`) and [ADR 0011](docs/adr/0011-one-database-owned-by-persistence.md) (one database, owned by `:persistence`).
 
 ### The Swift seam
 
 Swift exists only where an Apple API has no Objective-C surface: ActivityKit for the Live Activity,
 `CLLocationUpdate` for GPS (its `stationary` flag is lost through the Objective-C delegate), plus the
-app shell. Seven files.
+app shell.
 
 `tools/check-seam.sh` enforces it: Swift may reference only an allow-listed set of Kotlin symbols
 and may not touch `CBCentralManager`, `UNUserNotificationCenter`, `CLLocationManager`, timers,
 SQLite or `UserDefaults`. `tools/check-style.sh` does the same for the UI: no colour, text style,
-corner radius or named size outside `ui/theme/` (46 UI files checked).
+corner radius or named size outside `ui/theme/`.
 
 ### Reliability
 
@@ -155,13 +185,6 @@ simulator and records from a bundled fixture instead of Bluetooth and GPS: tap R
 sensor drop at 60 s and its pause. `NorthformApp.HARDCODED_PROFILE` (in
 `app/src/iosMain/.../NorthformApp.kt`) starts the install with a sample profile so it opens on Today;
 set it to `false` to go through first-launch Setup.
-
-The test count, after `just test-all`:
-
-```bash
-cat */build/test-results/*/TEST-*.xml | grep -o '<testsuite [^>]*tests="[0-9]*"' \
-  | grep -o 'tests="[0-9]*"' | tr -dc '0-9\n' | paste -sd+ - | bc      # 701
-```
 
 ### On your own iPhone
 
