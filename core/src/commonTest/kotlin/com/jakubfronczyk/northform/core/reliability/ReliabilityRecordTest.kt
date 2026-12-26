@@ -14,7 +14,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** R29 as a table: the record is a pure function of the stored events, so every rule is one row here. */
+/** As a table: the record is a pure function of the stored events, so every rule is one row here. */
 class ReliabilityRecordTest {
     private val start = Instant.parse("2026-10-10T07:00:00Z")
     private fun at(s: Int) = start + s.seconds
@@ -56,7 +56,7 @@ class ReliabilityRecordTest {
 
     @Test
     fun bluetooth_off_is_counted_apart_and_is_never_a_drop() {
-        // D31: radio off at 100, link back at 130 — a reconnect, but no drop opened, so no reconnect time.
+        // Radio off at 100, link back at 130 — a reconnect, but no drop opened, so no reconnect time.
         val record = ReliabilityRecord.of(data(100 to EventKind.BluetoothOff, 130 to EventKind.SensorReconnected, 200 to EventKind.SensorLost, 210 to EventKind.SensorReconnected))
         assertEquals(1, record.bluetoothOff)
         assertEquals(1, record.drops)
@@ -100,7 +100,7 @@ class ReliabilityRecordTest {
 
     @Test
     fun a_crash_after_close_at_still_counts() {
-        // D40/D32: Save after a crash marks it at the answer (300 s), after the run's end at its heartbeat (110 s).
+        // Save after a crash marks it at the answer (300 s), after the run's end at its heartbeat (110 s).
         val saved = data(110 to EventKind.Stop, 300 to EventKind.CrashRecovered, heartbeat = 110, end = 110)
         assertEquals(1, ReliabilityRecord.of(saved, closeAt = at(110)).crashes)
     }

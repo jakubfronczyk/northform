@@ -5,7 +5,7 @@ import com.jakubfronczyk.northform.engine.run.RunSnapshot
 import com.jakubfronczyk.northform.ui.SetupPermissions
 
 /**
- * What the gate knows about the sensor beyond the snapshot (E1): whether one is connected, its
+ * What the gate knows about the sensor beyond the snapshot: whether one is connected, its
  * battery, and whether one is paired at all (with nothing paired there is nothing to connect: the gate
  * offers pairing instead). Not on `RunSessionHandle` today — the composition root passes it when it has
  * it; null means "unknown", which hides the battery row and assumes a sensor (the snapshot's `hrLost` still rules).
@@ -17,7 +17,7 @@ data class GateSensor(val connected: Boolean, val batteryPercent: Int?, val pair
  * them (null = unknown, which says nothing: previews, replay) and the buttons it may offer (null hides the button).
  */
 data class GateContext(
-    /** E1: the sensor's connection and battery. */
+    /** The sensor's connection and battery. */
     val sensor: GateSensor? = null,
     /** "Connect", next to a paired sensor that is not connected. */
     val connectSensor: (() -> Unit)? = null,
@@ -31,8 +31,8 @@ data class GateContext(
 
 /**
  * The Gate artboard's copy and states as one pure function of the snapshot at `RunPhase.Gate`
- * (R24 readiness per engine/01: `hrLost == false` is HR ✓, `gpsLost == false` is GPS ✓, `hrNow` the
- * live bpm), the optional [GateSensor] (E1, E13) and the optional location authorization (run-flow-ui/07, mapped by
+ * (readiness per engine/01: `hrLost == false` is HR ✓, `gpsLost == false` is GPS ✓, `hrNow` the
+ * live bpm), the optional [GateSensor] and the optional location authorization (run-flow-ui/07, mapped by
  * the composition root as for Setup; null = unknown). Option A: the screen holds Start until both are
  * ✓; "Start anyway" sends the same `UserAction.Start`. Table-tested in `GateModelTest`.
  */
@@ -48,7 +48,7 @@ data class GateModel(
     /** run-flow-ui/07: why no GPS fix can come (shown as the GPS row's sub); null when location is not in the way. */
     val location: LocationReason?,
     val battery: Battery?,
-    /** The E1 line under the card, or null. */
+    /** The line under the card, or null. */
     val warning: String?,
     val startLabel: String,
     val startEnabled: Boolean,
@@ -80,7 +80,7 @@ data class GateModel(
     val showStartAnyway: Boolean get() = !startEnabled
 
     companion object {
-        /** E1: warn below 20 %. */
+        /** Warn below 20 %. */
         const val LOW_BATTERY_BELOW = 20
 
         fun from(snapshot: RunSnapshot, sensor: GateSensor? = null, location: SetupPermissions.Location? = null): GateModel {

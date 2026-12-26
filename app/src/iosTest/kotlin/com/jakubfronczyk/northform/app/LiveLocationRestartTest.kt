@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** D101 on a virtual clock: the forwarder ends by itself, Kotlin restarts it with 2 · 4 · 8 · 16 · 30 s. */
+/** On a virtual clock: the forwarder ends by itself, Kotlin restarts it with 2 · 4 · 8 · 16 · 30 s. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
 class LiveLocationRestartTest {
     private val start = Instant.parse("2026-10-08T10:00:00Z")
@@ -179,7 +179,7 @@ class LiveLocationRestartTest {
         assertEquals(listOf("hold", "start"), trace, "the session is held before the first fix can arrive")
 
         updates.end(); advanceTimeBy(2.seconds); runCurrent()
-        assertEquals(listOf("hold", "start", "start"), trace, "a D101 restart keeps the one hold")
+        assertEquals(listOf("hold", "start", "start"), trace, "a restart keeps the one hold")
 
         job.cancel(); runCurrent()
         assertEquals(listOf("hold", "start", "start", "stop", "release"), trace, "GPS stops, then the keep-alive goes, exactly once")

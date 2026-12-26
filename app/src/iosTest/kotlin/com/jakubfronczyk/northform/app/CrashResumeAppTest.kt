@@ -45,7 +45,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * R28 on the store the phone boots with: a replay run is killed mid-way on `SqlRecordingStore`, the next
+ * On the store the phone boots with: a replay run is killed mid-way on `SqlRecordingStore`, the next
  * launch finds it, and each answer of the prompt does what it says. The kill is a cancelled scope — the
  * database outlives it, as the file outlives a dead process — and a second `AppModel` is the relaunch.
  */
@@ -90,7 +90,7 @@ class CrashResumeAppTest {
 
             advanceTimeBy(5.minutes) // the app is dead
 
-            // Launch 2: boot finds the recording; nothing runs until the user chooses (D9).
+            // Launch 2: boot finds the recording; nothing runs until the user chooses.
             val log = ArrayList<String>()
             val second = AppModel(replayDeps(script, store) { log += it }, backgroundScope)
             second.checkUnfinished(); runCurrent()
@@ -116,14 +116,14 @@ class CrashResumeAppTest {
             assertEquals(live.startedAt, snapshot.startedAt)
             assertTrue(snapshot.totalTime >= live.totalTime + 5.minutes, "total time kept running: ${snapshot.totalTime}")
             assertTrue(snapshot.hrLost && snapshot.gpsLost, "the gap is HR lost + GPS lost")
-            assertTrue(log.any { "resumed, R28" in it }, "$log")
+            assertTrue(log.any { "(resumed)" in it }, "$log")
 
             advanceTimeBy(2.seconds); runCurrent() // the first live tick flushes the gap's events
             val after = assertNotNull(store.load(run.id))
             assertEquals(flushed.hr, after.hr.take(flushed.hr.size), "nothing flushed before the kill was lost or reordered")
             assertEquals(flushed.fixes, after.fixes.take(flushed.fixes.size))
             val gap = after.events.drop(flushed.events.size).map { it.kind }.take(5) // the replay sensor may already be back behind them
-            assertEquals(listOf(EventKind.Pause, EventKind.HrLost, EventKind.GpsLost, EventKind.Resume, EventKind.CrashRecovered), gap) // D40: the gap is a pause
+            assertEquals(listOf(EventKind.Pause, EventKind.HrLost, EventKind.GpsLost, EventKind.Resume, EventKind.CrashRecovered), gap) // the gap is a pause
             // Lost at the first whole-second tick 5 s / 10 s after the last stored sample, not at reopen (samples sit at x.5 s).
             val hrLostAfter = after.events.first { it.kind == EventKind.HrLost }.t - flushed.hr.last().t
             assertTrue(hrLostAfter >= 5.seconds && hrLostAfter < 6.seconds, "HR lost $hrLostAfter after the last stored sample")
@@ -172,7 +172,7 @@ class CrashResumeAppTest {
             assertEquals(EventKind.Stop, saved.events.last().kind)
             assertEquals(30, saved.hr.size)
             assertNull(model.activeRun.value, "Save opens no run")
-            // D32: the crash leaves a mark on a saved run too, and the heartbeat ("saved until") does not move.
+            // The crash leaves a mark on a saved run too, and the heartbeat ("saved until") does not move.
             assertEquals(listOf(RecordingEvent(t0 + 3.hours, EventKind.CrashRecovered, EventSource.Auto)), saved.events.filter { it.kind == EventKind.CrashRecovered })
             assertEquals(t0 + 30.seconds, saved.lastPersistedAt)
         } finally {
@@ -201,7 +201,7 @@ class CrashResumeAppTest {
         }
     }
 
-    // ── D30: the interruption is measured at the tap ─────────────────────────────────────
+    // ── the interruption is measured at the tap ─────────────────────────────────────
 
     @Test
     fun continue_tapped_2_h_after_the_last_heartbeat_is_refused_though_the_prompt_was_built_at_5_min() = runTest {

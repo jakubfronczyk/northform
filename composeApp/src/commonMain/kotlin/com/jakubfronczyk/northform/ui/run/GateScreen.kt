@@ -40,9 +40,9 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The start gate (Gate artboard; R24, E1, E13): the map
+ * The start gate (Gate artboard): the map
  * with a back button and the type chip on top, a card with the heart-rate, GPS and battery rows,
- * the E1 warning, then Start (held until HR ✓ + GPS ✓) with "Start anyway" under it. Both send the
+ * the warning, then Start (held until HR ✓ + GPS ✓) with "Start anyway" under it. Both send the
  * same `Start` (option A of engine/01). Every string comes from [GateModel].
  */
 @Composable

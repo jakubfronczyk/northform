@@ -78,15 +78,15 @@ data class Profile(
      */
     fun bpmAt(reserveFraction: Double): Int = (hrRest + reserveFraction * (hrMax - hrRest)).roundedHalfAwayFromZero().toInt()
 
-    // The zone of a bpm is `profile.zoneOf(bpm)` (`core/metrics/Zone.kt`, D23): a `Zone` value, never a bare Int.
+    // The zone of a bpm is `profile.zoneOf(bpm)` (`core/metrics/Zone.kt`): a `Zone` value, never a bare Int.
 
     companion object {
         /** A resting heart rate until measured or set (first-launch-setup: what a blank resting field saves). */
         const val DEFAULT_REST = 60
 
         /**
-         * HRmax from age when the runner doesn't know it (D54, SU6; first-launch-setup): Tanaka's 208 − 0.7 × age,
-         * rounded half away from zero. A starting point only: SU6 suggests the real one when a run goes higher.
+         * HRmax from age when the runner doesn't know it (first-launch-setup): Tanaka's 208 − 0.7 × age,
+         * rounded half away from zero. A starting point only: suggests the real one when a run goes higher.
          */
         fun estimatedHrMax(age: Int): Int = (208 - 0.7 * age).roundedHalfAwayFromZero().toInt()
 

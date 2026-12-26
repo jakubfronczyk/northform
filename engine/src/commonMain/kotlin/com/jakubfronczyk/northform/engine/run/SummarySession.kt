@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** What the user adds on the Summary before Save (R27): the tag (null for a walk), RPE 0–10, notes. */
+/** What the user adds on the Summary before Save: the tag (null for a walk), RPE 0–10, notes. */
 data class SummaryEdits(val tag: RunTag?, val rpe: Int?, val notes: String?)
 
 /**
@@ -59,7 +59,7 @@ class SummarySession(
     val state: StateFlow<State> = _state.asStateFlow()
 
     private val _edits = MutableStateFlow(SummaryEdits(tag = null, rpe = null, notes = null))
-    /** The user's edits so far (R27), the suggested tag preselected (D76); the screen draws them and sends changes through [edit]. */
+    /** The user's edits so far, the suggested tag preselected; the screen draws them and sends changes through [edit]. */
     val edits: StateFlow<SummaryEdits> = _edits.asStateFlow()
 
     /** The recording as loaded, kept for [acceptHrMax]'s recompute. */
@@ -68,7 +68,7 @@ class SummarySession(
     /**
      * Computing → Ready, or Failed when the store has no such recording, throws, or the data cannot be computed. The
      * reliability row is written before the compute, so a run that never computes and is deleted still counts its
-     * drops; it is a cache of the data (R29), so a write that fails costs a recompute later, never the Summary.
+     * drops; it is a cache of the data, so a write that fails costs a recompute later, never the Summary.
      */
     suspend fun load() {
         _state.value = runCatching {
@@ -96,8 +96,8 @@ class SummarySession(
     }
 
     /**
-     * SU6: the "New max heart rate: 191 — Update zones?" card's Update. This Summary is recomputed with the higher
-     * HRmax, so Save stores metrics carrying it (D24). The app's profile is not changed here: persisting it is the
+     * The "New max heart rate: 191 — Update zones?" card's Update. This Summary is recomputed with the higher
+     * HRmax, so Save stores metrics carrying it. The app's profile is not changed here: persisting it is the
      * Settings feature's. Nothing happens without a suggestion or while busy.
      */
     fun acceptHrMax() {
@@ -124,7 +124,7 @@ class SummarySession(
     }
 
     /**
-     * Ready or Failed → Deleted (R27: after the screen's confirm sheet): the recording is removed. A store failure
+     * Ready or Failed → Deleted (after the screen's confirm sheet): the recording is removed. A store failure
      * stays where it was, with the error. A recording already gone counts as deleted (history-screen/03: a row left on a
      * list that could not be re-read).
      */

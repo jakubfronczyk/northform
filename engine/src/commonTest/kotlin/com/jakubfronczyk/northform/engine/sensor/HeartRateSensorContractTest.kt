@@ -35,12 +35,12 @@ import kotlin.time.Instant
 /**
  * The `HeartRateSensor` port's contract, proven on the real `GattHeartRateSensor` over a scripted
  * `BleCentral`. The pure link machine is an internal seam; these tests cross the port the app crosses.
- * The state-delivery cases every implementation shares (D36) are inherited from [HeartRateSensorContract];
+ * The state-delivery cases every implementation shares are inherited from [HeartRateSensorContract];
  * the ones here are the Bluetooth link's own.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HeartRateSensorContractTest : HeartRateSensorContract() {
-    // D36: the shared cases, run on this implementation.
+    // The shared cases, run on this implementation.
     @Test override fun a_drop_is_delivered_as_lost_then_connecting_at_one_instant_then_connected() = super.a_drop_is_delivered_as_lost_then_connecting_at_one_instant_then_connected()
     @Test override fun bluetooth_off_then_on_is_delivered_change_by_change() = super.bluetooth_off_then_on_is_delivered_change_by_change()
     @Test override fun a_user_disconnect_is_delivered_and_is_not_a_drop() = super.a_user_disconnect_is_delivered_and_is_not_a_drop()
@@ -79,7 +79,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
 
     private fun ScriptedCentral.linkUp(id: SensorId) { radio(BleEvent.Connected(id)); radio(ready(id)) }
 
-    /** D36 on the Bluetooth link: the radio's own events make each step. */
+    /** On the Bluetooth link: the radio's own events make each step. */
     override fun TestScope.connected(): Driver {
         val central = ScriptedCentral().apply { known += polar }
         val sensor = sensor(central)
@@ -161,7 +161,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
         central.radio(BleEvent.PowerOn)
         launch { sensor.connect(polar) }
         runCurrent(); central.linkUp(polar); runCurrent()
-        assertTrue(central.calls.none { it.startsWith("notify 2A37") }, "no listener, no notify (D9 step 4)")
+        assertTrue(central.calls.none { it.startsWith("notify 2A37") }, "no listener, no notify")
 
         val bpm = ArrayList<Int>()
         val collector = launch { sensor.heartRate().collect { bpm += it.bpm } }
@@ -174,7 +174,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
         assertTrue("notify 2A37 false" in central.calls, "last listener left → notify off")
     }
 
-    // ── adapters/02: the facts the reliability log counts (R29) cross this port ─────────────
+    // ── adapters/02: the facts the reliability log counts cross this port ─────────────
 
     /** A connected sensor with every state change recorded as it is delivered, the way the run session collects it. */
     private fun TestScope.connected(central: ScriptedCentral, seen: MutableList<SensorStateChange>): GattHeartRateSensor {
@@ -217,7 +217,7 @@ class HeartRateSensorContractTest : HeartRateSensorContract() {
         assertEquals(1, seen.size - 1, "the radio's own disconnect after ours adds nothing: ${seen.map { it.state }}")
     }
 
-    // ── SU3 pairing through the port (adapters/01) ───────────────────────────────────────────
+    // ── pairing through the port (adapters/01) ───────────────────────────────────────────
 
     @Test
     fun the_chosen_sensor_is_remembered_when_connect_is_called_even_if_it_times_out() = runTest {

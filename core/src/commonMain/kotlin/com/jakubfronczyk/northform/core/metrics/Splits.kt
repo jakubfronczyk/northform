@@ -9,10 +9,10 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * R6 — per-km splits (D22 auto-lap), live and in the summary from ONE rule.
+ * Per-km splits (auto-lap), live and in the summary from ONE rule.
  *
- * Live, the reducer counts GPS distance (`DistanceTracker`, D111) and when a counted segment
- * crosses a km mark it asks [markReachedAt] for the moment the mark was reached (D121) and records
+ * Live, the reducer counts GPS distance (`DistanceTracker`) and when a counted segment
+ * crosses a km mark it asks [markReachedAt] for the moment the mark was reached and records
  * a `Split` event there. The summary does not walk the segments again: its marks ARE those stored
  * events, so "summary splits == live splits" holds by construction and there is no second copy of
  * the interpolation. What the summary adds per row is read from the other streams: active time
@@ -20,21 +20,21 @@ import kotlin.time.Instant
  * ([Elevation]).
  */
 object Splits {
-    /** D22: a split every kilometre. */
+    /** A split every kilometre. */
     const val distance = 1000.0
 
-    /** D102: a split pace means something only from here on. */
+    /** A split pace means something only from here on. */
     const val paceMinDistance = 50.0
 
     /**
-     * Seconds per km over [metres] covered in active [time]; null under [paceMinDistance] (D102). The ONE
+     * Seconds per km over [metres] covered in active [time]; null under [paceMinDistance]. The ONE
      * pace rule: the live split pace, the summary's average pace and each split row read it.
      */
     fun pace(time: Duration, metres: Double): Double? =
         if (metres >= paceMinDistance) time.inSecondsDouble / metres * distance else null
 
     /**
-     * D121, the shared interpolation: a counted segment of [metres] from
+     * The shared interpolation: a counted segment of [metres] from
      * [from] to [to] carried the run from [before] metres; the km [mark] inside it was reached at the
      * moment linear in time along the segment.
      */
@@ -48,7 +48,7 @@ object Splits {
     fun marks(events: List<RecordingEvent>): List<Mark> =
         events.mapNotNull { event -> (event.kind as? EventKind.Split)?.let { Mark(it.index, event.t) } }
 
-    /** One row of the splits table (R6). */
+    /** One row of the splits table. */
     data class Row(
         val index: Int,
         /** `[startAt, endAt)`: the previous mark (or the start) to this mark (or the stop). */
@@ -60,7 +60,7 @@ object Splits {
         val time: Duration,
         /** Seconds per km; null under [paceMinDistance]. */
         val pace: Double?,
-        /** Mean of the valid samples inside the row (H1's average), null when there were none. */
+        /** Mean of the valid samples inside the row (the average), null when there were none. */
         val avgHr: Int?,
         val ascent: Double,
         val descent: Double,
@@ -71,7 +71,7 @@ object Splits {
     /**
      * @param marks the stored `Split` events ([marks]).
      * @param startedAt the run's start (`Recording.startUtc`); [stoppedAt] hold-to-stop (`Recording.endUtc`).
-     * @param totalDistance the run's counted distance in metres (the live `distance`, or the rebuilt one: the same number, D111).
+     * @param totalDistance the run's counted distance in metres (the live `distance`, or the rebuilt one: the same number).
      * @param pauses [Pauses.intervals] of the recording's events.
      * @param hr the recording's heart-rate samples; [fixes] its GPS fixes (both in time order).
      * @param steps [Elevation.steps] of [fixes] over [pauses]; pass it when the caller already has it.

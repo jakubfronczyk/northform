@@ -118,7 +118,7 @@ class FixtureTest {
         assertEquals(script, Fixture.parse(jsonl))
     }
 
-    /** Every bundled fixture parses, and writing it back gives the same inputs. They predate D114, so the new fields are null. */
+    /** Every bundled fixture parses, and writing it back gives the same inputs. They predate, so the new fields are null. */
     @Test
     fun bundled_fixtures_parse_and_round_trip_unchanged() {
         val names = listOf("run-1-park", "run-2-walk", "sitting-still-10min", "slow-walk-5min", "straight-run-3min")
@@ -149,7 +149,7 @@ class FixtureTest {
      * adapters/04 — the bundled corpus predates `sAcc`/`course`/`cAcc`/`vAcc`; the Swift build's run-3+
      * recordings carry them but are private (real coordinates, gitignored in `northform-ios`), so this
      * reads one from `NORTHFORM_SWIFT_FIXTURE` when set and passes vacuously otherwise. Run by hand:
-     * `NORTHFORM_SWIFT_FIXTURE=<path>.jsonl ./gradlew :replay:jvmTest --tests '*swift_written*'`.
+     * `NORTHFORM_SWIFT_FIXTURE=<path>.jsonl./gradlew :replay:jvmTest --tests '*swift_written*'`.
      */
     @Test
     fun swift_written_fixture_with_accuracy_fields_re_encodes_byte_identical() {

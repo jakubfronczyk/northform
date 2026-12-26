@@ -2,7 +2,7 @@ package com.jakubfronczyk.northform.persistence
 
 /**
  * Schema v2 as it shipped, pinned ([PinnedSchema], recipe step 5: added when v3 arrived). v1 plus the
- * reliability table of `migrations/1.sqm`, before `2.sqm` (D31) recreated it; checked against `databases/2.db`.
+ * reliability table of `migrations/1.sqm`, before `2.sqm` recreated it; checked against `databases/2.db`.
  */
 object SchemaV2 : PinnedSchema(
     version = 2,

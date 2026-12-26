@@ -68,7 +68,7 @@ class RunHarness(config: RunConfig, var confirmAfter: Int = 0) {
     }
 
     /**
-     * R28: the app dies now (whatever the store has not confirmed is lost) and is reopened at [at], where the user
+     * The app dies now (whatever the store has not confirmed is lost) and is reopened at [at], where the user
      * taps Continue: the run goes on from `resumed(rebuild(store))`, the production path, over the same store.
      */
     fun crashAndContinue(at: Instant) {

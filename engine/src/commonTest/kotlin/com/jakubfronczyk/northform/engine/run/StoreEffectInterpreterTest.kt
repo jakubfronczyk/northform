@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The one store-effect interpreter the session's writer and the harness both run (D5, D94, D112). */
+/** The one store-effect interpreter the session's writer and the harness both run. */
 class StoreEffectInterpreterTest {
     private val id = RunHarness.config.recordingId
     private val recording = Recording(id = id, type = RunHarness.config.type, state = RecordingState.Active, startUtc = at(5), tzOffset = 7200)

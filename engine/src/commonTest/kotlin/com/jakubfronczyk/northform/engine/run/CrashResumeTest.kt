@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** R28 crash resume: the gap the resumed run carries (the prompt rule is `CrashPromptTest`). */
+/** Crash resume: the gap the resumed run carries (the prompt rule is `CrashPromptTest`). */
 class CrashResumeTest {
     private val config = RunHarness.config
 
@@ -37,11 +37,11 @@ class CrashResumeTest {
 
         assertEquals(RunPhase.Active, resumed.progress.phase)
         assertEquals(357.seconds, resumed.snapshot.totalTime, "5 s → 362 s, the gap included (total time keeps pauses)")
-        assertEquals(57.seconds, resumed.progress.activeTime(at(362)), "D40: the gap 62 → 362 s is a pause, out of active time")
+        assertEquals(57.seconds, resumed.progress.activeTime(at(362)), "the gap 62 → 362 s is a pause, out of active time")
         assertTrue(resumed.snapshot.hrLost && resumed.snapshot.gpsLost)
         assertEquals(
             listOf(
-                RecordingEvent(at(62), EventKind.Pause, EventSource.Auto), // D40: at the last heartbeat, not tapped
+                RecordingEvent(at(62), EventKind.Pause, EventSource.Auto), // at the last heartbeat, not tapped
                 RecordingEvent(at(65), EventKind.HrLost, EventSource.Auto), // 5 s after the last sample, not at reopen
                 RecordingEvent(at(70), EventKind.GpsLost, EventSource.Auto), // 10 s after the last fix
                 RecordingEvent(at(362), EventKind.Resume, EventSource.Auto), // at Continue
@@ -91,7 +91,7 @@ class CrashResumeTest {
         assertEquals(listOf(EventKind.Pause, EventKind.GpsLost, EventKind.Resume, EventKind.CrashRecovered), resumed.buffer.events.map { it.kind })
     }
 
-    /** D42: the GPS loss starts where the live run's stored `GpsLost` says, not where rebuild's ticks land. */
+    /** The GPS loss starts where the live run's stored `GpsLost` says, not where rebuild's ticks land. */
     @Test
     fun gps_lost_since_after_a_rebuild_is_the_stored_loss() {
         val withLoss = stored(events = listOf(RecordingEvent(at(70.4), EventKind.GpsLost, EventSource.Auto))).copy(lastPersistedAt = at(75))

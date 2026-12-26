@@ -76,7 +76,7 @@ class SettingsModelTest {
         assertEquals("Metric (km, kg, 24 h)", m.units)
         assertEquals("All runs and raw streams, saved to Files.", m.backupDetail)
         assertEquals("Version 1.0 (14)", m.version)
-        assertFalse(m.backupDetail.contains("profile"), "backup v1 carries no current profile (D26)")
+        assertFalse(m.backupDetail.contains("profile"), "backup v1 carries no current profile")
     }
 
     @Test

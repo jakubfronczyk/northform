@@ -11,7 +11,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Rebuilds the run from what the store holds, for crash resume (D94).
+ * Rebuilds the run from what the store holds, for crash resume.
  * Persisted samples and the user's own events are fed back through `reduce`, with 1 s ticks up to
  * the last flush. Derived events (splits, HR/GPS lost and back) are not fed: the reducer derives them.
  * Equal instants are ordered by [InputOrder]; the live stream keeps arrival order, so the "rebuild = live" tests judge this rule.
@@ -32,7 +32,7 @@ fun RunReducer.rebuild(config: RunConfig, data: RecordingData): RunState {
             EventKind.CooldownEnd -> if (event.source == EventSource.Manual) RunInput.User(UserAction.SkipCooldown, event.t) else null
             EventKind.SensorLost -> RunInput.Sensor(SensorState.Disconnected(DisconnectReason.Lost), event.t)
             EventKind.SensorReconnected -> RunInput.Sensor(SensorState.Connected(battery = null), event.t)
-            EventKind.BluetoothOff -> RunInput.Sensor(SensorState.BluetoothOff, event.t) // D31
+            EventKind.BluetoothOff -> RunInput.Sensor(SensorState.BluetoothOff, event.t) //
             is EventKind.Split, EventKind.HrLost, EventKind.HrBack, EventKind.GpsLost, EventKind.GpsBack, EventKind.CrashRecovered -> null
         }
         if (input != null) inputs += input
@@ -56,9 +56,9 @@ fun RunReducer.rebuild(config: RunConfig, data: RecordingData): RunState {
         notStored(Signal.Hr, lost = progress.hrLost, data.events, derived),
         notStored(Signal.Gps, lost = progress.gpsLost, data.events, derived),
     ).sortedBy { it.t }
-    // D35: rebuild's ticks need not land where the live ones did, so the loss starts where the live run said it
+    // Rebuild's ticks need not land where the live ones did, so the loss starts where the live run said it
     // did — the stored `HrLost` still open — else at the one rebuild derived (and keeps unstored, above).
-    // D42: the GPS loss start is restored the same way, so a late fix after resume is judged against it.
+    // The GPS loss start is restored the same way, so a late fix after resume is judged against it.
     fun lostSince(signal: Signal, lost: Boolean, rebuilt: Instant?): Instant? = if (!lost) null else {
         val open = lastStored(signal, data.events)?.takeIf { it.kind == signal.lost }
         (open ?: derived[signal])?.t ?: rebuilt
@@ -102,7 +102,7 @@ private fun notStored(signal: Signal, lost: Boolean, stored: List<RecordingEvent
 }
 
 /**
- * D111: the distance [rebuild] would count, without replaying the heart rate, the sensor and the
+ * The distance [rebuild] would count, without replaying the heart rate, the sensor and the
  * ticks — none of them moves the tracker. Fixes and the user's Pause / Resume / Stop, ordered by
  * [InputOrder], go through the reducer's own tracker calls under the reducer's own guards: a late fix
  * is dropped, fixes after the stop are ignored, a pause or stop while running counts the lag
@@ -155,17 +155,17 @@ fun RunReducer.replayed(data: RecordingData): Replayed {
 }
 
 /**
- * R28 "Continue": the run as it stands when the user reopens the app at [at], from a [rebuild] state.
- * D40: the gap is a pause. A run that was active at its last heartbeat is paused there and resumed at
+ * "Continue": the run as it stands when the user reopens the app at [at], from a [rebuild] state.
+ * The gap is a pause. A run that was active at its last heartbeat is paused there and resumed at
  * [at], both through the reducer (`User(Pause)` / `User(Resume)`), so the gap becomes one stored pause
  * interval and every consumer that honours pauses (active time, splits, sRPE, average pace, distance
  * anchoring: the resume restarts the tracker, so the gap's distance is never bridged) leaves it out the
  * same way. The reducer stamps a user action `Manual`; these two are relabelled `Auto` (the user did not
- * tap them, D40). A run already paused stays paused, nothing added.
+ * tap them). A run already paused stays paused, nothing added.
  *
  * In between, the gap is 1 Hz ticks through the same pure reducer, so what the reducer derives on a live
  * run it derives here: HR lost 5 s after the last sample, GPS lost 10 s after the last fix (unless it was
- * stationary, D102), total time running (pauses included). Nothing is written: the `Persist` effects are
+ * stationary), total time running (pauses included). Nothing is written: the `Persist` effects are
  * dropped and the in-flight mark cleared; the HR-lost alert is swallowed too (the user caused this gap).
  * `lastPersistAt` stays the old heartbeat, so the session's first tick flushes at once: the derived
  * events, the pause pair, and the `CrashRecovered` appended here (the reducer has no input for "the user
@@ -190,7 +190,7 @@ fun RunReducer.resumed(rebuilt: RunState, at: Instant): RunState {
     )
 }
 
-/** A user action the app takes for the user (D40): reduced as the tap would be, its event stored as `Auto`. */
+/** A user action the app takes for the user: reduced as the tap would be, its event stored as `Auto`. */
 private fun RunReducer.autoUser(state: RunState, action: UserAction, at: Instant): RunState {
     val next = reduce(state, RunInput.User(action, at)).state
     val before = state.buffer.events.size

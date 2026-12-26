@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 import Northform
 
-/// D11: maps the three Kotlin callbacks to ActivityKit. ActivityKit has no Objective-C API, so this is
+/// maps the three Kotlin callbacks to ActivityKit. ActivityKit has no Objective-C API, so this is
 /// irreducibly Swift — but it decides nothing: every field comes from Kotlin's `LiveActivityContent`.
 /// https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities
 final class LiveActivityController: NSObject, LiveActivityListener {
@@ -25,7 +25,7 @@ final class LiveActivityController: NSObject, LiveActivityListener {
 
     /// A run that died with the process (crash, system kill) leaves its activity on the lock screen, frozen. Only this
     /// process can end it, so every launch sweeps what the previous one left. Kotlin decides nothing here: there is no
-    /// run yet to decide with (D9: nothing resumes on its own).
+    /// run yet to decide with (nothing resumes on its own).
     private func endOrphans() {
         let orphans = Activity<NorthformAttributes>.activities
         guard !orphans.isEmpty else { return }
@@ -80,7 +80,7 @@ final class LiveActivityController: NSObject, LiveActivityListener {
                     await activity.update(.init(state: state, staleDate: nil))
                 case .end(let state):
                     // `.immediate`, not `.default`: the default keeps a finished card on the lock screen for up to 4 h; the
-                    // summary lives in the app, the lock screen shows only a run that is live (first device test, D79).
+                    // summary lives in the app, the lock screen shows only a run that is live (first device test).
                     await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
                 }
             }

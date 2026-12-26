@@ -13,7 +13,7 @@ class ElevationTest {
 
     private fun totals(vararg altitudes: Double) = Elevation.compute(altitudes.mapIndexed { i, a -> fix(i, a) })
 
-    /** D25: 2 m hysteresis at its edges, one case per rule. */
+    /** 2 m hysteresis at its edges, one case per rule. */
     @Test
     fun hysteresis_table() {
         val cases = listOf(
@@ -41,7 +41,7 @@ class ElevationTest {
         assertEquals(Elevation.Totals(3.0, 0.0), Elevation.compute(fixes))
     }
 
-    /** D33 for climb: altitude read while paused is skipped; the reference waits at the pause. */
+    /** For climb: altitude read while paused is skipped; the reference waits at the pause. */
     @Test
     fun paused_fixes_are_skipped() {
         val pauses = listOf(Pause(t0 + 1.seconds, t0 + 3.seconds))

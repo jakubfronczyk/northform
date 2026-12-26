@@ -3,12 +3,12 @@ package com.jakubfronczyk.northform.core.gatt
 /**
  * Heart Rate Measurement characteristic (0x2A37), decoded per the Bluetooth SIG GATT Specification
  * Supplement, "Heart Rate Measurement":
- *   Flags (1 octet):  bit 0  value format      0 = uint8, 1 = uint16
- *                     bit 1  sensor contact detected
- *                     bit 2  sensor contact supported
- *                     bit 3  Energy Expended present (uint16, kJ)
- *                     bit 4  RR-Interval present (zero or more uint16, resolution 1/1024 s, oldest first)
- *   https://bitbucket.org/bluetooth-SIG/public/raw/main/gss/org.bluetooth.characteristic.heart_rate_measurement.yaml
+ * Flags (1 octet):  bit 0  value format      0 = uint8, 1 = uint16
+ * bit 1  sensor contact detected
+ * bit 2  sensor contact supported
+ * bit 3  Energy Expended present (uint16, kJ)
+ * bit 4  RR-Interval present (zero or more uint16, resolution 1/1024 s, oldest first)
+ * https://bitbucket.org/bluetooth-SIG/public/raw/main/gss/org.bluetooth.characteristic.heart_rate_measurement.yaml
  * Polar's parser does the same (polar-ble-sdk, BleHrClient.swift:25-54). Pure, tested on bytes.
  *
  * v1.0 uses `bpm` only. RR intervals are decoded for completeness (the Verity Sense is not documented

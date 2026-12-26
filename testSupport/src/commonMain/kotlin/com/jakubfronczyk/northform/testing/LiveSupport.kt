@@ -23,7 +23,7 @@ import kotlin.time.Instant
 // Helpers for driving the live `RecordingSession` in tests (the Swift `VirtualClock` + `AlertLog`).
 
 /**
- * ONE virtual time for sleepers and stamps (D93c of the Swift build): `delay` runs on `runTest`'s
+ * ONE virtual time for sleepers and stamps (D93c): `delay` runs on `runTest`'s
  * `TestCoroutineScheduler`, and this `WallClock` reads the same scheduler, so `advanceTimeBy` moves
  * both and the two can never disagree.
  */
@@ -36,7 +36,7 @@ class RecordedAlerts : AlertPlayer {
     override suspend fun play(alert: Alert) { played += alert }
 }
 
-/** A tap stamped with the run's own clock, as the screens do (D100). */
+/** A tap stamped with the run's own clock, as the screens do. */
 suspend fun RunSessionHandle.tap(action: UserAction) = send(action, wallClock.now())
 
 /**

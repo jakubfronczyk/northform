@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * Previews only (D110): a session that shows one snapshot and stays put; taps
+ * Previews only: a session that shows one snapshot and stays put; taps
  * change nothing. The screens depend on [RunSessionHandle], never on the real session. Tests use
  * [ScriptedFakeRunSession].
  */
@@ -71,7 +71,7 @@ class ScriptedFakeRunSession(
         state.value = step(state.value, action, at)
     }
 
-    /** D116: nothing recorded before the countdown ended → discarded; afterwards the run finishes. */
+    /** Nothing recorded before the countdown ended → discarded; afterwards the run finishes. */
     override suspend fun end(): EndResult = if (state.value.startedAt == null) EndResult.Discarded else EndResult.Finishing
 
     override suspend fun backgrounded(at: Instant) {}

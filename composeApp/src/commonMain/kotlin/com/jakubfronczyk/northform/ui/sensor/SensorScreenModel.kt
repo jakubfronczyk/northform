@@ -21,7 +21,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The Sensor screen's model (SU10, D72; grown to the design's
+ * The Sensor screen's model (grown to the design's
  * states). Pure Kotlin over the `HeartRateSensor` port and [SensorDetails]: no Compose, so the same
  * class drives the screen, the previews (on [FakeHeartRateSensor]) and the table tests.
  *
@@ -46,11 +46,11 @@ class SensorScreenModel(
         val bpm: Int? = null,
         val battery: Int? = null,
         val firmware: String? = null,
-        /** E16: firmware below 2.1.0 (the link's rule). */
+        /** Firmware below 2.1.0 (the link's rule). */
         val firmwareTooOld: Boolean = false,
         /**
          * What `search()` yielded while looking for a sensor to pair: the paired one first, strangers after. The only
-         * place signal is shown (D34): an advert's RSSI is current while scanning; once connected it would be a stale
+         * place signal is shown: an advert's RSSI is current while scanning; once connected it would be a stale
          * last-seen value, and polling `readRSSI` costs radio time for nothing a runner acts on.
          */
         val nearby: List<DiscoveredSensor> = emptyList(),
@@ -94,7 +94,7 @@ class SensorScreenModel(
         if (details.paired.value == null) findNearby()
     }
 
-    /** SU10 "connect" / "try again": the paired sensor, with the 30 s search. */
+    /** "connect" / "try again": the paired sensor, with the 30 s search. */
     fun connect() {
         val id = details.paired.value?.id ?: return findNearby()
         connect(id)
@@ -106,7 +106,7 @@ class SensorScreenModel(
         connect(id)
     }
 
-    /** SU10 "cancel": stop looking; the link stops trying too. */
+    /** "cancel": stop looking; the link stops trying too. */
     fun cancel() {
         searchJob?.cancel(); searchJob = null
         scanJob?.cancel(); scanJob = null
@@ -211,7 +211,7 @@ class SensorScreenModel(
     }
 
     companion object {
-        /** SU10: "try again (30 s search)". */
+        /** "try again (30 s search)". */
         val SEARCH_TIMEOUT: Duration = 30.seconds
     }
 }

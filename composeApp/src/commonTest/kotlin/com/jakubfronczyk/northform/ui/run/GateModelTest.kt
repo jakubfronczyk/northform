@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The Gate artboard's states over the engine/01 readiness fields (R24, E1, E13), option A: Start is
+ * The Gate artboard's states over the engine/01 readiness fields, option A: Start is
  * enabled only with HR ✓ and GPS ✓, otherwise the label says what is missing and "Start anyway" shows.
  */
 class GateModelTest {
@@ -103,7 +103,7 @@ class GateModelTest {
         assertEquals(GateModel.Battery(14, low = true), m.battery)
         assertEquals("Sensor battery 14 % · may not last the run", m.warning)
         assertEquals("GPS is locked in. Sensor battery is low.", m.subtitle)
-        assertTrue(m.startEnabled, "E1 warns, it never blocks")
+        assertTrue(m.startEnabled, "the warning warns, it never blocks")
         assertNull(GateModel.from(ready, GateSensor(true, 20, paired = true)).warning, "20 % is not low")
     }
 

@@ -24,15 +24,15 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * GPS as the engine sees it (D10). The brain for location: mapping, filtering and the D101 restart.
+ * GPS as the engine sees it. The brain for location: mapping, filtering and the restart.
  * The Swift forwarder only hands over `CLLocation + stationary`.
  *
- * D101: when the updates end by themselves (error, lost signal) while `fixes()` still has a collector,
+ * When the updates end by themselves (error, lost signal) while `fixes()` still has a collector,
  * restart after 2 · 4 · 8 · 16 · 30 s (capped), reset by the first fix; permission denied ⇒ no restart,
  * the run shows GPS lost. Every restart is logged with its attempt number. `delay` runs on the
  * collector's dispatcher, so a test on a virtual clock drives the backoff without waiting.
  *
- * D14 (adapters/05): the keep-alive is this adapter's, held for exactly as long as `fixes()` is collected — the only
+ * (adapters/05): the keep-alive is this adapter's, held for exactly as long as `fixes()` is collected — the only
  * time a run needs the process alive while locked is while it records GPS. Collections may overlap (a closed run
  * still finishing while the next one opens): the keep-alive is counted, held by the first and released by the last,
  * and the forwarder belongs to the newest — an older collection neither stops nor restarts it.
@@ -48,7 +48,7 @@ class LiveLocation(
     private val wallClock: WallClock,
     /** Required: a snapshot that never changes would silently turn off restart-on-grant (adapters/03). */
     private val authorization: StateFlow<LocationAuthorization>,
-    /** Required: held while `fixes()` is collected (D14); `BackgroundActivityKeepAlive` on the phone, a fake in tests. */
+    /** Required: held while `fixes()` is collected; `BackgroundActivityKeepAlive` on the phone, a fake in tests. */
     private val keepAlive: KeepAlive,
     private val log: (String) -> Unit = {},
 ) : LocationProvider {
@@ -82,7 +82,7 @@ class LiveLocation(
         fun sink(generation: Int) = object : LocationSink {
             override fun onUpdate(location: CLLocation, stationary: Boolean) {
                 val fix = location.toFix(stationary) ?: return
-                if (fix.t < streamStart) return // cached fix from before this stream began (D92 rule)
+                if (fix.t < streamStart) return // cached fix from before this stream began
                 events.trySend(Event.Fix(generation, fix))
             }
 
@@ -157,7 +157,7 @@ class LiveLocation(
         }
     }
 
-    /** Core Location marks an invalid value as negative: it becomes null (Swift D114). */
+    /** Core Location marks an invalid value as negative: it becomes null. */
     private fun CLLocation.toFix(stationary: Boolean): LocationFix? {
         if (horizontalAccuracy < 0) return null // Core Location: negative = invalid
         val (lat, lon) = coordinate.useContents { latitude to longitude }
@@ -179,7 +179,7 @@ class LiveLocation(
     }
 
     companion object {
-        /** D101: 2 · 4 · 8 · 16 · 30 s, the last value repeats. */
+        /** 2 · 4 · 8 · 16 · 30 s, the last value repeats. */
         val backoff: List<Duration> = listOf(2.seconds, 4.seconds, 8.seconds, 16.seconds, 30.seconds)
     }
 }

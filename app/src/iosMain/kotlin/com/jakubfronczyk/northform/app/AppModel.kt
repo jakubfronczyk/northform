@@ -30,7 +30,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 /**
  * The composition root's view of runs: which run the screens show, and the
  * two app-level facts about it — one at a time, and a closed run is kept until its last write is done
- * (D112). Everything a run *does* lives in [ActiveRun]; this class only wires and holds. Pure Kotlin over
+ * Everything a run *does* lives in [ActiveRun]; this class only wires and holds. Pure Kotlin over
  * the ports: the same class drives a replay run in the simulator, a live run on the phone, and the tests.
  */
 @OptIn(ExperimentalAtomicApi::class)
@@ -42,7 +42,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     val activeRun: StateFlow<ActiveRun?> = _activeRun.asStateFlow()
 
     private val _summary = MutableStateFlow<SummarySession?>(null)
-    /** The Summary of the run that just finished (R27): on screen while non-null, until Save or Delete. */
+    /** The Summary of the run that just finished: on screen while non-null, until Save or Delete. */
     val summary: StateFlow<SummarySession?> = _summary.asStateFlow()
 
     private val profiles = ProfileHolder(deps.profileStore, deps.fallbackProfile, scope, deps.log)
@@ -62,7 +62,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     val saved: StateFlow<SavedList> get() = savedList.list
 
     private val _unfinished = MutableStateFlow<UnfinishedRun?>(null)
-    /** A recording a crash left behind (R28): the prompt is up while non-null, until the user chooses. */
+    /** A recording a crash left behind: the prompt is up while non-null, until the user chooses. */
     val unfinished: StateFlow<UnfinishedRun?> = _unfinished.asStateFlow()
 
     // Thread safety: the public calls come from the main thread, the launched work runs on the scope's dispatcher
@@ -74,13 +74,13 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /** A run is being opened (permission prompts): Start does nothing until it is (`:27`). */
     private val opening = AtomicBoolean(false)
-    /** An R28 answer is being settled (Save/Delete store calls, or Continue opening): another tap does nothing until it is. */
+    /** An answer is being settled (Save/Delete store calls, or Continue opening): another tap does nothing until it is. */
     private val answering = AtomicBoolean(false)
-    /** Runs whose screen closed after start: kept until their last write is done (D112). Immutable snapshots, swapped atomically. */
+    /** Runs whose screen closed after start: kept until their last write is done. Immutable snapshots, swapped atomically. */
     private val finishing = MutableStateFlow<Map<RecordingId, ActiveRun>>(emptyMap())
 
     /**
-     * One run at a time; never while the R28 prompt is waiting for its answer (it owns the screen).
+     * One run at a time; never while the prompt is waiting for its answer (it owns the screen).
      * [type] is the tile tapped on Today (today-screen/04), fixed when the recording is created.
      */
     fun startRun(type: RecordingType = RecordingType.Run) {
@@ -104,8 +104,8 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     }
 
     /**
-     * D9 step 4, at boot: is there a recording a crash left unfinished? Read and rebuilt off the boot
-     * path; nothing resumes until [resolveUnfinished] (R28: the user chooses).
+     * Step 4, at boot: is there a recording a crash left unfinished? Read and rebuilt off the boot
+     * path; nothing resumes until [resolveUnfinished] (the user chooses).
      */
     fun checkUnfinished() {
         refreshSaved()
@@ -120,7 +120,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     }
 
     /**
-     * The R28 prompt's answer, as [CrashPrompt.resolve] decides it at the tap (D30). The prompt stays up until the store
+     * The prompt's answer, as [CrashPrompt.resolve] decides it at the tap. The prompt stays up until the store
      * confirms, except for Continue, which starts the run at once. One answer at a time: `answering` is claimed
      * (compare-and-set, like `opening`) before anything runs, so a second tap while one is being settled is ignored —
      * two Save taps before the store answered used to write two `CrashRecovered`.
@@ -176,7 +176,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     }
 
     /**
-     * Every run that is still writing saves what it has (D94). Called on the main thread from the
+     * Every run that is still writing saves what it has. Called on the main thread from the
      * `DidEnterBackground` observer: each run's background task is begun here, before returning, so iOS holds the
      * process before any of the flush (or the tap's write) is even scheduled.
      */
@@ -188,7 +188,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
         }
     }
 
-    /** Hides the run screen at once; the run itself ends on its own terms (D116). */
+    /** Hides the run screen at once; the run itself ends on its own terms. */
     fun closeRun() {
         val run = _activeRun.value ?: return
         _activeRun.value = null
@@ -213,7 +213,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
 
     /**
      * history-screen/03: a saved recording tapped on Today or History, reopened read-only, computed with the profile its
-     * metrics were stored with (D24; the current one when it has none). One Summary at a time, never over a run.
+     * metrics were stored with (the current one when it has none). One Summary at a time, never over a run.
      */
     fun openRecording(id: RecordingId) {
         if (_summary.value != null || _activeRun.value != null) return
@@ -238,7 +238,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     fun retrySummary() { val session = _summary.value ?: return; scope.launch { session.retry() } }
 
     /**
-     * SU6: Update on the HRmax card. This Summary is recomputed with it, and the profile saved with the new HRmax at once
+     * Update on the HRmax card. This Summary is recomputed with it, and the profile saved with the new HRmax at once
      * (profile-settings spec): the heart rate was observed even if the run is deleted later. Nothing in review.
      */
     fun acceptHrMax() {
@@ -255,7 +255,7 @@ class AppModel(private val deps: AppDeps, private val scope: CoroutineScope) {
     /** Stores [profile] as the runner's own; see [ProfileHolder.save]. */
     fun saveProfile(profile: Profile) = profiles.save(profile)
 
-    /** Delete on the Summary, after the screen's confirm sheet (R27). */
+    /** Delete on the Summary, after the screen's confirm sheet. */
     fun deleteSummary() = settleSummary("deleted") { delete() }
 
     private fun settleSummary(done: String, call: suspend SummarySession.() -> Unit) {

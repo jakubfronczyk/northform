@@ -14,10 +14,10 @@ import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Alert delivery in Kotlin (D14). The DECISION (split crossed, HR lost 10 s) is the run reducer's; this
+ * Alert delivery in Kotlin. The DECISION (split crossed, HR lost 10 s) is the run reducer's; this
  * only fires. Locked: local notifications, `trigger = null` = "deliver the notification right away"
  * (https://developer.apple.com/documentation/usernotifications/unnotificationrequest/init(identifier:content:trigger:)),
- * repeated so they are felt in a pocket (D123 pattern: split ×2, HR lost ×3, ~0.6 s apart).
+ * repeated so they are felt in a pocket (split ×2, HR lost ×3, ~0.6 s apart).
  * Foreground: `AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)` (C API, callable from Kotlin).
  *
  * Spike step 6 uses `notifyLocked` directly; the `AlertPlayer` port + app-state switch is Phase 0.
@@ -26,7 +26,7 @@ class NotificationAlertPlayer(private val scope: CoroutineScope, private val log
 
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
 
-    /** Asked at the first live run start, after location (SU4). */
+    /** Asked at the first live run start, after location. */
     fun requestPermission(onResult: (granted: Boolean) -> Unit) {
         center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, error ->
             log("notifications permission: $granted ${error?.localizedDescription ?: ""}")

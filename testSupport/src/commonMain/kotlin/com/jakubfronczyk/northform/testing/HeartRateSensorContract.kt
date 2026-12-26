@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * D36: the `HeartRateSensor` port promises every state change, in order, none merged — written once here
+ * The `HeartRateSensor` port promises every state change, in order, none merged — written once here
  * and run against EVERY implementation: one subclass per implementation (Gatt in `:engine`, the replay
  * sensor in `:replay`, [ScriptedHeartRateSensor] in `:engine`). Each subclass says how its own source makes
  * the link drop, come back and lose the radio ([Driver]); the cases assert what a collector of `states()`
@@ -96,7 +96,7 @@ abstract class HeartRateSensorContract {
         assertEquals(
             listOf(SensorState.BluetoothOff, SensorState.Connecting, SensorState.Connected(null)),
             seen.drop(1).map { it.state.withoutBattery() },
-            "no Lost while the radio is off (D31), and no step skipped",
+            "no Lost while the radio is off, and no step skipped",
         )
     }
 

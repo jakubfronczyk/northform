@@ -11,8 +11,8 @@ import kotlin.time.Instant
 /**
  * The summary metrics of one recording as stored rows (`MetricResult`, `metric` table): each value
  * with its algorithm version and the profile it was computed with, so a later profile edit never
- * changes history (E15) and "recompute on demand" is this function called again with the new
- * profile (SU6 accept, D24). A metric that cannot be computed is left out, not stored as NaN.
+ * changes history and "recompute on demand" is this function called again with the new
+ * profile (accept). A metric that cannot be computed is left out, not stored as NaN.
  *
  * Pure: the caller (engine/04 summary computing) reads the store and passes the streams in.
  */
@@ -49,7 +49,7 @@ object RecordingMetrics {
         val activeTime: Duration,
         /** 0–10 when the user rated the session. */
         val rpe: Int?,
-        /** D32: HR recovery is a run/walk metric; false for anything else. */
+        /** HR recovery is a run/walk metric; false for anything else. */
         val recoveryApplies: Boolean = true,
     )
 
@@ -59,7 +59,7 @@ object RecordingMetrics {
     }
 
     /**
-     * [compute] with H3 and H5 already computed by the caller (the summary shows them too), so the HR
+     * [compute] with already computed by the caller (the summary shows them too), so the HR
      * stream is not walked again. Both must be of `input.samples` up to `input.stoppedAt`, with [profile].
      */
     fun compute(input: Input, profile: Profile, timeInZone: Map<Zone, Duration>, trimp: Double): List<MetricResult> {

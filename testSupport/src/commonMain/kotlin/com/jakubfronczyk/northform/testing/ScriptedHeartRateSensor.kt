@@ -15,7 +15,7 @@ import kotlin.time.Instant
 
 /**
  * The `HeartRateSensor` fake engine and replay tests drive by hand: the test [set]s each state and emits
- * samples on [hr]. It keeps the port's promise like the real sensor (D36): every change reaches every
+ * samples on [hr]. It keeps the port's promise like the real sensor: every change reaches every
  * collector in order, two set at one instant included, through the same [SensorStateBroadcaster].
  * `connect`/`disconnect` answer at once ([clock] stamps them): there is no radio to wait for.
  */
@@ -28,7 +28,7 @@ class ScriptedHeartRateSensor(
     private val states = SensorStateBroadcaster(SensorStateChange(initial, initialAt))
     val latest: SensorStateChange get() = states.latest
 
-    /** One change, delivered as given; the same state twice in a row is one change (D100, as the real sensor). */
+    /** One change, delivered as given; the same state twice in a row is one change (as the real sensor). */
     fun set(state: SensorState, at: Instant = clock()) {
         states.publish(SensorStateChange(state, at))
     }

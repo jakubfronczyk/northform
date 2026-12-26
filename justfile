@@ -13,7 +13,7 @@ bootstrap:
 test:
     ./gradlew :core:jvmTest :engine:jvmTest :gym:jvmTest :diet:jvmTest :replay:jvmTest :persistence:jvmTest
 
-# Kotlin/Native tests in the iOS simulator (the boot-order test lives here, D9).
+# Kotlin/Native tests in the iOS simulator (the boot-order test lives here).
 test-sim:
     ./gradlew :app:iosSimulatorArm64Test :replay:iosSimulatorArm64Test
 
@@ -25,7 +25,7 @@ test-all:
 link:
     ./gradlew :app:linkDebugFrameworkIosArm64
 
-# Regenerate the Xcode project from iosApp/project.yml (the .xcodeproj is gitignored).
+# Regenerate the Xcode project from iosApp/project.yml (the.xcodeproj is gitignored).
 project:
     cd iosApp && xcodegen generate
 

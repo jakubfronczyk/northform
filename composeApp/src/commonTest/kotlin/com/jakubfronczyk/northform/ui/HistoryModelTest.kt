@@ -63,7 +63,7 @@ class HistoryModelTest {
         assertEquals("Couldn't load history", HistoryModel.Failed.line)
     }
 
-    /** E17, GLOSSARY "Day": 23:40 → 00:20 belongs to the day it started, in its own zone. */
+    /** GLOSSARY "Day": 23:40 → 00:20 belongs to the day it started, in its own zone. */
     @Test
     fun a_recording_over_midnight_is_on_the_day_it_started() {
         val late = saved("late", RecordingType.Run, null, "2025-09-29T21:40:00Z", 5.0, 40 * 60, 140) // Mon 23:40 in UTC+2

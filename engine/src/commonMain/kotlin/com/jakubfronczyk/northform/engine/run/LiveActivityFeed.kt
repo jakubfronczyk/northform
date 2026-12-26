@@ -4,7 +4,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The three ActivityKit calls, decided here (D11). Swift maps them 1:1 to `request / update / end`. */
+/** The three ActivityKit calls, decided here. Swift maps them 1:1 to `request / update / end`. */
 sealed interface LiveActivityEvent {
     val content: LiveActivityContent
 
@@ -16,7 +16,7 @@ sealed interface LiveActivityEvent {
 }
 
 /**
- * The lock screen's cadence (D11): one `Start` when the run has content, an `Update` at most every [minInterval]
+ * The lock screen's cadence: one `Start` when the run has content, an `Update` at most every [minInterval]
  * — immediately on a phase change, so a pause shows the second it is tapped — and one `End` when the run is done,
  * after which nothing. Pure: time is data, the caller stamps each snapshot ([on]) and the moment the run was torn
  * down ([close]), so the rule is tested without a clock.

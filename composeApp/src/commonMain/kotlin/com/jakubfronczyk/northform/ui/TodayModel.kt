@@ -26,7 +26,7 @@ data class TodayModel(
     /** "See all history ›": the way into History whenever anything is saved, Recent or not. */
     val showsHistory: Boolean get() = last != null
 
-    /** The sensor card: the gate's link state (E1); [connected] picks green or amber. */
+    /** The sensor card: the gate's link state; [connected] picks green or amber. */
     data class Sensor(val name: String, val connected: Boolean, val status: String)
 
     /** "Last run · Tue 30 Sep · Tempo", "10.21" km, "52:40 · 5:09 /km · 156 bpm". */

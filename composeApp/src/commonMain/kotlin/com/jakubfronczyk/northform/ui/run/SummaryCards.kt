@@ -49,7 +49,7 @@ internal fun HeartRateCard(m: SummaryModel) {
 }
 
 /**
- * The line over the bands, on a plain Canvas (no chart library, D13's KoalaPlot left as the fallback): x is
+ * The line over the bands, on a plain Canvas (no chart library, the KoalaPlot left as the fallback): x is
  * seconds over the effort, y is bpm over [SummaryModel.bpmRange]; a gap breaks the line and is hatched.
  */
 @Composable

@@ -4,7 +4,7 @@ import com.jakubfronczyk.northform.core.Profile
 import com.jakubfronczyk.northform.core.metrics.Zone
 import kotlin.math.roundToInt
 
-/** first-launch-setup: the four steps in D71's order, each with its "n of 4". */
+/** first-launch-setup: the four steps in the order, each with its "n of 4". */
 enum class SetupStep {
     AboutYou, Permissions, Pair, Zones;
 

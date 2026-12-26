@@ -65,7 +65,7 @@ class ActiveRunTest {
         )
     }
 
-    /** D11: the lock screen gets Start when the run starts, throttled updates, and exactly one End — whichever way the run ends. */
+    /** The lock screen gets Start when the run starts, throttled updates, and exactly one End — whichever way the run ends. */
     @Test
     fun live_activity_starts_with_the_run_and_ends_once_when_it_stops() = runTest {
         val events = ArrayList<LiveActivityEvent>()

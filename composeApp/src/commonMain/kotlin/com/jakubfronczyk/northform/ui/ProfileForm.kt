@@ -28,7 +28,7 @@ data class ProfileForm(
     /** How a blank field reads: the one rule that differs between the form's two contexts. */
     enum class Blanks {
         /**
-         * Setup's first step: a blank max saves the estimate from the age (D54), a blank resting saves
+         * Setup's first step: a blank max saves the estimate from the age, a blank resting saves
          * [Profile.DEFAULT_REST], and a field not typed yet is not a mistake, so it shows no message.
          */
         Filled,

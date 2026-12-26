@@ -20,7 +20,7 @@ private fun previewRun(snapshot: RunSnapshot) {
     RunFlow(FakeRunSession(snapshot, FakeRunSession.previewRoute), onClose = {}, map = { r -> RouteCanvas(r) })
 }
 
-// Gate (R24/E1): one preview per artboard state. The initial snapshot has nothing seen yet.
+// Gate: one preview per artboard state. The initial snapshot has nothing seen yet.
 private val gate = RunSnapshot(RunPhase.Gate, hrLost = true, gpsLost = true)
 @Composable
 private fun previewGate(snapshot: RunSnapshot, sensor: GateSensor? = null, location: SetupPermissions.Location? = null) {
@@ -44,7 +44,7 @@ private fun previewGate(snapshot: RunSnapshot, sensor: GateSensor? = null, locat
 @Preview @Composable fun CountdownWalkPreview() = previewRun(RunSnapshot(RunPhase.Countdown(Clock.System.now() + 0.5.seconds), type = RecordingType.Walk))
 @Preview @Composable fun ActivePreview() = previewRun(FakeRunSession.running)
 @Preview @Composable fun PausedPreview() = previewRun(FakeRunSession.running.copy(phase = RunPhase.Paused(Clock.System.now()), currentPace = null))
-/** Sensor dropped mid-run: HR now is "—", the averages so far stay (H1). */
+/** Sensor dropped mid-run: HR now is "—", the averages so far stay. */
 @Preview @Composable fun HrLostPreview() = previewRun(FakeRunSession.running.copy(hrLost = true, hrNow = null, zone = null))
 /** No sample yet in this run: all three HR numbers are "—". */
 @Preview @Composable fun NoHrYetPreview() = previewRun(FakeRunSession.running.copy(hrLost = true, hrNow = null, hrAvg = null, hrMax = null, zone = null))
@@ -60,7 +60,7 @@ private val cooldownTrace = CooldownTrace(List(23) { s -> 172 - (21 * s / 22) })
     skip = {},
 )
 @Preview @Composable fun CooldownJoinedLatePreview() = previewRun(cooling)
-// Summary (R27): one preview per artboard state, from the FakeSummary fixture (summary-screen/01).
+// Summary: one preview per artboard state, from the FakeSummary fixture (summary-screen/01).
 private val previewEdits = SummaryEdits(tag = RunTag.Tempo, rpe = 7, notes = null)
 @Preview @Composable fun SummaryComputingPreview() = SummaryScreen(SummarySession.State.Computing, edits = previewEdits, onEdit = {}, onSave = {}, onDelete = {}, review = false, onBack = {})
 @Preview @Composable fun SummaryRunPreview() = SummaryScreen(SummarySession.State.Ready(FakeSummary.run), edits = previewEdits, onEdit = {}, onSave = {}, onDelete = {}, review = false, onBack = {})

@@ -2,7 +2,7 @@ package com.jakubfronczyk.northform.engine.run
 
 /**
  * The rule for inputs that share an instant when the store is folded back into inputs ([rebuild],
- * crash resume, D94): the store keeps no arrival order across its tables. Samples go first, then the
+ * crash resume): the store keeps no arrival order across its tables. Samples go first, then the
  * user's and the sensor's events, ticks last; otherwise time, then the order given. The live stream
  * and the test harness do NOT use it: they deliver inputs as they arrived, and "rebuild = live" is
  * the test that this rule reconstructs that order well enough.

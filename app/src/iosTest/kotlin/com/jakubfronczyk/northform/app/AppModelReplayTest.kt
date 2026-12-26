@@ -410,7 +410,7 @@ class AppModelReplayTest {
         assertEquals("disk full", model.profileSaveError.value)
     }
 
-    /** E15: an edit after a run was saved leaves its reopened Summary on the profile it was saved with. */
+    /** An edit after a run was saved leaves its reopened Summary on the profile it was saved with. */
     @Test
     fun a_profile_edit_leaves_a_reopened_saved_run_on_its_stored_profile() = runTest {
         val store = InMemoryRecordingStore()
@@ -441,7 +441,7 @@ class AppModelReplayTest {
         assertTrue(store.records.metrics(id).all { it.profile == edited })
     }
 
-    /** profile-settings/01 (SU6): "Update" on the new-max card saves the new HRmax for the next runs. */
+    /** profile-settings/01: "Update" on the new-max card saves the new HRmax for the next runs. */
     @Test
     fun accepting_a_new_max_saves_it_to_the_profile() = runTest {
         val store = InMemoryRecordingStore()
@@ -462,7 +462,7 @@ class AppModelReplayTest {
         assertEquals(suggested, model.profile.value.hrMax)
     }
 
-    /** SU6 is not offered on a reopened run: Update there changes nothing. */
+    /** Is not offered on a reopened run: Update there changes nothing. */
     @Test
     fun update_on_a_reopened_run_saves_nothing() = runTest {
         val store = InMemoryRecordingStore()
@@ -477,7 +477,7 @@ class AppModelReplayTest {
         assertEquals(130, assertNotNull(profiles.profile()).hrMax)
     }
 
-    /** history-screen/03: a saved recording reopens read-only, computed with the profile it was saved with (D24). */
+    /** history-screen/03: a saved recording reopens read-only, computed with the profile it was saved with. */
     @Test
     fun a_saved_recording_reopens_in_review_with_its_stored_profile_and_edits() = runTest {
         val store = InMemoryRecordingStore()
@@ -603,7 +603,7 @@ class AppModelReplayTest {
         val second = AppModel(replayDeps(script, store, RecordedAlerts()), backgroundScope)
         second.checkUnfinished(); runCurrent()
 
-        assertNotNull(second.unfinished.value, "the R28 prompt")
+        assertNotNull(second.unfinished.value, "the crash prompt")
         assertNull(second.summary.value)
     }
 
@@ -657,7 +657,7 @@ class AppModelReplayTest {
             val stored = assertNotNull(store.load(run.id), "the run is in SQLite")
             assertEquals(RecordingState.Computing, stored.recording.state)
             assertTrue(stored.hr.size > 100 && stored.fixes.size > 100, "${stored.hr.size} hr, ${stored.fixes.size} fixes")
-            assertEquals(stored.recording, store.unfinished(), "a crash here would find it (R28)")
+            assertEquals(stored.recording, store.unfinished(), "a crash here would find it")
             assertNotNull(store.reliability(run.id), "the reliability row is in SQLite too")
 
             assertNotNull(model.summary.value, "the Summary is up")

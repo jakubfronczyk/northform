@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** D22 (Swift D122): the shown current pace steps in 5 s/km; the pace underneath is untouched. */
+/** The shown current pace steps in 5 s/km; the pace underneath is untouched. */
 class ShownPaceTest {
 
     @Test
@@ -29,7 +29,7 @@ class ShownPaceTest {
 
     @Test
     fun rounding_is_only_for_the_display() {
-        // A snapshot keeps the raw D106 pace: the stored pace, the summary and the Swift pins never see the step.
+        // A snapshot keeps the raw pace: the stored pace, the summary and the Swift pins never see the step.
         val snapshot = RunSnapshot(phase = RunPhase.Active, currentPace = 304.0)
         assertEquals(304.0, snapshot.currentPace)
         assertEquals(305.0, ShownPace.round(snapshot.currentPace))

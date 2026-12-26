@@ -19,7 +19,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** R28's prompt rule (D30): which answers are offered and which one leads, by state and interruption. */
+/** The prompt rule: which answers are offered and which one leads, by state and interruption. */
 class CrashPromptTest {
     @Test
     fun continue_leads_under_10_min_trails_until_2_h_and_is_not_offered_from_2_h() {
@@ -66,10 +66,10 @@ class CrashPromptTest {
     fun resolve_answers_the_tap_with_what_the_app_does() {
         val now = savedUntil + 5.minutes
         assertEquals(CrashPrompt.Resolution.Continue(at = now), CrashPrompt.resolve(facts, now, Continue))
-        assertEquals(CrashPrompt.Resolution.Save(mark = crashMark(now), endAt = savedUntil), CrashPrompt.resolve(facts, now, Save), "D30: ends at the heartbeat")
+        assertEquals(CrashPrompt.Resolution.Save(mark = crashMark(now), endAt = savedUntil), CrashPrompt.resolve(facts, now, Save), "ends at the heartbeat")
         assertEquals(CrashPrompt.Resolution.Delete, CrashPrompt.resolve(facts, now, Delete))
         val late = savedUntil + 2.hours
-        assertEquals(CrashPrompt.Resolution.Refused(Continue, 2.hours), CrashPrompt.resolve(facts, late, Continue), "D30: a Continue drawn earlier is refused at the tap")
+        assertEquals(CrashPrompt.Resolution.Refused(Continue, 2.hours), CrashPrompt.resolve(facts, late, Continue), "a Continue drawn earlier is refused at the tap")
         assertEquals(CrashPrompt.Resolution.Save(mark = crashMark(late), endAt = savedUntil), CrashPrompt.resolve(facts, late, Save))
     }
 }

@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * How fast you run now (D106), on its own: the reducer appends distance
+ * How fast you run now, on its own: the reducer appends distance
  * as it is counted and clears it at pause and resume; the snapshot asks for the pace. Pure.
  *
  * The window is [window] of counted distance ending at the latest mark, so it only moves when

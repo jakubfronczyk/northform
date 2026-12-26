@@ -8,7 +8,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
 /**
- * Keeps the process alive while locked during a run (D14). `LiveLocation` holds it for as long as `fixes()`
+ * Keeps the process alive while locked during a run. `LiveLocation` holds it for as long as `fixes()`
  * is collected; a fake in tests.
  */
 interface KeepAlive {
@@ -21,16 +21,16 @@ interface KeepAlive {
  * When-In-Use app "in use" and shows the blue pill. Facts from Apple's `CLBackgroundActivitySession.h`:
  *
  * - `init` is `NS_UNAVAILABLE`: a session exists only through the class method
- *   `backgroundActivitySession`. Kotlin/Native still generates `CLBackgroundActivitySession()`, and that
- *   plain `[[alloc] init]` is an object the location daemon never hears about: the first on-device walk
- *   lost GPS the moment the phone locked (2026-10-08). Swift's `CLBackgroundActivitySession()` is the
- *   refined overlay of the class method, which is why the Swift build worked.
+ * `backgroundActivitySession`. Kotlin/Native still generates `CLBackgroundActivitySession()`, and that
+ * plain `[[alloc] init]` is an object the location daemon never hears about: the first on-device walk
+ * lost GPS the moment the phone locked (2026-10-08). Swift's `CLBackgroundActivitySession()` is the
+ * refined overlay of the class method, which is why the Swift build worked.
  * - A new session only becomes active with effective authorization, `location` in `UIBackgroundModes`,
- *   and while the app is in the foreground and in direct use: hold it at run start, after the location
- *   permission was answered: `LiveLocation.fixes()` holds it on first collection, and a run collects only
- *   after `RunSource.Live.open` asked for location.
+ * and while the app is in the foreground and in direct use: hold it at run start, after the location
+ * permission was answered: `LiveLocation.fixes()` holds it on first collection, and a run collects only
+ * after `RunSource.Live.open` asked for location.
  * - The iOS 18 variant reports diagnostics; they are logged under `location`, so a locked walk explains
- *   itself afterwards (`insufficientlyInUse`, `authorizationDenied`, …).
+ * itself afterwards (`insufficientlyInUse`, `authorizationDenied`, …).
  *
  * Created on the main thread like the Swift build (Core Location objects expect a run loop).
  */

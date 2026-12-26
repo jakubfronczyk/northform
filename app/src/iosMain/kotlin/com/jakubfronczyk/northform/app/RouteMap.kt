@@ -37,10 +37,10 @@ import platform.UIKit.UIView
 import platform.darwin.NSObject
 
 /**
- * The route on Apple Maps, D13: an `MKMapView` placed in
+ * The route on Apple Maps, an `MKMapView` placed in
  * Compose with `UIKitView`. Only a changed route touches MapKit, and only its last segment is redrawn,
  * so the 1 Hz snapshots cost nothing here. With real GPS it shows the system "you are here" dot and
- * follows it (D104); in replay the camera follows the route's end. The line shows only what was counted (D102).
+ * follows it; in replay the camera follows the route's end. The line shows only what was counted.
  */
 @OptIn(ExperimentalForeignApi::class)
 @Composable

@@ -35,7 +35,7 @@ class ProfileTest {
         assertTrue(abs(Geo.distance(a, b) - 111_195) < 1, "${Geo.distance(a, b)} m")
     }
 
-    /** first-launch-setup (D54, SU6): HRmax from age, Tanaka's 208 − 0.7 × age, rounded half away from zero. */
+    /** first-launch-setup: HRmax from age, Tanaka's 208 − 0.7 × age, rounded half away from zero. */
     @Test
     fun the_hrmax_estimate_is_208_minus_0_7_times_age() {
         assertEquals(187, Profile.estimatedHrMax(age = 30))

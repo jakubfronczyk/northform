@@ -63,7 +63,7 @@ fun rememberSetupPairing(create: () -> SensorScreenModel): SetupPairing {
 }
 
 /**
- * First-launch Setup (first-launch-setup spec, D71): About you → Two permissions → Pair your sensor → Your zones, then
+ * First-launch Setup (first-launch-setup spec): About you → Two permissions → Pair your sensor → Your zones, then
  * Today. The steps are local state; the profile is saved on step 1 ([onSaveProfile]), so steps 2–4 can be left at any
  * time and done later from the gate, the Sensor sheet and Settings. [pairing] is composed only on the Pair step (see
  * [rememberSetupPairing]). [finish] closes Setup.
@@ -187,7 +187,7 @@ private fun PermissionRow(icon: ImageVector, title: String, why: String, row: Se
     }
 }
 
-/** The pairing card over the Sensor screen's model (E16): the paired sensor and its facts, or the nearby list to pair from. */
+/** The pairing card over the Sensor screen's model: the paired sensor and its facts, or the nearby list to pair from. */
 @Composable
 private fun Pair(pairing: SetupPairing) {
     val ui = pairing.ui
@@ -210,7 +210,7 @@ private fun Pair(pairing: SetupPairing) {
     ui.error?.let { Text(it, style = Type.tertiaryText, color = Theme.warn) }
 }
 
-/** `SetupPair.dc.html` paired: the sensor with "● Paired", its firmware and battery, and E16's warning inset when too old. No clock row (D17). */
+/** `SetupPair.dc.html` paired: the sensor with "● Paired", its firmware and battery, and the warning inset when too old. No clock row. */
 @Composable
 private fun PairedCard(paired: PairedSensorInfo, ui: SensorScreenModel.Ui) = SetupCard {
     Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

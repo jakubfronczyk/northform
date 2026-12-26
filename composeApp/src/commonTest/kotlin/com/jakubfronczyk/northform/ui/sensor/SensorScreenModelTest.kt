@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The Sensor screen's states as a table (SU10, D72), on the fake sensor and the virtual clock. */
+/** The Sensor screen's states as a table, on the fake sensor and the virtual clock. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SensorScreenModelTest {
     private val paired = FakeSensorDetails.sample
@@ -156,7 +156,7 @@ class SensorScreenModelTest {
         sensor.set(SensorState.Connected(64)); runCurrent()
         assertEquals(Mode.Connected, model.ui.value.mode)
         assertEquals("FFEE11", model.ui.value.paired?.code)
-        assertEquals(64, model.ui.value.battery, "connected: HR and battery, no signal (D34)")
+        assertEquals(64, model.ui.value.battery, "connected: HR and battery, no signal")
     }
 
     @Test

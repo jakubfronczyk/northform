@@ -1,4 +1,4 @@
-// :core — Model · Ports · Metrics · GATT parsers. Depends on nothing platform (D3, D15).
+// :core — Model · Ports · Metrics · GATT parsers. Depends on nothing platform.
 // jvm() exists so commonTest runs on ubuntu in seconds; the iOS targets feed the framework.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)

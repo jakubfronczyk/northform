@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Hand-written HR-lost alert cases (the run-2 replay case is in :replay). D108, D119. */
+/** Hand-written HR-lost alert cases (the run-2 replay case is in :replay). */
 class HrLostAlertTest {
 
     private fun runWithHr(until: Int): RunHarness = activeRun().also { beat(it, 6..until) }

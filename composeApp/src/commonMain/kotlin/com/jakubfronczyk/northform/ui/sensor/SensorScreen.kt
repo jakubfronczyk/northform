@@ -56,7 +56,7 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The Sensor screen (SU10, D72), built from `design/canvas/project/Sensor.dc.html` and its
+ * The Sensor screen, built from `design/canvas/project/Sensor.dc.html` and its
  * disconnected / searching / notFound variants; the no-sensor-paired case borrows the scanning rows
  * of `SetupPair.dc.html`. Dumb on purpose: every state and every rule comes from [SensorScreenModel];
  * this file only lays out `Ui` and forwards taps.
@@ -228,7 +228,7 @@ private fun Stat(label: String, value: String, color: Color, modifier: Modifier)
 private fun RowScope.Divider() = VDivider(Modifier.height(40.dp).align(Alignment.CenterVertically))
 
 /**
- * E16's warning: firmware [version] is below 2.1.0. A card of its own under the Sensor screen's (`Sensor.dc.html`), or
+ * The warning: firmware [version] is below 2.1.0. A card of its own under the Sensor screen's (`Sensor.dc.html`), or
  * [inset] in Setup's pairing card as a darker box (`SetupPair.dc.html`, oldFirmware).
  */
 @Composable
@@ -293,7 +293,7 @@ private fun PairedCard(paired: PairedSensorInfo, firmware: String?) = Card {
     }
 }
 
-/** SU10: "Tips when not found: press button, wear it, charge it." */
+/** "Tips when not found: press button, wear it, charge it." */
 @Composable
 private fun TipsCard() = Card {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -325,5 +325,5 @@ private fun LightButton(title: String, action: () -> Unit, modifier: Modifier) =
 private fun OutlineButton(title: String, action: () -> Unit, modifier: Modifier) =
     BigButton(title, action, modifier, fill = null, textStyle = Type.bodyStrong, contentPadding = 22.dp)
 
-/** A nearby row's second line: the advert's signal only while the scan runs (D34: a last-seen dBm is not current). */
+/** A nearby row's second line: the advert's signal only while the scan runs (a last-seen dBm is not current). */
 internal fun nearbyDetail(code: String, rssi: Int, scanning: Boolean): String = if (scanning) "$code · $rssi dBm" else code

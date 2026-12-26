@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** D36 + D100, the rule every `HeartRateSensor` implementation publishes through. */
+/** +, the rule every `HeartRateSensor` implementation publishes through. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SensorStateBroadcasterTest {
     private val t0 = Instant.fromEpochSeconds(1_800_000_000)

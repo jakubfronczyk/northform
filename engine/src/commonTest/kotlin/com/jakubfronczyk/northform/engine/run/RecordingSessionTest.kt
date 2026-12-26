@@ -36,7 +36,7 @@ import kotlin.time.Instant
 
 /**
  * ONE clock is both the coroutine scheduler (drives `delay`) and the `WallClock` (stamps inputs), so
- * `advanceTimeBy` moves both — the Kotlin form of the Swift tests' single `VirtualClock`.
+ * `advanceTimeBy` moves both — the Kotlin form tests' single `VirtualClock`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordingSessionTest {
@@ -93,7 +93,7 @@ class RecordingSessionTest {
         }
     }
 
-    /** Crash resume (R28): a session started from a rebuilt state is already active and keeps the old total time. */
+    /** Crash resume: a session started from a rebuilt state is already active and keeps the old total time. */
     @Test
     fun a_session_started_from_a_rebuilt_state_continues_the_run() = runTest {
         val sensor = ScriptedHeartRateSensor()

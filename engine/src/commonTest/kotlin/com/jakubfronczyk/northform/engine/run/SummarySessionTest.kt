@@ -217,7 +217,7 @@ class SummarySessionHrMaxTest {
         assertTrue(after.timeInZone != before.timeInZone, "the zones moved with the new reserve")
 
         session.edit(SummaryEdits(tag = null, rpe = null, notes = null)); session.save()
-        assertTrue(store.records.metrics(config.recordingId).all { it.profile.hrMax == 195 }, "D24: the metrics carry the profile they were computed with")
+        assertTrue(store.records.metrics(config.recordingId).all { it.profile.hrMax == 195 }, "the metrics carry the profile they were computed with")
         assertEquals(187, config.profile.hrMax, "the app's profile is not touched (Settings owns that)")
     }
 
@@ -335,7 +335,7 @@ class SummarySessionEditsFlowTest {
         val store = InMemoryRecordingStore()
         val tempo = RecordingData(
             recording = Recording(id = config.recordingId, type = config.type, state = RecordingState.Computing, startUtc = at(0), tzOffset = config.tzOffset, endUtc = at(1500)),
-            hr = (1..1500).map { HrSample(at(it), 168) }, // 85% HRR for 25 min: a Tempo by R0
+            hr = (1..1500).map { HrSample(at(it), 168) }, // 85% HRR for 25 min: a Tempo by
             fixes = (1..1500).map { fix(it, north = it * 4.0) },
             events = listOf(RecordingEvent(at(1500), EventKind.Stop, EventSource.Manual), RecordingEvent(at(1560), EventKind.CooldownEnd, EventSource.Auto)),
             lastPersistedAt = at(1560),

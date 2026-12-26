@@ -51,7 +51,7 @@ class RecordingStoreContract(private val store: RecordingStore) {
         altitude = 101.25, speed = 2.75, stationary = true, speedAccuracy = 0.5, course = 180.0, courseAccuracy = 10.0, verticalAccuracy = 3.0,
     )
 
-    /** The bare fix: only what the adapter always sends (D102: `stationary` unknown). */
+    /** The bare fix: only what the adapter always sends (`stationary` unknown). */
     private val bareFix = LocationFix(t = t0 + 2.seconds, latitude = -33.8688, longitude = 151.2093, horizontalAccuracy = 0.0)
 
     suspend fun create_then_load_round_trips_the_recording_with_no_data() {

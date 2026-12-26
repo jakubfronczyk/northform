@@ -45,7 +45,7 @@ import com.jakubfronczyk.northform.ui.theme.Dimens
 import com.jakubfronczyk.northform.ui.theme.Shapes
 
 /**
- * The Summary (R27, `SummaryDark.dc.html`, `SummaryWalk` = the same board for a walk): draws one
+ * The Summary (`SummaryDark.dc.html`, `SummaryWalk` = the same board for a walk): draws one
  * [SummarySession.State] and decides nothing (previews pass a state built on [FakeSummary]). Computing
  * shows a title only; Ready shows the top block ([SummaryModel]), the "Your run" edits and Save, with the
  * bin that opens the confirm sheet (`DeleteConfirm.dc.html`); the heart-rate and splits cards are
@@ -59,11 +59,11 @@ fun SummaryScreen(
     onEdit: (SummaryEdits) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
-    /** SU6: the HRmax card's Update. */
+    /** The HRmax card's Update. */
     onAcceptHrMax: () -> Unit = {},
     /** Failed's Retry. */
     onRetry: () -> Unit = {},
-    /** The platform map (D13), as the run flow injects it; it reads [LocalMapCamera], provided here fitted to the route. */
+    /** The platform map, as the run flow injects it; it reads [LocalMapCamera], provided here fitted to the route. */
     map: @Composable (route: Route) -> Unit = { route -> RouteCanvas(route) },
     /**
      * history-screen/03: a saved recording reopened from Today or History (`SummaryReview`): a Back control, the "Your
@@ -159,7 +159,7 @@ private fun SummaryContent(m: SummaryModel, edits: SummaryEdits, onEdit: (Summar
     }
 }
 
-/** SU6: "New max heart rate: 191 — Higher than your 187. Update zones?" with Update; recomputes this Summary only. */
+/** "New max heart rate: 191 — Higher than your 187. Update zones?" with Update; recomputes this Summary only. */
 @Composable
 private fun HrMaxCard(suggested: String, current: String, enabled: Boolean, onAccept: () -> Unit) {
     Row(

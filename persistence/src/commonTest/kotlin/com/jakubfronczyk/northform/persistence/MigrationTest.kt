@@ -89,7 +89,7 @@ class MigrationTest {
 
     @Test
     fun a_v2_database_migrates_to_v3_and_its_stale_reliability_rows_are_recomputed_not_misread() = runTest {
-        // v2 -> v3 (2.sqm, D31): the reliability cache gains `bluetooth_off`; a v2 row counted Bluetooth-off as a drop.
+        // v2 -> v3 (2.sqm): the reliability cache gains `bluetooth_off`; a v2 row counted Bluetooth-off as a drop.
         migrated(SchemaV2, seed = {
             execute(null, "INSERT INTO recording(id, user_id, type, state, start_utc, tz_offset_s) VALUES ('v1-rec', 1, 'run', 'saved', ${t0.toNanos()}, 0)", 0)
             execute(null, "INSERT INTO event(recording_id, seq, t, kind, source, split_index) VALUES ('v1-rec', 0, ${(t0 + 1.seconds).toNanos()}, 'bluetoothOff', 'auto', NULL)", 0)

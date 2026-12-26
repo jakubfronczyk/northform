@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /**
- * The one way a [HeartRateSensor] implementation keeps the port's `states()` promise (D36): every change
+ * The one way a [HeartRateSensor] implementation keeps the port's `states()` promise: every change
  * delivered, in order, none merged, starting with the current value. Used by `GattHeartRateSensor`, the
  * replay timeline and the scripted test fake, so the rule lives here once.
  *
@@ -30,13 +30,13 @@ class SensorStateBroadcaster(initial: SensorStateChange) {
     val changes: SharedFlow<SensorStateChange> = flow.asSharedFlow()
 
     /**
-     * One change, delivered as given. The same state as [latest] is no change (D100) whatever its time: it keeps
+     * One change, delivered as given. The same state as [latest] is no change whatever its time: it keeps
      * the first time and emits nothing. Returns whether it was delivered.
      */
     fun publish(change: SensorStateChange): Boolean {
         if (change.state == latest.state) return false
         latest = change
-        check(flow.tryEmit(change)) { "a sensor-state collector stalled $bufferSize changes behind (D36)" }
+        check(flow.tryEmit(change)) { "a sensor-state collector stalled $bufferSize changes behind" }
         return true
     }
 

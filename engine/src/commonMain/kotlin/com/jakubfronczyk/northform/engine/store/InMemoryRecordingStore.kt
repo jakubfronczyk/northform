@@ -17,7 +17,7 @@ import kotlin.time.Instant
 
 /**
  * `RecordingStore` in memory, for the simulator and the walking
- * skeleton until the database exists (D7/D12 are Phase 1). Lost on quit. The Swift `actor` becomes
+ * skeleton until the database exists (are Phase 1). Lost on quit. The Swift `actor` becomes
  * a `Mutex` around the plain records — no reentrancy here, each method is one locked step.
  */
 class InMemoryRecordingStore : RecordingStore, ReliabilityStore, SavedRows {

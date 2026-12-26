@@ -64,7 +64,7 @@ object Theme {
     /** A recording type's colour (the gate chip, Today's dots and thumbnail): a run in the accent, a walk in grey. */
     fun of(type: RecordingType) = if (type == RecordingType.Run) accent else text2
 
-    /** Zone colours by number, Z0 first. The names live on `core` `Zone.name` (D29): one table. */
+    /** Zone colours by number, Z0 first. The names live on `core` `Zone.name`: one table. */
     val zoneColors = listOf(
         Color(0xFF6B6C70),
         Color(0xFF9CA3AF),

@@ -49,7 +49,7 @@ class SensorLinkTest {
         assertTrue(SensorLink.Command.Read(sensor, Gatt.batteryLevel) in c)
         assertTrue(SensorLink.Command.Read(sensor, Gatt.firmwareRevision) in c)
         assertTrue(SensorLink.Command.Report(SensorState.Connected(null), t0 + 2.seconds) in c)
-        // No listener yet → HR notify stays off (restoration rule D9 step 4 relies on this too).
+        // No listener yet → HR notify stays off (restoration rule step 4 relies on this too).
         assertTrue(c.none { it is SensorLink.Command.SetNotify && it.characteristic == Gatt.heartRateMeasurement })
     }
 
@@ -206,7 +206,7 @@ class SensorLinkTest {
         assertEquals(2, c.count { it == SensorLink.Command.Read(sensor, Gatt.batteryLevel) }) // on ready + at 300 s
     }
 
-    // ── SU3 pairing rules (adapters/01) ──────────────────────────────────────────────────────
+    // ── pairing rules (adapters/01) ──────────────────────────────────────────────────────
 
     private val stranger = SensorId("9B2E0B20-7E0A-4C5B-8A2E-0D3B2C4F5A61")
 

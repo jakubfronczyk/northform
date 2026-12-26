@@ -1,4 +1,4 @@
-// Root build: declares plugin versions once (from gradle/libs.versions.toml, D15); modules apply them.
+// Root build: declares plugin versions once (from gradle/libs.versions.toml); modules apply them.
 plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.composeMultiplatform) apply false

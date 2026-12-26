@@ -10,7 +10,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * GPS distance on its own (D107/D111/D113/D118): fixes in, counted
+ * GPS distance on its own: fixes in, counted
  * segments out (at most one per fix). Pure and deterministic, so a rebuilt run counts exactly what
  * the live one did.
  *
@@ -26,11 +26,11 @@ data class DistanceTracker(
     /** Smoothed positions of the last [movingWindow] plus the one before it. */
     val smoothed: List<LocationFix> = emptyList(),
     val moving: Boolean = false,
-    /** A GPS gap opened: the next smoothed position goes through the bridging rules (D34). */
+    /** A GPS gap opened: the next smoothed position goes through the bridging rules. */
     private val bridging: Boolean = false,
     /** The anchor moved without counting: the next counted segment starts a new route segment. */
     private val routeBreak: Boolean = true,
-    /** The previous fix of any accuracy, and the last good one: a GPS gap is judged against both (D113, D118). */
+    /** The previous fix of any accuracy, and the last good one: a GPS gap is judged against both. */
     private val previous: LocationFix? = null,
     private val lastGood: LocationFix? = null,
 ) {
@@ -57,9 +57,9 @@ data class DistanceTracker(
 
     /**
      * Every fix of the run, in order. `counting` is false at the start
-     * and while paused: the anchor then follows without counting (D33). A GPS gap is decided here,
-     * from the fixes alone (D113): a fix worse than `lostAccuracy`, or `lostAfter` or more after the
-     * previous fix or the last good one (D118), unless that fix was stationary.
+     * and while paused: the anchor then follows without counting. A GPS gap is decided here,
+     * from the fixes alone: a fix worse than `lostAccuracy`, or `lostAfter` or more after the
+     * previous fix or the last good one, unless that fix was stationary.
      */
     fun add(fix: LocationFix, counting: Boolean, lostAfter: Duration, lostAccuracy: Double): Step {
         val d = Draft(this)
@@ -80,7 +80,7 @@ data class DistanceTracker(
 
     /**
      * Restart the smoothing at resume, so paused walking is never counted. The
-     * anchor goes too (D40: a pause is a route break): the first fix after the resume starts the line again,
+     * anchor goes too (a pause is a route break): the first fix after the resume starts the line again,
      * so a pause with no fixes in it (a continued crash, `RunReducer.resumed`) is never bridged as a GPS gap.
      * A pause with fixes already moved the anchor along without counting, so it loses nothing.
      */
@@ -103,7 +103,7 @@ data class DistanceTracker(
                 gpsGap()
                 return null
             }
-            // Silence after a stationary fix is not a gap: iOS pauses updates while still (D102).
+            // Silence after a stationary fix is not a gap: iOS pauses updates while still.
             if (silence(previous, fix, lostAfter) || silence(lastGood, fix, lostAfter)) gpsGap()
             if (fix.horizontalAccuracy > distanceAccuracy) return null
             lastGood = fix
@@ -116,7 +116,7 @@ data class DistanceTracker(
             }
 
             if (bridging) {
-                // First position after a GPS gap: counted only if the gap is short and plausible (D34).
+                // First position after a GPS gap: counted only if the gap is short and plausible.
                 bridging = false
                 val gap = Geo.distance(anchor, point)
                 val seconds = (point.t - anchor.t).inSecondsDouble
@@ -134,7 +134,7 @@ data class DistanceTracker(
                 return null
             }
 
-            // Moving gate, the primary rule (D107): how far the smoothed position got over the last movingWindow.
+            // Moving gate, the primary rule: how far the smoothed position got over the last movingWindow.
             val wasMoving = moving
             val reference = smoothed.lastOrNull { point.t - it.t >= movingWindow }
             moving = reference?.let { Geo.distance(it, point) > movingMinDistance } ?: false
@@ -202,12 +202,12 @@ data class DistanceTracker(
     }
 
     companion object {
-        /** A fix must be at least this accurate to count for distance (D102): spec 08's one point filter, which altitude reads too. */
+        /** A fix must be at least this accurate to count for distance: spec 08's one point filter, which altitude reads too. */
         const val distanceAccuracy = Elevation.maxAccuracy
-        /** After a GPS gap, the next point is bridged only if the gap is short and plausible (D34). */
+        /** After a GPS gap, the next point is bridged only if the gap is short and plausible. */
         const val bridgeMaxDistance = 200.0
         const val bridgeMaxSpeed = 25 / 3.6
-        /** D107 starting values: each fix weighted 1/max(accuracy, floor)²; moving = > 6 m over 10 s (0.6 m/s). */
+        /** Starting values: each fix weighted 1/max(accuracy, floor)²; moving = > 6 m over 10 s (0.6 m/s). */
         val smoothingWindow: Duration = 5.seconds
         val movingWindow: Duration = 10.seconds
         const val movingMinDistance = 6.0

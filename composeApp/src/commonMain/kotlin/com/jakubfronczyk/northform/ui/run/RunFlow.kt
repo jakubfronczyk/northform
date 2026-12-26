@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 /**
  * The whole run flow, switched by phase. Reads ONLY the session
  * handle's state flows and decides nothing: every tap goes to the session stamped with the run's own
- * clock (D100). The map is injected because it is a platform view (D13).
+ * clock. The map is injected because it is a platform view.
  */
 @Composable
 fun RunFlow(
@@ -67,7 +67,7 @@ object RunFlow {
 
     /**
      * The countdown's ✕ (run-flow-artboards): closes the flow and sends the session nothing, so the run ends with nothing
-     * recorded and is discarded (D116). [send] is the flow's tap path, taken only so the script test can prove ✕ never
+     * recorded and is discarded. [send] is the flow's tap path, taken only so the script test can prove ✕ never
      * uses it (no `UserAction` cancels a countdown; the frozen reducer has none).
      */
     @Suppress("UNUSED_PARAMETER")

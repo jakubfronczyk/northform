@@ -6,15 +6,15 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * The reliability log, per recording (R29, D45 of the Swift build): what went wrong with the signals
+ * The reliability log, per recording: what went wrong with the signals
  * during a run, counted from the events the reducer recorded. A pure function of [RecordingData], so
  * it can be recomputed from the store at any time and never disagrees with the raw data; the `reliability`
  * row (`:persistence`) is a cache of it, stamped with [version] so a rule change can recompute old rows.
  *
- * Vocabulary (GLOSSARY of the Swift build, "Signal loss"): a **drop** is the Bluetooth link lost without
+ * Vocabulary (GLOSSARY, "Signal loss"): a **drop** is the Bluetooth link lost without
  * the user asking (`SensorLost`; a user disconnect records nothing), a **reconnect** is the link coming back
  * (`SensorReconnected`), HR/GPS **lost seconds** are the sum of every Lost → Back interval, a **crash** is the app
- * reopened after a crash (`CrashRecovered`, written whatever the user chose, D32). **Bluetooth off** (`BluetoothOff`, D31) is the radio switched
+ * reopened after a crash (`CrashRecovered`, written whatever the user chose). **Bluetooth off** (`BluetoothOff`) is the radio switched
  * off, counted apart and never as a drop; the link coming back after it is a reconnect with no reconnect time
  * (no drop was open).
  */
@@ -25,15 +25,15 @@ data class ReliabilityRecord(
     val reconnectTimes: List<Duration>,
     val hrLost: Duration,
     val gpsLost: Duration,
-    /** `CrashRecovered` events (D32): every crash the run went through, continued or saved. */
+    /** `CrashRecovered` events: every crash the run went through, continued or saved. */
     val crashes: Int,
-    /** `BluetoothOff` events (D31): the radio was off, not a drop. */
+    /** `BluetoothOff` events: the radio was off, not a drop. */
     val bluetoothOff: Int = 0,
 ) {
     companion object {
         /**
          * Bumped when a counting rule changes, so stored rows can be told apart from fresh ones.
-         * 2 (D31, D32): Bluetooth-off is counted apart, no longer as a drop; `recoveries` became `crashes`.
+         * 2: Bluetooth-off is counted apart, no longer as a drop; `recoveries` became `crashes`.
          */
         const val version = 2
         val none = ReliabilityRecord(0, 0, emptyList(), Duration.ZERO, Duration.ZERO, 0)
@@ -45,10 +45,10 @@ data class ReliabilityRecord(
          * the last event. A `Back` with no `Lost` open, and a second `Lost` while one is open, change nothing.
          *
          * @param closeAt overrides that end, and nothing after it counts: an event later than [closeAt] is
-         *   skipped, so a `Back` in the cool-down cannot stretch a loss past it and a drop there is no drop.
-         *   The run summary's "Data ·" line passes the stop: it describes the effort, and the cool-down is
-         *   not part of it. A `CrashRecovered` counts wherever it lies (D40, D32): a Save after a crash writes it
-         *   at the answer, after the run's end (its last heartbeat, D30), and that run still went through a crash.
+         * skipped, so a `Back` in the cool-down cannot stretch a loss past it and a drop there is no drop.
+         * The run summary's "Data ·" line passes the stop: it describes the effort, and the cool-down is
+         * not part of it. A `CrashRecovered` counts wherever it lies: a Save after a crash writes it
+         * at the answer, after the run's end (its last heartbeat), and that run still went through a crash.
          */
         fun of(data: RecordingData, closeAt: Instant? = null): ReliabilityRecord {
             val end = closeAt ?: data.lastPersistedAt ?: data.recording.endUtc ?: data.events.lastOrNull()?.t ?: data.recording.startUtc

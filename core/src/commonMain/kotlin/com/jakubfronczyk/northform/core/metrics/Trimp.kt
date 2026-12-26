@@ -8,9 +8,9 @@ import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
 /**
- * H5 — training load of one recording (spec 08 "TRIMP", Banister 1991):
+ * Training load of one recording (spec 08 "TRIMP", Banister 1991):
  * `Σ Δt · ΔHR · k · e^(b·ΔHR)` with Δt in minutes and ΔHR the heart-rate reserve fraction
- * (`Profile.reserveFraction`). Pauses count (spec 04 "H5 covers total time"), HR gaps are skipped
+ * (`Profile.reserveFraction`). Pauses count (the load covers total time), HR gaps are skipped
  * ([HrStream]), and an interval below resting HR (ΔHR < 0) adds nothing rather than a negative load.
  * ΔHR is held from the earlier sample of each interval, like [TimeInZone].
  */

@@ -28,7 +28,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 enum class LocationAuthorization {
     NotDetermined, WhenInUse, Denied, Restricted;
 
-    /** No fixes will ever come in this state; D101: no restart, the gate says why. */
+    /** No fixes will ever come in this state; no restart, the gate says why. */
     val blocksLocation: Boolean get() = this == Denied || this == Restricted
 
     companion object {
@@ -77,7 +77,7 @@ private class AuthorizationRequest(private val onAnswer: (LocationAuthorization)
 /**
  * The authorization as a `StateFlow`, for the life of the process (adapters/03): `LiveLocation`
  * restarts GPS when it turns to `WhenInUse` mid-run, the gate shows why GPS is ✗ while it is denied.
- * Kotlin `iosMain` owns the `CLLocationManagerDelegate` (D10: the Swift forwarder stays dumb; D16
+ * Kotlin `iosMain` owns the `CLLocationManagerDelegate` (the Swift forwarder stays dumb
  * forbids `CLLocationManager` in Swift). Create it on the main thread (`boot()` is), like every
  * Core Location object here; the delegate reports the current status at once, then every change —
  * including the one made in Settings while the app is in the background.

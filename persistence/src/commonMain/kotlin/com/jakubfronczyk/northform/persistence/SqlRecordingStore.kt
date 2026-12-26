@@ -35,7 +35,7 @@ import kotlin.time.Instant
 import com.jakubfronczyk.northform.persistence.Recording as RecordingRow
 
 /**
- * `RecordingStore` on SQLDelight (D7/D12). Each port method is one SQLite transaction and one legal
+ * `RecordingStore` on SQLDelight. Each port method is one SQLite transaction and one legal
  * step of active → stopping → computing → saved; an illegal step throws before anything is written,
  * and a throw inside the transaction rolls it back. The rules are the ones `MemoryRecords` keeps, so
  * both pass the same `RecordingStoreContract`.
@@ -119,7 +119,7 @@ class SqlRecordingStore(
     override suspend fun load(id: RecordingId): RecordingData? = tx { loadInTx(id) }
 
     /**
-     * Everything in the database as one [Backup] (persistence/04, D26), read in ONE transaction so the
+     * Everything in the database as one [Backup] (persistence/04), read in ONE transaction so the
      * file is a consistent snapshot even while a run is being flushed. Not on the port: a backup is a
      * feature of this store, not a step of the run's state machine. The Settings export (app-ui/04)
      * calls `BackupCodec.encode(store.exportAll(clock.now()))` and writes the string to `Documents/`.
@@ -129,7 +129,7 @@ class SqlRecordingStore(
     }
 
     /**
-     * The reliability log row (engine/03, R29): a cache of `ReliabilityRecord.of(load(id))` so History can
+     * The reliability log row (engine/03): a cache of `ReliabilityRecord.of(load(id))` so History can
      * show the counts without decoding the streams. Not on the frozen port, like [exportAll]: it is not a step of
      * the run's state machine. Upsert, any state (summary computing writes it; a rule bump recomputes it);
      * `NotFound` if the recording does not exist. Durations are stored as nanoseconds, the list as text.
@@ -160,7 +160,7 @@ class SqlRecordingStore(
     }
 
     /**
-     * The metric rows `saveSummary` stored for one recording (engine/04's read seam, D24: each with the
+     * The metric rows `saveSummary` stored for one recording (engine/04's read seam, each with the
      * profile it was computed with). Not on the frozen port: history screens and "recompute with the
      * stored profile" read it through `:persistence`, as `exportAll` does. Empty when none were saved.
      */
@@ -185,7 +185,7 @@ class SqlRecordingStore(
         )
     }
 
-    /** The inverse of `saveSummary`'s insert: the metric with the profile it was computed with (D24). */
+    /** The inverse of `saveSummary`'s insert: the metric with the profile it was computed with. */
     private fun metricsInTx(id: String): List<MetricResult> = q.selectMetrics(id).executeAsList().map { m ->
         MetricResult(
             metricId = MetricId(m.metric_id), version = m.version.toInt(), value = m.value_, // `value` is a SQL keyword: SQLDelight suffixes the property

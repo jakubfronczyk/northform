@@ -15,20 +15,20 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * The sensor link state machine (D8): the brain behind the `BleCentral` hands. Pure — a function
+ * The sensor link state machine: the brain behind the `BleCentral` hands. Pure — a function
  * from (state, input) to (state, commands); no coroutines, no clock reads, no platform. Ported from
  * the Swift build's Polar sensor with the radio decisions that used to live inside Polar's SDK
  * added: scan/connect, discovery, reconnect policy, backoff, restoration.
  *
  * Invariants:
- *  - HR-lost is NOT decided here: the run reducer sees sample gaps (5 s rule). This machine only
- *    says whether the link is up and forwards every non-zero sample.
- *  - Bluetooth off is not a drop (reported as [SensorState.BluetoothOff], no reconnect attempt;
- *    PowerOn re-arms).
- *  - A final disconnect while still wanted ⇒ re-issue connect immediately (an iOS pending connect
- *    waits for the peripheral); a failed connect ⇒ backoff 2·4·8·16·30 s.
- *  - Connected but not ready after [discoveryTimeout] (discovery failed or came back without the heart-rate
- *    characteristic) ⇒ cancel the connection; the final disconnect that follows reconnects it like any drop.
+ * - HR-lost is NOT decided here: the run reducer sees sample gaps (5 s rule). This machine only
+ * says whether the link is up and forwards every non-zero sample.
+ * - Bluetooth off is not a drop (reported as [SensorState.BluetoothOff], no reconnect attempt;
+ * PowerOn re-arms).
+ * - A final disconnect while still wanted ⇒ re-issue connect immediately (an iOS pending connect
+ * waits for the peripheral); a failed connect ⇒ backoff 2·4·8·16·30 s.
+ * - Connected but not ready after [discoveryTimeout] (discovery failed or came back without the heart-rate
+ * characteristic) ⇒ cancel the connection; the final disconnect that follows reconnects it like any drop.
  */
 object SensorLink {
 
@@ -37,13 +37,13 @@ object SensorLink {
     val discoveryTimeout: Duration = 10.seconds
     val backoffSteps: List<Duration> = listOf(2, 4, 8, 16, 30).map { it.seconds }
     val batteryPoll: Duration = 300.seconds
-    /** SU3/E16: older firmware records nothing without the phone; live runs still work. */
+    /** Older firmware records nothing without the phone; live runs still work. */
     const val minimumFirmware = "2.1.0"
 
     data class State(
         val wanted: SensorId? = null,
         /**
-         * The sensor the user chose (SU3, D52: one paired sensor). Set by `Connect`, kept through
+         * The sensor the user chose (one paired sensor). Set by `Connect`, kept through
          * `Disconnect`, drops and a connect timeout; cleared only by `Forget`. The app seeds it from
          * what it stored, persists every change of it and reconnects it at launch.
          */
@@ -78,7 +78,7 @@ object SensorLink {
         data class Ble(val event: BleEvent, val at: Instant) : Input
         data class Connect(val id: SensorId, val at: Instant) : Input
         data class Disconnect(val at: Instant) : Input
-        /** SU3 "forget": disconnect and stop remembering the sensor. */
+        /** "forget": disconnect and stop remembering the sensor. */
         data class Forget(val at: Instant) : Input
         /** `search()` collectors came (on) or went (off). Scanning starts only once the central is powered on. */
         data class Search(val on: Boolean, val at: Instant) : Input
@@ -105,7 +105,7 @@ object SensorLink {
     }
 
     /**
-     * E16: `true` when `version` sorts below [minimumFirmware] numerically ("2.0.4" < "2.1.0", "2.10.0" ≥).
+     * `true` when `version` sorts below [minimumFirmware] numerically ("2.0.4" < "2.1.0", "2.10.0" ≥).
      * A version that does not parse (empty, text) is not called old: no warning on unknown.
      */
     fun firmwareTooOld(version: String): Boolean {
@@ -120,7 +120,7 @@ object SensorLink {
         return false
     }
 
-    /** SU3: Polar only. The advertised name carries the model ("Polar Sense ABC123", "Polar H10 …"). */
+    /** Polar only. The advertised name carries the model ("Polar Sense ABC123", "Polar H10 …"). */
     fun isPolar(name: String?): Boolean = name?.trimStart()?.startsWith("Polar", ignoreCase = true) == true
 
     data class Result(val state: State, val commands: List<Command>)
@@ -208,7 +208,7 @@ object SensorLink {
             Result(s.dropped().copy(centralReady = false, scanning = false).reported(cmds), cmds)
         }
         is BleEvent.Restored -> {
-            // D9 step 4: adopt the peripheral iOS handed back; do NOT turn HR on until a listener appears.
+            // Step 4: adopt the peripheral iOS handed back; do NOT turn HR on until a listener appears.
             val p = e.peripherals.firstOrNull()
             if (p == null || s.wanted != null) Result(s, emptyList())
             else {
@@ -219,7 +219,7 @@ object SensorLink {
             }
         }
         is BleEvent.Discovered ->
-            // Polar-only scan (SU3): the 0x180D filter is the radio's, the name prefix is ours. The sensor
+            // Polar-only scan: the 0x180D filter is the radio's, the name prefix is ours. The sensor
             // we want or already paired always passes (its advert may carry no name on some stacks).
             if (isPolar(e.name) || e.id == s.wanted || e.id == s.paired) Result(s.named(e.id, e.name), listOf(Command.Discovered(e.id, e.name, e.rssi)))
             else Result(s, emptyList())
@@ -275,7 +275,7 @@ object SensorLink {
         e.id != s.connected -> Result(s, emptyList())
         e.characteristic == Gatt.heartRateMeasurement -> {
             val m = HeartRateMeasurement.parse(e.bytes)
-            // 0 = "no reading" on Polar devices; <30/>230 is the run reducer's rule (D119), not ours.
+            // 0 = "no reading" on Polar devices; <30/>230 is the run reducer's rule, not ours.
             if (m == null || m.bpm == 0) Result(s, emptyList())
             else Result(s, listOf(Command.Emit(HrSample(at, m.bpm))))
         }
@@ -348,7 +348,7 @@ object SensorLink {
 
     private fun report(state: SensorState, at: Instant) = Command.Report(state, at)
 
-    /** Remember the last reported state so repeats can be collapsed by the sensor (D100: same state twice = one change). */
+    /** Remember the last reported state so repeats can be collapsed by the sensor (same state twice = one change). */
     private fun State.reported(cmds: List<Command>): State =
         cmds.filterIsInstance<Command.Report>().lastOrNull()?.let { copy(reported = it.state) } ?: this
 }

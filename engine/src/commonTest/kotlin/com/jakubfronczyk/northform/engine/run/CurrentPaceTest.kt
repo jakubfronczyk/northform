@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** Hand-written current-pace cases (the run-1 replay cases are in :replay). D106. */
+/** Hand-written current-pace cases (the run-1 replay cases are in :replay). */
 class CurrentPaceTest {
 
     @Test
@@ -51,7 +51,7 @@ class CurrentPaceTest {
         }
     }
 
-    /** Driven through `CurrentPace` directly: the pace rule (D106), whatever the distance rule produces. */
+    /** Driven through `CurrentPace` directly: the pace rule, whatever the distance rule produces. */
     @Test
     fun one_distance_chunk_moves_current_pace_only_as_much_as_the_speed_changed() {
         var pace = CurrentPace()

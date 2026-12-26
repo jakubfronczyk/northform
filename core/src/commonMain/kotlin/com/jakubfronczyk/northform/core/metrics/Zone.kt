@@ -4,9 +4,9 @@ import com.jakubfronczyk.northform.core.HRZones
 import com.jakubfronczyk.northform.core.Profile
 
 /**
- * One Karvonen zone (spec 08 "Zones", H2, D23): the number 0–5, a name, and the %HRR range it
+ * One Karvonen zone (spec 08 "Zones"): the number 0–5, a name, and the %HRR range it
  * covers. Built from a profile's [HRZones], never by hand, so the range always comes from the
- * stored boundaries (SU2: an HRmax change keeps the %).
+ * stored boundaries (an HRmax change keeps the %).
  *
  * A `data class` (structural equality), not a Kotlin `value class`: a value class wraps exactly one
  * property, and the range is what the screens show next to the number.
@@ -25,7 +25,7 @@ data class Zone(
     /** "Z0" … "Z5". */
     val label: String get() = "Z$number"
 
-    /** D29: plain effort words, the same table the screens show (Polar's vocabulary, the design canvas). */
+    /** Plain effort words, the same table the screens show (Polar's vocabulary, the design canvas). */
     val name: String get() = names[number]
 
     operator fun contains(fraction: Double): Boolean =

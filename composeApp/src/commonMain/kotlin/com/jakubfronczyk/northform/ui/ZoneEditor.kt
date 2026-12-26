@@ -6,7 +6,7 @@ import com.jakubfronczyk.northform.core.metrics.Zone
 import kotlin.math.roundToInt
 
 /**
- * The zone editor (`ZoneEditor.dc.html`, profile-settings/04, SU2) as a pure value: the lower bounds of Z1–Z5 in whole %
+ * The zone editor (`ZoneEditor.dc.html`, profile-settings/04) as a pure value: the lower bounds of Z1–Z5 in whole %
  * of heart-rate reserve (Karvonen), moved one point at a time. Z1 never below [FLOOR], Z5 never above [CEILING], each at
  * least [GAP] points above the one below, so the zones can't overlap; a stepper at its limit is off. Stored as %, so a new
  * max or resting heart rate moves the bpm, never the percentages.

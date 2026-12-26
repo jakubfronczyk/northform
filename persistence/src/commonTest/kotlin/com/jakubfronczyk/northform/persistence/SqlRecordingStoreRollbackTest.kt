@@ -24,8 +24,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * A flush is one transaction (D83): when a write inside it fails, nothing of the batch stays, so the
- * session's retry (the same samples plus newer ones, D94) adds no duplicates. The driver is wrapped
+ * A flush is one transaction: when a write inside it fails, nothing of the batch stays, so the
+ * session's retry (the same samples plus newer ones) adds no duplicates. The driver is wrapped
  * (`by inner`: Kotlin's interface delegation) so that one chosen `execute` throws like a full disk.
  */
 class SqlRecordingStoreRollbackTest {

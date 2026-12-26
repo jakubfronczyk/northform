@@ -76,7 +76,7 @@ class SavedRecordingsContract<S>(private val store: S) where S : RecordingStore,
         assertEquals(Headline(run.distance, 60.seconds, 50.seconds, 150), r.headline)
     }
 
-    /** history-screen/03 (D24): the profile the metrics were stored with, so a reopened Summary is computed as it was. */
+    /** history-screen/03: the profile the metrics were stored with, so a reopened Summary is computed as it was. */
     suspend fun each_saved_recording_carries_the_profile_its_metrics_were_stored_with() {
         val stored = profile.copy(hrMax = 201)
         val data = data("run", 0)

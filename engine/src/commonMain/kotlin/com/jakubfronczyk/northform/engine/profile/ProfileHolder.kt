@@ -58,7 +58,7 @@ class ProfileHolder(
 
     /**
      * The launch read of the stored profile, once, started with the holder. Everything that computes with the profile
-     * awaits it, so a run started as the app opens still uses the stored one: its metrics keep that profile for good (D24).
+     * awaits it, so a run started as the app opens still uses the stored one: its metrics keep that profile for good.
      */
     private val read: Deferred<Unit> = scope.async {
         try {

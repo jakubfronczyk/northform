@@ -4,14 +4,14 @@ import com.jakubfronczyk.northform.engine.run.LiveActivityContent
 import com.jakubfronczyk.northform.engine.run.LiveActivityEvent
 
 /**
- * The Live Activity crossing (D11): a hand-written callback, not a Flow. Kotlin `Flow` exports to
+ * The Live Activity crossing: a hand-written callback, not a Flow. Kotlin `Flow` exports to
  * Swift as an opaque, generic-erased interface (https://kotlinlang.org/docs/native-objc-interop.html),
  * so a typed listener is the dependency-free way across. Swift's `LiveActivityController` implements
  * `LiveActivityListener` and maps the three calls to ActivityKit `request / update / end` — ActivityKit
  * has no Obj-C API, which is the whole reason this file has a Swift counterpart.
  *
  * The content is copied field by field into `NorthformAttributes.ContentState` (`iosApp/Widget`): a field renamed here
- * (D38: `splitPaceSecPerKm` → `paceSecPerKm`, the shown current pace) is renamed there in the same commit.
+ * (`splitPaceSecPerKm` → `paceSecPerKm`, the shown current pace) is renamed there in the same commit.
  */
 interface LiveActivityListener {
     fun onStart(content: LiveActivityContent)

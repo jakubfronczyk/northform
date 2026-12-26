@@ -33,7 +33,7 @@ class SummaryOnRealRecordingsTest {
     @Test
     fun run_one_summary_is_filled_from_the_store_and_agrees_with_the_live_run() {
         val (run, summary) = computed("run-1-park")
-        assertTrue(abs(summary.distance - 4829.7) < 0.5, "${summary.distance} m: the pinned live distance (D111)")
+        assertTrue(abs(summary.distance - 4829.7) < 0.5, "${summary.distance} m: the pinned live distance")
         assertEquals(run.state.snapshot.distance, summary.distance)
         assertEquals(run.stored.events.filter { it.kind is EventKind.Split }.map { it.t }, summary.splits.filter { !it.partial }.map { it.endAt }, "splits == live split events")
         assertEquals(run.state.snapshot.totalTime, summary.totalTime)

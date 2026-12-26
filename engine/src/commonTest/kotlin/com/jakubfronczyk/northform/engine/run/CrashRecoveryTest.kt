@@ -13,7 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** The store calls behind the R28 prompt: Save is idempotent, one mark, and ends at the last heartbeat (D30, D32). */
+/** The store calls behind the prompt: Save is idempotent, one mark, and ends at the last heartbeat. */
 class CrashRecoveryTest {
     private val config = RunHarness.config
     private val store = InMemoryRecordingStore()
@@ -47,7 +47,7 @@ class CrashRecoveryTest {
         val stored = store.load(run.id)!!
         assertEquals(RecordingState.Computing, stored.recording.state)
         assertEquals(1, stored.events.count { it.kind == EventKind.CrashRecovered })
-        assertEquals(at(62), stored.recording.endUtc, "D30: the run ends at the heartbeat, never at reopen")
+        assertEquals(at(62), stored.recording.endUtc, "the run ends at the heartbeat, never at reopen")
     }
 
     @Test
