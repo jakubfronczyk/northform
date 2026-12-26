@@ -1,0 +1,12 @@
+# Allowed Gradle project dependencies per module (checked by `./gradlew checkModuleEdges`, run by `just check`).
+# `main` = main/api/implementation edges, `test` = test-source-set edges only. A module may not add an edge that is not
+# listed here: change this file in the same PR, so the reviewer sees the new edge. Domain modules (pure Kotlin) never
+# depend on adapter modules or on each other. Format: <module> main=<a,b> test=<c>   (empty list = none)
+core        main=            test=
+engine      main=core        test=testSupport
+persistence main=core        test=testSupport
+adapters    main=core,engine test=
+composeApp  main=core,engine test=testSupport
+replay      main=core,engine test=testSupport,persistence
+testSupport main=core,engine test=
+app         main=core,engine,adapters,replay,persistence,composeApp test=testSupport

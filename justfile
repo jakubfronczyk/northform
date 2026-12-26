@@ -44,3 +44,10 @@ check-style:
 # Everything the phone has about the app (debug-build log file, runs, crash reports) in one folder.
 logs:
     tools/pull-device-logs.sh
+
+# Module rule: a module may depend only on the project modules listed for it in tools/module-edges.txt (new edges change that file in the same PR).
+check-edges:
+    ./gradlew checkModuleEdges
+
+# Every cheap structural rule in one go: the Swift seam, the one theme, and the module edges.
+check: check-seam check-style check-edges
